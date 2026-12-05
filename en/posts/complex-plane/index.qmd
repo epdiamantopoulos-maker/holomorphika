@@ -1,0 +1,383 @@
+---
+title: "The complex plane: vectors, modulus, distance and conic sections"
+description: "Every complex number is a point and a vector. Modulus, the triangle inequality, distance, lines, discs and conic sections written with complex numbers, with two interactives in the complex plane."
+date: 2026-12-17
+image: thumbnail.png
+categories: [Complex numbers, Geometry, R, Interactive]
+keywords: [complex plane, modulus of a complex number, triangle inequality, distance between complex numbers, equation of a line, open disc, annulus, ellipse, hyperbola, parabola, conic sections complex form]
+---
+
+```{r}
+#| label: setup
+#| include: false
+set.seed(2026)
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d), fixed = TRUE)
+```
+
+In the [previous post](../complex-arithmetic/index.qmd) we set up the arithmetic of complex numbers. Now we put them where Wessel and Argand placed them, in the **plane**. We will see that plane geometry (lengths, distances, circles, ellipses) is much shorter to write with complex numbers than with coordinates.
+
+## The complex plane
+
+To $z = x + iy$ we assign the point $(x, y)$ of an orthonormal coordinate system: **abscissa** $x = \operatorname{Re} z$ and **ordinate** $y = \operatorname{Im} z$.
+
+- The points of the horizontal axis are the real numbers: the **real axis**.
+- The points of the vertical axis are the imaginary numbers: the **imaginary axis**.
+
+Every complex number corresponds to one point and every point to one complex number. The plane with this correspondence is called the **complex plane**.
+
+We can also see $z$ as the **vector** from the origin $O$ to the point $(x, y)$. Since $(\alpha + \beta i) + (\gamma + \delta i) = (\alpha + \gamma) + (\beta + \delta) i$, adding complex numbers is adding vectors: $z + w$ is found with the **parallelogram rule**.
+
+## Lines
+
+Horizontal and vertical lines are immediate. The line through $z_0 = x_0 + iy_0$ parallel to the real axis has equation $\operatorname{Im}(z) = y_0$. If it is parallel to the imaginary axis, its equation is $\operatorname{Re}(z) = x_0$.
+
+For the line through $z_1$ and $z_2$ the most convenient form is the **parametric** one. Start at $z_1$ and add multiples of the vector $z_2 - z_1$:
+
+$$
+f(t) = z_1 + t\,(z_2 - z_1), \qquad t \in \mathbb{R}.
+$$
+
+At $t = 0$ we are at $z_1$, at $t = 1$ at $z_2$, and at $t = 1/2$ at the **midpoint** $\dfrac{z_1 + z_2}{2}$. For example, the bisector of the 1st and 3rd quadrants passes through $0$ and $1 + i$, so $f(t) = t\,(1 + i)$, $t \in \mathbb{R}$.
+
+In place of $t$ we may put any function whose range is $\mathbb{R}$, e.g. $t^3$, or $\tan t$ for $t \in (-\pi/2, \pi/2)$. We get the same line, traced at a different "speed".
+
+## Modulus
+
+**Definition.** The **modulus** of $z = \alpha + \beta i$ is
+
+$$
+|z| = \sqrt{\alpha^2 + \beta^2},
+$$
+
+the length of the vector $(\alpha, \beta)$. From the last exercise of the previous post we know that $z\bar z = \alpha^2 + \beta^2$, so
+
+$$
+|z|^2 = z\,\bar z, \qquad \frac{1}{z} = \frac{\bar z}{|z|^2} \quad (z \neq 0).
+$$
+
+The second formula is the quickest way to invert a complex number. For example, $\dfrac{1}{3 + 4i} = \dfrac{3 - 4i}{25}$.
+
+The modulus satisfies the **triangle inequality**:
+
+$$
+\big|\,|z| - |w|\,\big| \le |z \pm w| \le |z| + |w| .
+$$
+
+Geometrically it says that in a triangle each side is shorter than the sum, and longer than the difference, of the other two. The triangle here has vertices $0$, $z$ and $z + w$. Equality $|z + w| = |z| + |w|$ holds only when $z$ and $w$ point the same way.
+
+## Distance
+
+The difference $z - w$ is the vector from $w$ to $z$. So its modulus is the **distance** between the two points:
+
+$$
+d(z, w) = |z - w| .
+$$
+
+If $z = x_1 + iy_1$ and $w = x_2 + iy_2$, then $|z - w| = \sqrt{(x_1 - x_2)^2 + (y_1 - y_2)^2}$, the familiar distance formula. This simple observation is the key to all the geometry that follows: **every statement about distances can be written with moduli.**
+
+## Try it: the triangle inequality
+
+Drag $z$ and $w$. The triangle has sides $|z|$, $|w|$ and $|z + w|$. Try to turn the inequality into an equality.
+
+::: {.ix-panel}
+::: {.ix-title}
+The triangle inequality
+:::
+
+```{ojs}
+//| echo: false
+state4 = ({z: C(1.6, 0.4), w: C(0.3, 1.3)})
+```
+
+```{ojs}
+//| echo: false
+{
+  const S = 320, c = S / 2, R = 3.6, sc = (c - 8) / R, X = z => c + sc * z.re, Y = z => c - sc * z.im;
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px").style("touch-action", "none");
+  for (let k = -3; k <= 3; k++) {
+    svg.append("line").attr("x1", X(C(k, 0))).attr("x2", X(C(k, 0))).attr("y1", 0).attr("y2", S).attr("stroke", k ? "#eee" : "#bbb");
+    svg.append("line").attr("y1", Y(C(0, k))).attr("y2", Y(C(0, k))).attr("x1", 0).attr("x2", S).attr("stroke", k ? "#eee" : "#bbb");
+  }
+  const layer = svg.append("g"), info = html`<div></div>`;
+  const n = x => x.toLocaleString("en-GB", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  function draw() {
+    layer.selectAll("*").remove();
+    const {z, w} = state4, s = cadd(z, w), o = C(0, 0);
+    layer.append("polygon").attr("points", [o, z, s].map(p => `${X(p)},${Y(p)}`).join(" ")).attr("fill", "#59a14f").attr("fill-opacity", 0.12);
+    const seg = (a, b, col, wdt, dash) => layer.append("line").attr("x1", X(a)).attr("y1", Y(a)).attr("x2", X(b)).attr("y2", Y(b)).attr("stroke", col).attr("stroke-width", wdt).attr("stroke-dasharray", dash || null);
+    seg(o, w, "#f28e2b", 1.5, "4,3");
+    seg(o, z, "#4e79a7", 3); seg(z, s, "#f28e2b", 3); seg(o, s, "#59a14f", 3);
+    layer.append("circle").attr("cx", X(s)).attr("cy", Y(s)).attr("r", 5).attr("fill", "#59a14f");
+    for (const [key, col] of [["z", "#4e79a7"], ["w", "#f28e2b"]]) {
+      const v = state4[key];
+      layer.append("circle").attr("cx", X(v)).attr("cy", Y(v)).attr("r", 9).attr("fill", col).attr("stroke", "#fff").attr("stroke-width", 2).attr("data-key", key).style("cursor", "grab")
+        .call(d3.drag().on("drag", ev => { let q = C((ev.x - c) / sc, (c - ev.y) / sc); const m = cabs(q); if (m > 1.75) q = C(1.75 * q.re / m, 1.75 * q.im / m); state4[key] = q; draw(); }));
+      layer.append("text").attr("x", X(v) + 11).attr("y", Y(v) - 8).attr("font-size", 13).attr("font-weight", 600).attr("fill", col).text(key);
+    }
+    const a = cabs(z), b = cabs(w), t = cabs(s), eq = a + b - t < 0.01;
+    info.innerHTML = `<table class="ix-tbl">
+      <tr><td>|z|</td><td><b style="color:#4e79a7">${n(a)}</b></td></tr>
+      <tr><td>|w|</td><td><b style="color:#d9761b">${n(b)}</b></td></tr>
+      <tr><td>|z + w|</td><td><b style="color:#3d8a35">${n(t)}</b></td></tr>
+      <tr><td>|z| + |w|</td><td>${n(a + b)}</td></tr>
+      <tr><td>| |z| − |w| |</td><td>${n(Math.abs(a - b))}</td></tr></table>
+      <div class="ix-note">${n(Math.abs(a - b))} ≤ ${n(t)} ≤ ${n(a + b)} ${eq ? '<span class="ix-ok">Equality: z and w point the same way.</span>' : ""}</div>`;
+  }
+  draw();
+  return html`<div class="ix-row"><div style="flex:0 1 330px">${svg.node()}</div><div>${info}</div></div>`;
+}
+```
+:::
+
+## Notable subsets of ℂ
+
+With the modulus we can briefly write the sets we will meet all the time in complex analysis:
+
+- **Open disc** with centre $z_0$ and radius $r$: $D_r(z_0) = \{\, z \in \mathbb{C} : |z - z_0| < r \,\}$. $D_1(0) = \{|z| < 1\}$ is called the **unit disc** and is written $\mathbb{D}$ or $U$.
+- **Closed disc:** $\overline{D_r(z_0)} = \{\, z : |z - z_0| \le r \,\}$.
+- **Annulus:** $\{\, z : r_1 < |z - z_0| < r_2 \,\}$.
+- **Half-planes and strips:** e.g. $\{\operatorname{Im} z < 0\}$ (the lower half-plane) or $\{-1 < \operatorname{Re} z < 1\}$ (a vertical strip).
+
+## Conic sections
+
+Since every distance is a modulus, the school definitions of the conic sections translate directly:
+
+- **Circle** with centre $z_0$ and radius $r$: $|z - z_0| = r$.
+- **Ellipse** with foci $\alpha, \beta$: $|z - \alpha| + |z - \beta| = c$, where $c > |\alpha - \beta|$. The sum of the distances to the foci is constant.
+- **Hyperbola** with foci $\alpha, \beta$: $\big|\,|z - \alpha| - |z - \beta|\,\big| = c$, where $0 < c < |\alpha - \beta|$. The difference of the distances is constant.
+- **Parabola** with focus $\alpha$ and directrix the line $\beta + \gamma t$, $t \in \mathbb{R}$: the distance to the focus equals the distance to the line,
+
+$$
+|z - \alpha| = \left|\operatorname{Im}\!\left(\frac{\bar\gamma\,(z - \beta)}{|\gamma|}\right)\right| .
+$$
+
+The right-hand side is the distance from $z$ to the line. Multiplying by $\bar\gamma/|\gamma|$ rotates the plane so that the line becomes horizontal, and then the distance is just the imaginary part.
+
+## Try it: sets in the plane
+
+Choose a set and change its parameters. The shaded part is the set of points that satisfy the condition. Drag the point $p$ to see the distances the condition measures.
+
+::: {.ix-panel}
+::: {.ix-title}
+Discs, annuli and conic sections
+:::
+
+```{ojs}
+//| echo: false
+viewof reg4 = Inputs.select(new Map([
+  ["Disc |z − z₀| < r", "disk"], ["Annulus r₁ < |z| < r₂", "annulus"], ["Strip a < Re z < b", "strip"],
+  ["Ellipse |z − α| + |z − β| = c", "ellipse"], ["Hyperbola ||z − α| − |z − β|| = c", "hyperbola"]]), {label: "Set", value: "ellipse"})
+```
+
+```{ojs}
+//| echo: false
+viewof par4 = {
+  const spec = {
+    disk: [["Re z₀", -2, 2, 0.5], ["Im z₀", -2, 2, 1], ["r", 0.2, 3, 2]],
+    annulus: [["r₁", 0, 3, 2], ["r₂", 0.1, 3.5, 3]],
+    strip: [["a", -3, 3, -1], ["b", -3, 3, 1]],
+    ellipse: [["foci ±f, f", 0, 2.5, 1.5], ["c", 0.1, 6, 4]],
+    hyperbola: [["foci ±f, f", 0.2, 2.5, 2], ["c", 0.05, 5, 2]]
+  }[reg4];
+  const ins = spec.map(([l, a, b, v]) => Inputs.range([a, b], {step: 0.05, value: v, label: l}));
+  const el = html`<div>${ins}</div>`;
+  const upd = () => { el.value = ins.map(i => i.value); };
+  ins.forEach(i => i.addEventListener("input", () => { upd(); el.dispatchEvent(new Event("input", {bubbles: true})); }));
+  upd();
+  return el;
+}
+```
+
+```{ojs}
+//| echo: false
+state4b = ({p: C(1.2, 1.4)})
+```
+
+```{ojs}
+//| echo: false
+{
+  const S = 320, c = S / 2, R = 4, sc = (c - 4) / R, X = z => c + sc * z.re, Y = z => c - sc * z.im;
+  const P = par4, A = C(-(P[0]), 0), B = C(P[0], 0);
+  // F(z) ≤ 0 inside the set. For conics we shade the inside lightly and the curve strongly.
+  const F = {
+    disk: z => cabs(csub(z, C(P[0], P[1]))) - P[2],
+    annulus: z => Math.max(P[0] - cabs(z), cabs(z) - P[1]),
+    strip: z => Math.max(P[0] - z.re, z.re - P[1]),
+    ellipse: z => cabs(csub(z, A)) + cabs(csub(z, B)) - P[1],
+    hyperbola: z => Math.abs(cabs(csub(z, A)) - cabs(csub(z, B))) - P[1]
+  }[reg4];
+  const curve = reg4 === "ellipse" || reg4 === "hyperbola";
+  const N = 200, cv = document.createElement("canvas"); cv.width = cv.height = N;
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(N, N), h = 2 * R / N, band = 1.6 * h;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const z = C(-R + (i + 0.5) * h, R - (j + 0.5) * h), v = F(z), k = 4 * (j * N + i);
+    let col = null;
+    if (curve && Math.abs(v) < band) col = [78, 121, 167, 255];
+    else if (v < 0) col = curve ? (reg4 === "ellipse" ? [158, 202, 225, 110] : [158, 202, 225, 0]) : [158, 202, 225, 170];
+    if (col) { img.data[k] = col[0]; img.data[k + 1] = col[1]; img.data[k + 2] = col[2]; img.data[k + 3] = col[3]; }
+  }
+  ctx.putImageData(img, 0, 0);
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px").style("touch-action", "none");
+  svg.append("image").attr("href", cv.toDataURL()).attr("x", c - R * sc).attr("y", c - R * sc).attr("width", 2 * R * sc).attr("height", 2 * R * sc).style("image-rendering", "auto");
+  svg.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#999");
+  svg.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#999");
+  const layer = svg.append("g"), info = html`<div class="ix-note"></div>`;
+  const n = x => x.toLocaleString("en-GB", {minimumFractionDigits: 2, maximumFractionDigits: 2}).replace("-", "−");
+  function draw() {
+    layer.selectAll("*").remove();
+    const p = state4b.p, inside = curve ? Math.abs(F(p)) < 0.05 : F(p) < 0;
+    const seg = (a, col) => layer.append("line").attr("x1", X(a)).attr("y1", Y(a)).attr("x2", X(p)).attr("y2", Y(p)).attr("stroke", col).attr("stroke-width", 2).attr("stroke-dasharray", "4,3");
+    let txt;
+    if (curve) {
+      [A, B].forEach(f => layer.append("circle").attr("cx", X(f)).attr("cy", Y(f)).attr("r", 5).attr("fill", "#f28e2b"));
+      seg(A, "#f28e2b"); seg(B, "#c0702a");
+      const d1 = cabs(csub(p, A)), d2 = cabs(csub(p, B));
+      txt = reg4 === "ellipse"
+        ? `|p − α| + |p − β| = ${n(d1)} + ${n(d2)} = <b>${n(d1 + d2)}</b> (c = ${n(P[1])})`
+        : `||p − α| − |p − β|| = |${n(d1)} − ${n(d2)}| = <b>${n(Math.abs(d1 - d2))}</b> (c = ${n(P[1])})`;
+      const bad = reg4 === "ellipse" ? P[1] <= 2 * P[0] : P[1] >= 2 * P[0];
+      if (bad) txt += `<br><span class="ix-warn">The condition ${reg4 === "ellipse" ? "c > |α − β|" : "c < |α − β|"} fails (|α − β| = ${n(2 * P[0])}): the curve degenerates or does not exist.</span>`;
+    } else if (reg4 === "disk") {
+      const z0 = C(P[0], P[1]);
+      layer.append("circle").attr("cx", X(z0)).attr("cy", Y(z0)).attr("r", 4).attr("fill", "#4e79a7");
+      seg(z0, "#4e79a7");
+      txt = `|p − z₀| = <b>${n(cabs(csub(p, z0)))}</b> (r = ${n(P[2])})`;
+    } else if (reg4 === "annulus") {
+      seg(C(0, 0), "#4e79a7");
+      txt = `|p| = <b>${n(cabs(p))}</b> (r₁ = ${n(P[0])}, r₂ = ${n(P[1])})`;
+    } else {
+      txt = `Re p = <b>${n(p.re)}</b> (a = ${n(P[0])}, b = ${n(P[1])})`;
+    }
+    layer.append("circle").attr("cx", X(p)).attr("cy", Y(p)).attr("r", 8).attr("fill", inside ? "#59a14f" : "#888").attr("stroke", "#fff").attr("stroke-width", 2).style("cursor", "grab").attr("data-key", "p")
+      .call(d3.drag().on("drag", ev => { state4b.p = C(Math.max(-R, Math.min(R, (ev.x - c) / sc)), Math.max(-R, Math.min(R, (c - ev.y) / sc))); draw(); }));
+    layer.append("text").attr("x", X(p) + 10).attr("y", Y(p) - 8).attr("font-size", 13).attr("font-weight", 600).attr("fill", "#333").text("p");
+    info.innerHTML = `p = ${cfmt(p, 2)}. ${txt}<br>${inside ? '<span class="ix-ok">✓ p belongs to the set' + (curve ? " (it lies on the curve)" : "") + ".</span>" : "p does not belong to the set."}`;
+  }
+  draw();
+  return html`<div class="ix-row"><div style="flex:0 1 330px">${svg.node()}</div><div>${info}</div></div>`;
+}
+```
+:::
+
+On the ellipse, move $p$ along the blue curve: the two distances change, but their sum stays constant, equal to $c$. On the hyperbola, it is their difference that stays constant. Then make $c$ smaller than the distance between the foci for the ellipse (or larger for the hyperbola) and see what happens.
+
+## Checking in R
+
+Modulus, inverse, distance and midpoint:
+
+```{r}
+#| label: modulus
+z <- 3 + 4i
+w <- -1 + 1i
+c(Mod(z), sqrt(Re(z * Conj(z))))
+c(1 / z, Conj(z) / Mod(z)^2)
+Mod(z - w)
+(z + w) / 2
+```
+
+The triangle inequality on 10,000 random pairs:
+
+```{r}
+#| label: triangle
+z <- complex(real = rnorm(1e4), imaginary = rnorm(1e4))
+w <- complex(real = rnorm(1e4), imaginary = rnorm(1e4))
+all(abs(Mod(z) - Mod(w)) <= Mod(z + w) + 1e-12)
+all(Mod(z + w) <= Mod(z) + Mod(w) + 1e-12)
+```
+
+And the ellipse: we take points of $x^2/9 + y^2/5 = 1$, with foci $\pm 2$, and check that the sum of their distances to the foci is $2 \cdot 3 = 6$ everywhere:
+
+```{r}
+#| label: ellipse
+t <- seq(0, 2 * pi, length.out = 9)
+p <- complex(real = 3 * cos(t), imaginary = sqrt(5) * sin(t))
+round(Mod(p - 2) + Mod(p + 2), 10)
+```
+
+## Summary
+
+- $z = x + iy$ is the point $(x, y)$ and the vector from $0$ to it. Adding complex numbers is the parallelogram rule.
+- The modulus $|z| = \sqrt{x^2 + y^2}$ satisfies $|z|^2 = z\bar z$ and the triangle inequality.
+- The distance between two points is $|z - w|$. That is why discs, circles, ellipses and hyperbolas are written with moduli.
+- The line through $z_1, z_2$ is $z_1 + t(z_2 - z_1)$, $t \in \mathbb{R}$.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz4 = [
+  {q: "Which set does |z − i| < 2 describe?",
+   opts: ["The open disc with centre i and radius 2", "The circle with centre i and radius 2", "The open disc with centre −i and radius 2", "The half-plane Im z < 2"], ans: 0,
+   why: "The points whose distance from i is less than 2. The equality |z − i| = 2 would give only the circle."},
+  {q: "What is |3 − 4i|?",
+   opts: ["−1", "7", "5", "25"], ans: 2,
+   why: "√(3² + 4²) = √25 = 5."},
+  {q: "Which of these is a parametric equation of the bisector of the 2nd and 4th quadrants?",
+   opts: ["f(t) = t(1 + i)", "f(t) = t(−1 + i)", "f(t) = t + i", "f(t) = ti"], ans: 1,
+   why: "The line passes through 0 and −1 + i, so f(t) = t(−1 + i), t ∈ ℝ."},
+  {q: "What does |z − 1| + |z + 1| = 2 describe?",
+   opts: ["An ellipse", "The segment from −1 to 1", "A circle centred at 0", "The empty set"], ans: 1,
+   why: "Here c = 2 = |α − β|, so c > |α − β| fails. The sum of distances from ±1 equals 2 only for the points of the segment joining them: a degenerate ellipse."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  quiz4.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${o}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz4.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${item.q}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Sketch in the complex plane the sets (a) $|z + 1| \le 1$, (b) $|z| > 1$, (c) $2 < |z| < 3$ and (d) $\operatorname{Im} z < 0$. Check them with the interactive where possible.
+
+**3.** Show algebraically that $|z - w| = \sqrt{(x_1 - x_2)^2 + (y_1 - y_2)^2}$, where $z = x_1 + iy_1$ and $w = x_2 + iy_2$.
+
+**4.** If $\alpha, \beta \in \mathbb{C}$ and the quadratic $z^2 + \alpha z + \beta$ has two real roots, show that $\alpha, \beta \in \mathbb{R}$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. (a) The closed disc with centre $-1$ and radius $1$, which passes through $0$. (b) The exterior of the unit circle, without the circle. (c) An open annulus around $0$, between the circles of radius 2 and 3: in the interactive, "Annulus" with $r_1 = 2$ and $r_2 = 3$. (d) The lower half-plane, without the real axis.
+3. $z - w = (x_1 - x_2) + (y_1 - y_2)i$, and by the definition of the modulus $|z - w| = \sqrt{(x_1 - x_2)^2 + (y_1 - y_2)^2}$.
+4. If $\rho_1, \rho_2 \in \mathbb{R}$ are the roots, then $z^2 + \alpha z + \beta = (z - \rho_1)(z - \rho_2)$, so $\alpha = -(\rho_1 + \rho_2)$ and $\beta = \rho_1\rho_2$, both real.
+:::
+
+---
+
+**Next post:** *Polar form and Euler's formula: multiplying by i is a rotation.*
+
+```{ojs}
+//| echo: false
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cabs = a => Math.hypot(a.re, a.im)
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
