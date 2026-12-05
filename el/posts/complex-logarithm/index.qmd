@@ -1,10 +1,10 @@
 ---
-title: "Ο μιγαδικός λογάριθμος: άπειρες τιμές, κύριος κλάδος και i^i"
-description: "Η εκθετική e^z στο ℂ είναι περιοδική, άρα ο λογάριθμος έχει άπειρες τιμές. Κύριος κλάδος Log z, γιατί ο κανόνας log(ab) = log a + log b χαλάει, μιγαδικές δυνάμεις και το παράδοξο i^i ∈ ℝ, με δύο διαδραστικά."
+title: "Ο μιγαδικός λογάριθμος: άπειρες τιμές, κύριος κλάδος και iⁱ"
+description: "Η εκθετική eᶻ στο ℂ είναι περιοδική, άρα ο λογάριθμος έχει άπειρες τιμές. Κύριος κλάδος Log z, γιατί ο κανόνας log(ab) = log a + log b χαλάει, μιγαδικές δυνάμεις και το παράδοξο iⁱ ∈ ℝ, με δύο διαδραστικά."
 date: 2027-01-12
 image: thumbnail.png
 categories: [Μιγαδικές συναρτήσεις, Στοιχειώδεις συναρτήσεις, R, Διαδραστικό]
-keywords: [μιγαδική εκθετική, μιγαδικός λογάριθμος, κύριος κλάδος, Log z, πλειότιμη συνάρτηση, μιγαδικές δυνάμεις, i^i, τομή διακλάδωσης, περιοδικότητα e^z]
+keywords: [μιγαδική εκθετική, μιγαδικός λογάριθμος, κύριος κλάδος, Log z, πλειότιμη συνάρτηση, μιγαδικές δυνάμεις, iⁱ, τομή διακλάδωσης, περιοδικότητα eᶻ]
 ---
 
 ```{r}
@@ -151,7 +151,7 @@ state7 = ({z: C(-1.2, 0.6)})
 
 Ο κύριος κλάδος είναι **ασυνεχής** πάνω στον αρνητικό πραγματικό ημιάξονα. Αν περάσουμε από το $-1 + 0{,}01i$ στο $-1 - 0{,}01i$, ο $\operatorname{Log} z$ αλλάζει από περίπου $i\pi$ σε περίπου $-i\pi$. Ολόκληρη η στοίβα των τιμών του $\log z$ όμως κινείται συνεχώς: απλώς κάθε τιμή παίρνει τη θέση της διπλανής της. Αυτή η «τομή» θα είναι το θέμα του επόμενου άρθρου.
 
-## Μιγαδικές δυνάμεις και το i^i
+## Μιγαδικές δυνάμεις και το $i^i$
 
 Για $z \neq 0$ και $w \in \mathbb{C}$ ορίζουμε
 
@@ -171,7 +171,7 @@ $$
 
 ::: {.ix-panel}
 ::: {.ix-title}
-Υπολογιστής μιγαδικών δυνάμεων z^w
+Υπολογιστής μιγαδικών δυνάμεων zʷ
 :::
 
 ```{ojs}
@@ -193,7 +193,7 @@ viewof ws7 = Inputs.text({label: "w", value: "i", placeholder: "π.χ. 1-i, 0.5,
   // πολύ μικρές ή πολύ μεγάλες τιμές σε μορφή a·10ⁿ
   const sup = m => String(m).replace("-", "⁻").split("").map(d => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+d] ?? d).join("");
   const show = v => { const m = cabs(v); if (m > 0 && (m < 1e-3 || m > 1e5)) { const e = Math.floor(Math.log10(m)), s = 10 ** e; return cfmt(C(v.re / s, v.im / s), 4).replace(/^(.*[+−].*)$/, "($1)") + " · 10" + sup(e); } return cfmt(v, 5); };
-  return html`<table class="ix-tbl"><tr><th>κ</th><th>e^(w(Log z + 2κπi))</th></tr>
+  return html`<table class="ix-tbl"><tr><th>κ</th><th>e<sup>w(Log z + 2κπi)</sup></th></tr>
     ${ks.map(k => html`<tr><td>${String(k).replace("-", "−")}</td><td>${k === 0 ? html`<b style="color:#3d8a35">${show(val(k))}</b> (κύρια τιμή)` : show(val(k))}</td></tr>`)}</table>
     <div class="ix-note">Log z = ${cfmt(C(lnr, th), 4)}. ${integer ? "Ο w είναι ακέραιος: όλες οι τιμές συμπίπτουν." : "Ο w δεν είναι ακέραιος: κάθε κλάδος του λογαρίθμου δίνει άλλη τιμή."} Δοκιμάστε z = i, w = i, ή z = 2i, w = 0.5.</div>`;
 }
@@ -248,21 +248,23 @@ quiz7 = [
   {q: "Ποιο είναι το Log(−e);",
    opts: ["1", "1 + iπ", "−1", "1 − iπ"], ans: 1,
    why: "|−e| = e, άρα ln|−e| = 1, και Arg(−e) = π. Log(−e) = 1 + iπ."},
-  {q: "Ποιες είναι όλες οι λύσεις της e^z = 1;",
+  {q: "Ποιες είναι όλες οι λύσεις της e<sup>z</sup> = 1;",
    opts: ["Μόνο το z = 0", "z = 2κπi, κ ∈ ℤ", "z = κπi, κ ∈ ℤ", "z = 2κπ, κ ∈ ℤ"], ans: 1,
-   why: "e^z = 1 ⇔ e^x = 1 και e^{iy} = 1 ⇔ x = 0 και y = 2κπ."},
-  {q: "Πόσο είναι η κύρια τιμή του i^i;",
-   opts: ["i", "−1", "e^(−π/2) ≈ 0,208", "e^(π/2) ≈ 4,81"], ans: 2,
-   why: "i^i = e^{i·Log i} = e^{i·iπ/2} = e^{−π/2}."},
+   why: "e<sup>z</sup> = 1 ⇔ e<sup>x</sup> = 1 και e<sup>iy</sup> = 1 ⇔ x = 0 και y = 2κπ."},
+  {q: "Πόσο είναι η κύρια τιμή του i<sup>i</sup>;",
+   opts: ["i", "−1", "e<sup>−π/2</sup> ≈ 0,208", "e<sup>π/2</sup> ≈ 4,81"], ans: 2,
+   why: "i<sup>i</sup> = e<sup>i·Log i</sup> = e<sup>i·iπ/2</sup> = e<sup>−π/2</sup>."},
   {q: "Ποια από τις παρακάτω ισότητες ισχύει για κάθε z ≠ 0;",
-   opts: ["Log(e^z) = z", "e^{Log z} = z", "Log(z²) = 2 Log z", "Log(z̄) = conj(Log z)"], ans: 1,
-   why: "Από τον ορισμό, κάθε τιμή του λογαρίθμου ικανοποιεί e^w = z. Οι υπόλοιπες αποτυγχάνουν: π.χ. Log(e^{3πi}) = πi, Log((−1)²) = 0 ≠ 2πi, και στον αρνητικό ημιάξονα Log z̄ ≠ conj(Log z)."}
+   opts: ["Log(e<sup>z</sup>) = z", "e<sup>Log z</sup> = z", "Log(z²) = 2 Log z", "Log(z̄) = conj(Log z)"], ans: 1,
+   why: "Από τον ορισμό, κάθε τιμή του λογαρίθμου ικανοποιεί e<sup>w</sup> = z. Οι υπόλοιπες αποτυγχάνουν: π.χ. Log(e<sup>3πi</sup>) = πi, Log((−1)²) = 0 ≠ 2πi, και στον αρνητικό ημιάξονα Log z̄ ≠ conj(Log z)."}
 ]
 {
   const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup> (εκθέτες) στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
   quiz7.forEach((item, k) => {
     const fb = html`<div class="ix-note"></div>`;
-    const btns = item.opts.map(o => html`<button>${o}</button>`);
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
     const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
       b.onclick = () => {
         const ok = j === item.ans; done.set(k, ok);
@@ -273,7 +275,7 @@ quiz7 = [
       };
       return b;
     })}</div>`;
-    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${item.q}</div>${opts}${fb}</div>`);
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
   });
   root.append(score);
   return root;

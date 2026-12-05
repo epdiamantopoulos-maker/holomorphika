@@ -4,7 +4,7 @@ description: "In ℂ every non-zero number has exactly n n-th roots, and they fo
 date: 2027-01-07
 image: thumbnail.png
 categories: [Complex numbers, Algebra, R, Interactive]
-keywords: [roots of unity, n-th roots of a complex number, square root of a complex number, regular polygon, primitive roots, de Moivre's formula, z^n = 1, z^4 = -1]
+keywords: [roots of unity, n-th roots of a complex number, square root of a complex number, regular polygon, primitive roots, de Moivre's formula, zⁿ = 1, z⁴ = −1]
 ---
 
 ```{r}
@@ -256,7 +256,7 @@ quiz6 = [
 
 ---
 
-**Next post:** *The complex logarithm: infinitely many values, the principal branch and i^i.*
+**Next post:** *The complex logarithm: infinitely many values, the principal branch and iⁱ.*
 
 ```{ojs}
 //| echo: false

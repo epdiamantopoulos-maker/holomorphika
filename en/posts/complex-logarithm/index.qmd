@@ -1,10 +1,10 @@
 ---
-title: "The complex logarithm: infinitely many values, the principal branch and i^i"
-description: "The exponential e^z on ℂ is periodic, so the logarithm has infinitely many values. The principal branch Log z, why the rule log(ab) = log a + log b breaks, complex powers and the paradox i^i ∈ ℝ, with two interactives."
+title: "The complex logarithm: infinitely many values, the principal branch and iⁱ"
+description: "The exponential eᶻ on ℂ is periodic, so the logarithm has infinitely many values. The principal branch Log z, why the rule log(ab) = log a + log b breaks, complex powers and the paradox iⁱ ∈ ℝ, with two interactives."
 date: 2027-01-12
 image: thumbnail.png
 categories: [Complex functions, Elementary functions, R, Interactive]
-keywords: [complex exponential, complex logarithm, principal branch, Log z, multivalued function, complex powers, i^i, branch cut, periodicity of e^z]
+keywords: [complex exponential, complex logarithm, principal branch, Log z, multivalued function, complex powers, iⁱ, branch cut, periodicity of eᶻ]
 ---
 
 ```{r}
@@ -151,7 +151,7 @@ state7 = ({z: C(-1.2, 0.6)})
 
 The principal branch is **discontinuous** on the negative real half-axis. Going from $-1 + 0.01i$ to $-1 - 0.01i$, $\operatorname{Log} z$ changes from about $i\pi$ to about $-i\pi$. The whole stack of values of $\log z$, however, moves continuously: each value simply takes the place of its neighbour. This "cut" is the subject of the next post.
 
-## Complex powers and i^i
+## Complex powers and $i^i$
 
 For $z \neq 0$ and $w \in \mathbb{C}$ we define
 
@@ -171,7 +171,7 @@ All the values are **positive real numbers**. The principal value is $e^{-\pi/2}
 
 ::: {.ix-panel}
 ::: {.ix-title}
-Complex power calculator z^w
+Complex power calculator zʷ
 :::
 
 ```{ojs}
@@ -193,7 +193,7 @@ viewof ws7 = Inputs.text({label: "w", value: "i", placeholder: "e.g. 1-i, 0.5, 2
   // very small or very large values as a·10ⁿ
   const sup = m => String(m).replace("-", "⁻").split("").map(d => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+d] ?? d).join("");
   const show = v => { const m = cabs(v); if (m > 0 && (m < 1e-3 || m > 1e5)) { const e = Math.floor(Math.log10(m)), s = 10 ** e; return cfmt(C(v.re / s, v.im / s), 4).replace(/^(.*[+−].*)$/, "($1)") + " · 10" + sup(e); } return cfmt(v, 5); };
-  return html`<table class="ix-tbl"><tr><th>k</th><th>e^(w(Log z + 2kπi))</th></tr>
+  return html`<table class="ix-tbl"><tr><th>k</th><th>e<sup>w(Log z + 2kπi)</sup></th></tr>
     ${ks.map(k => html`<tr><td>${String(k).replace("-", "−")}</td><td>${k === 0 ? html`<b style="color:#3d8a35">${show(val(k))}</b> (principal value)` : show(val(k))}</td></tr>`)}</table>
     <div class="ix-note">Log z = ${cfmt(C(lnr, th), 4)}. ${integer ? "w is an integer: all values coincide." : "w is not an integer: each branch of the logarithm gives a different value."} Try z = i, w = i, or z = 2i, w = 0.5.</div>`;
 }
@@ -248,21 +248,23 @@ quiz7 = [
   {q: "What is Log(−e)?",
    opts: ["1", "1 + iπ", "−1", "1 − iπ"], ans: 1,
    why: "|−e| = e, so ln|−e| = 1, and Arg(−e) = π. Log(−e) = 1 + iπ."},
-  {q: "What are all the solutions of e^z = 1?",
+  {q: "What are all the solutions of e<sup>z</sup> = 1?",
    opts: ["Only z = 0", "z = 2kπi, k ∈ ℤ", "z = kπi, k ∈ ℤ", "z = 2kπ, k ∈ ℤ"], ans: 1,
-   why: "e^z = 1 ⇔ e^x = 1 and e^{iy} = 1 ⇔ x = 0 and y = 2kπ."},
-  {q: "What is the principal value of i^i?",
-   opts: ["i", "−1", "e^(−π/2) ≈ 0.208", "e^(π/2) ≈ 4.81"], ans: 2,
-   why: "i^i = e^{i·Log i} = e^{i·iπ/2} = e^{−π/2}."},
+   why: "e<sup>z</sup> = 1 ⇔ e<sup>x</sup> = 1 and e<sup>iy</sup> = 1 ⇔ x = 0 and y = 2kπ."},
+  {q: "What is the principal value of i<sup>i</sup>?",
+   opts: ["i", "−1", "e<sup>−π/2</sup> ≈ 0.208", "e<sup>π/2</sup> ≈ 4.81"], ans: 2,
+   why: "i<sup>i</sup> = e<sup>i·Log i</sup> = e<sup>i·iπ/2</sup> = e<sup>−π/2</sup>."},
   {q: "Which of these equalities holds for every z ≠ 0?",
-   opts: ["Log(e^z) = z", "e^{Log z} = z", "Log(z²) = 2 Log z", "Log(z̄) = conj(Log z)"], ans: 1,
-   why: "By definition, every value of the logarithm satisfies e^w = z. The others fail: e.g. Log(e^{3πi}) = πi, Log((−1)²) = 0 ≠ 2πi, and on the negative half-axis Log z̄ ≠ conj(Log z)."}
+   opts: ["Log(e<sup>z</sup>) = z", "e<sup>Log z</sup> = z", "Log(z²) = 2 Log z", "Log(z̄) = conj(Log z)"], ans: 1,
+   why: "By definition, every value of the logarithm satisfies e<sup>w</sup> = z. The others fail: e.g. Log(e<sup>3πi</sup>) = πi, Log((−1)²) = 0 ≠ 2πi, and on the negative half-axis Log z̄ ≠ conj(Log z)."}
 ]
 {
   const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup> (εκθέτες) στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
   quiz7.forEach((item, k) => {
     const fb = html`<div class="ix-note"></div>`;
-    const btns = item.opts.map(o => html`<button>${o}</button>`);
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
     const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
       b.onclick = () => {
         const ok = j === item.ans; done.set(k, ok);
@@ -273,7 +275,7 @@ quiz7 = [
       };
       return b;
     })}</div>`;
-    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${item.q}</div>${opts}${fb}</div>`);
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
   });
   root.append(score);
   return root;
