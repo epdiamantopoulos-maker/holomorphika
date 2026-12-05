@@ -1,0 +1,278 @@
+---
+title: "Ρίζες της μονάδας και n-οστές ρίζες: κανονικά πολύγωνα στον κύκλο"
+description: "Στο ℂ κάθε μη μηδενικός αριθμός έχει ακριβώς n n-οστές ρίζες, και αυτές σχηματίζουν κανονικό πολύγωνο. Τετραγωνικές ρίζες με σύστημα εξισώσεων, ρίζες της μονάδας και ο γενικός τύπος, με ένα διαδραστικό όπου σέρνετε το z₀ και βλέπετε τις ρίζες του."
+date: 2027-01-07
+image: thumbnail.png
+categories: [Μιγαδικοί αριθμοί, Άλγεβρα, R, Διαδραστικό]
+keywords: [ρίζες της μονάδας, n-οστές ρίζες μιγαδικού, τετραγωνική ρίζα μιγαδικού, κανονικό πολύγωνο, πρωταρχικές ρίζες, τύπος de Moivre, z^n = 1, z^4 = -1]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+```
+
+Στο [προηγούμενο άρθρο](../polar-form-euler/index.qmd) είδαμε ότι η ύψωση σε δύναμη πολλαπλασιάζει τα ορίσματα. Τώρα κάνουμε το αντίστροφο: ψάχνουμε αριθμούς $w$ με $w^n = z$. Στο $\mathbb{R}$ η εξίσωση $x^n = a$ έχει το πολύ δύο λύσεις. Στο $\mathbb{C}$ έχει **πάντα ακριβώς $n$**, και αυτές είναι οι κορυφές ενός κανονικού πολυγώνου.
+
+## Τετραγωνικές ρίζες με σύστημα
+
+Θυμίζουμε από το άρθρο για την [αριθμητική στο ℂ](../complex-arithmetic/index.qmd) ότι η τετραγωνική ρίζα είναι **σύνολο**: $\sqrt{z} = \{\, w \in \mathbb{C} : w^2 = z \,\}$. Ένας τρόπος να την υπολογίσουμε είναι να θέσουμε $w = \alpha + \beta i$ και να εξισώσουμε πραγματικά και φανταστικά μέρη.
+
+*Παράδειγμα:* $\sqrt{9 + 40i}$. Από το $(\alpha + \beta i)^2 = 9 + 40i$ παίρνουμε
+
+$$
+\alpha^2 - \beta^2 = 9, \qquad 2\alpha\beta = 40 .
+$$
+
+Ένα κόλπο που επιταχύνει τη λύση: τα μέτρα δίνουν επίσης $\alpha^2 + \beta^2 = |9 + 40i| = \sqrt{81 + 1600} = 41$. Προσθέτοντας και αφαιρώντας, $\alpha^2 = 25$ και $\beta^2 = 16$. Αφού $2\alpha\beta = 40 > 0$, τα $\alpha$ και $\beta$ είναι ομόσημα:
+
+$$
+\sqrt{9 + 40i} = \{\, 5 + 4i,\ -5 - 4i \,\} = \pm(5 + 4i).
+$$
+
+Με τον ίδιο τρόπο $\sqrt{1} = \pm 1$, όπως αναμένουμε. Για το $\sqrt{i}$ όμως, και ακόμα περισσότερο για τις κυβικές ρίζες, η πολική μορφή είναι πολύ πιο γρήγορη.
+
+## n-οστές ρίζες
+
+**Ορισμός.** Για $z \in \mathbb{C}$ και $n \in \mathbb{N}$:
+
+$$
+\sqrt[n]{z} = \{\, w \in \mathbb{C} : w^n = z \,\}.
+$$
+
+Έστω $z_0 = r_0 e^{i\theta}$ με $r_0 > 0$ και $\theta = \operatorname{Arg} z_0$, και έστω $w = \rho\, e^{i\varphi}$. Η εξίσωση $w^n = z_0$ γράφεται $\rho^n e^{in\varphi} = r_0 e^{i\theta}$. Από την ισότητα στην πολική μορφή:
+
+- **μέτρα:** $\rho^n = r_0$, άρα $\rho = \sqrt[n]{r_0}$ (η θετική πραγματική ρίζα),
+- **ορίσματα:** $n\varphi = \theta + 2\kappa\pi$, άρα $\varphi = \dfrac{\theta + 2\kappa\pi}{n}$, $\kappa \in \mathbb{Z}$.
+
+Για $\kappa = 0, 1, \dots, n - 1$ οι γωνίες είναι διαφορετικές. Για $\kappa = n$ ξαναβρίσκουμε τη γωνία του $\kappa = 0$, αυξημένη κατά $2\pi$. Άρα:
+
+$$
+\boxed{\ \sqrt[n]{z_0} = \left\{ \sqrt[n]{r_0}\; e^{\,i\,\frac{\theta + 2\kappa\pi}{n}} \ :\ \kappa = 0, 1, \dots, n - 1 \right\}\ }
+$$
+
+Κάθε $z_0 \ne 0$ έχει **ακριβώς $n$** διαφορετικές $n$-οστές ρίζες. Όλες έχουν το ίδιο μέτρο, άρα βρίσκονται πάνω σε έναν κύκλο ακτίνας $\sqrt[n]{r_0}$. Οι γωνίες τους απέχουν διαδοχικά $2\pi/n$, οπότε **σχηματίζουν κανονικό $n$-γωνο**. Αυτό συμφωνεί με το [Θεμελιώδες Θεώρημα της Άλγεβρας](../complex-arithmetic/index.qmd): το πολυώνυμο $w^n - z_0$ έχει βαθμό $n$.
+
+*Παράδειγμα:* $z^4 = -1$. Εδώ $-1 = e^{i\pi}$, άρα $r_0 = 1$, $\theta = \pi$ και
+
+$$
+z_\kappa = e^{\,i\,\frac{\pi + 2\kappa\pi}{4}}, \quad \kappa = 0, 1, 2, 3 \quad\Longrightarrow\quad z = \frac{\sqrt{2}}{2}(\pm 1 \pm i).
+$$
+
+Οι τέσσερις ρίζες είναι οι κορυφές ενός τετραγώνου, στραμμένου κατά $45°$.
+
+## Ρίζες της μονάδας
+
+**Ορισμός.** Ο $z$ λέγεται **ρίζα της μονάδας** αν $z^n = 1$ για κάποιο $n \in \mathbb{N}$.
+
+Αφού $|z|^n = |z^n| = 1$, μια ρίζα της μονάδας έχει υποχρεωτικά μέτρο 1, δηλαδή βρίσκεται πάνω στον μοναδιαίο κύκλο. Από τον γενικό τύπο με $z_0 = 1$ ($r_0 = 1$, $\theta = 0$), το σύνολο των $n$-οστών ριζών της μονάδας είναι
+
+$$
+U_n = \left\{ e^{2\kappa\pi i/n} : \kappa = 0, 1, \dots, n - 1 \right\} = \left\{ \cos\tfrac{2\kappa\pi}{n} + i\sin\tfrac{2\kappa\pi}{n} \right\}.
+$$
+
+Αν γράψουμε $\omega = e^{2\pi i/n}$, τότε $U_n = \{1, \omega, \omega^2, \dots, \omega^{n-1}\}$: κάθε ρίζα προκύπτει από την προηγούμενη με στροφή κατά $2\pi/n$. Για παράδειγμα, $U_4 = \{1, i, -1, -i\}$ και $U_3 = \left\{1,\ -\tfrac12 + \tfrac{\sqrt3}{2}i,\ -\tfrac12 - \tfrac{\sqrt3}{2}i\right\}$. Το $U_3$ το είχαμε ήδη συναντήσει, χωρίς αυτό το όνομα, στο [άρθρο για τον Cardano](../cardano-bombelli/index.qmd).
+
+Δύο χρήσιμες παρατηρήσεις:
+
+- **Οι ρίζες ενός αριθμού είναι μία ρίζα του επί τις ρίζες της μονάδας.** Αν $w_0$ είναι μια $n$-οστή ρίζα του $z_0$, τότε όλες οι υπόλοιπες είναι οι $w_0, w_0\omega, \dots, w_0\omega^{n-1}$. Στον τύπο, $\sqrt[n]{z_0} = w_0 \cdot U_n$.
+- **Το άθροισμα των $n$-οστών ριζών της μονάδας είναι $0$** για $n \ge 2$. Από τον τύπο της γεωμετρικής προόδου, $1 + \omega + \dots + \omega^{n-1} = \dfrac{\omega^n - 1}{\omega - 1} = 0$. Γεωμετρικά: το κέντρο βάρους ενός κανονικού πολυγώνου είναι το κέντρο του.
+
+Πότε μια $n$-οστή ρίζα της μονάδας είναι και $m$-οστή; Αν $z = e^{2\kappa\pi i/n}$, τότε $z^m = e^{2\kappa m\pi i/n} = 1$ αν και μόνο αν ο $n$ διαιρεί τον $\kappa m$. Ειδικότερα, **κάθε** στοιχείο του $U_n$ ανήκει στο $U_m$ αν και μόνο αν ο $n$ διαιρεί τον $m$. Για παράδειγμα $U_4 \subset U_8$, αφού το 4 διαιρεί το 8. Οι ρίζες που **δεν** ανήκουν σε κανένα μικρότερο $U_d$, δηλαδή εκείνες με $\gcd(\kappa, n) = 1$, λέγονται **πρωταρχικές**. Οι δυνάμεις μιας πρωταρχικής ρίζας περνούν από όλο το $U_n$.
+
+## Δοκιμάστε το
+
+Σύρετε το $z_0$ (πορτοκαλί) και αλλάξτε το $n$. Τα μπλε σημεία είναι οι $n$-οστές ρίζες του $z_0$. Με το κουμπί «z₀ = 1» βλέπετε τις ρίζες της μονάδας: οι πρωταρχικές είναι σημειωμένες με πράσινο περίγραμμα.
+
+::: {.ix-panel}
+::: {.ix-title}
+Οι n-οστές ρίζες του z₀
+:::
+
+```{ojs}
+//| echo: false
+viewof n6 = Inputs.range([2, 12], {step: 1, value: 5, label: "n"})
+```
+
+```{ojs}
+//| echo: false
+state6 = ({z0: C(1.2, 0.9)})
+```
+
+```{ojs}
+//| echo: false
+{
+  const S = 330, c = S / 2, R = 2.2, sc = (c - 8) / R, X = z => c + sc * z.re, Y = z => c - sc * z.im;
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px").style("touch-action", "none");
+  svg.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#bbb");
+  svg.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#bbb");
+  svg.append("circle").attr("cx", c).attr("cy", c).attr("r", sc).attr("fill", "none").attr("stroke", "#ddd");
+  const layer = svg.append("g"), info = html`<div></div>`;
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const n = v => v.toLocaleString("el-GR", {maximumFractionDigits: 3}).replace("-", "−");
+  function draw() {
+    layer.selectAll("*").remove();
+    const z0 = state6.z0, r0 = cabs(z0), th = carg(z0), rho = Math.pow(r0, 1 / n6);
+    const roots = d3.range(n6).map(k => cpolar(rho, (th + 2 * Math.PI * k) / n6));
+    const unity = Math.abs(z0.re - 1) < 1e-9 && Math.abs(z0.im) < 1e-9;
+    layer.append("circle").attr("cx", c).attr("cy", c).attr("r", rho * sc).attr("fill", "none").attr("stroke", "#9ecae1").attr("stroke-dasharray", "3,3");
+    layer.append("polygon").attr("points", roots.map(p => `${X(p)},${Y(p)}`).join(" ")).attr("fill", "#4e79a7").attr("fill-opacity", 0.08).attr("stroke", "#4e79a7").attr("stroke-width", 1.5);
+    roots.forEach((p, k) => {
+      const prim = unity && gcd(k, n6) === 1;
+      layer.append("circle").attr("cx", X(p)).attr("cy", Y(p)).attr("r", prim ? 8 : 6).attr("fill", "#4e79a7").attr("stroke", prim ? "#59a14f" : "none").attr("stroke-width", 3);
+      layer.append("text").attr("x", X(p) + (p.re >= 0 ? 9 : -9)).attr("y", Y(p) + (p.im >= 0 ? -6 : 14)).attr("text-anchor", p.re >= 0 ? "start" : "end").attr("font-size", 10).attr("fill", "#2c5a8a").text("w" + String(k).split("").map(d => "₀₁₂₃₄₅₆₇₈₉"[+d]).join(""));
+    });
+    layer.append("circle").attr("cx", X(z0)).attr("cy", Y(z0)).attr("r", 9).attr("fill", "#f28e2b").attr("stroke", "#fff").attr("stroke-width", 2).attr("data-key", "z0").style("cursor", "grab")
+      .call(d3.drag().on("drag", ev => { let q = C((ev.x - c) / sc, (c - ev.y) / sc); const m = cabs(q); if (m > 2) q = C(2 * q.re / m, 2 * q.im / m); if (m < 0.05) return; state6.z0 = q; draw(); }));
+    layer.append("text").attr("x", X(z0) + 11).attr("y", Y(z0) - 8).attr("font-size", 13).attr("font-weight", 600).attr("fill", "#c0702a").text("z₀");
+    const sum = roots.reduce((s, p) => cadd(s, p), C(0, 0));
+    const nprim = d3.range(n6).filter(k => gcd(k, n6) === 1).length;
+    info.innerHTML = `<table class="ix-tbl">
+      <tr><td>z₀</td><td><b style="color:#c0702a">${cfmt(z0, 2)}</b></td></tr>
+      <tr><td>|z₀|, Arg z₀</td><td>${n(r0)}, ${n(th)}</td></tr>
+      <tr><td>ακτίνα ⁿ√|z₀|</td><td>${n(rho)}</td></tr>
+      <tr><td>γωνία μεταξύ ριζών</td><td>2π/${n6} = ${n(360 / n6)}°</td></tr>
+      <tr><td>w₀ = κύρια ρίζα</td><td><b style="color:#2c5a8a">${cfmt(roots[0], 3)}</b></td></tr>
+      <tr><td>άθροισμα ριζών</td><td>${cfmt(sum, 3)}</td></tr></table>
+      <div class="ix-note">${unity ? `Ρίζες της μονάδας U<sub>${n6}</sub>: οι ${nprim} πρωταρχικές (πράσινο περίγραμμα) είναι εκείνες με gcd(κ, ${n6}) = 1.` : `Κάθε ρίζα προκύπτει από την προηγούμενη με στροφή κατά 2π/${n6}. Μετακινήστε το z₀ γύρω από το 0 και δείτε τις ρίζες να στρίβουν ${n6} φορές πιο αργά.`}</div>`;
+  }
+  draw();
+  const one = html`<button>z₀ = 1</button>`; one.onclick = () => { state6.z0 = C(1, 0); draw(); };
+  const m1 = html`<button>z₀ = −1</button>`; m1.onclick = () => { state6.z0 = C(-1, 0); draw(); };
+  const ii = html`<button>z₀ = i</button>`; ii.onclick = () => { state6.z0 = C(0, 1); draw(); };
+  return html`<div class="ix-row"><div style="flex:0 1 340px">${svg.node()}</div><div>${info}<div style="margin-top:6px">${one} ${m1} ${ii}</div></div></div>`;
+}
+```
+:::
+
+Με «z₀ = −1» και $n = 4$ βλέπετε το τετράγωνο του παραδείγματος. Με «z₀ = 1» και $n = 6$ οι πρωταρχικές ρίζες είναι μόνο δύο, οι $e^{\pm i\pi/3}$. Οι υπόλοιπες ανήκουν ήδη στο $U_2$ ή στο $U_3$. Παρατηρήστε επίσης ότι το άθροισμα των ριζών είναι πάντα $0$, όποιο κι αν είναι το $z_0$.
+
+## Προσοχή με τους κανόνες των ριζών
+
+Επειδή η ρίζα είναι σύνολο, οι γνωστοί κανόνες του $\mathbb{R}$ χρειάζονται προσοχή. Αν με $\sqrt{\ }$ εννοούμε μία συγκεκριμένη τιμή, την **κύρια** (αυτή με όρισμα $\operatorname{Arg} z / 2$, όπως την υπολογίζει η R), τότε ο κανόνας $\sqrt{zw} = \sqrt{z}\sqrt{w}$ **δεν** ισχύει γενικά. Ήδη το είδαμε με $z = w = -1$: η κύρια $\sqrt{-1}$ είναι $i$, άρα $\sqrt{-1}\sqrt{-1} = -1$, ενώ $\sqrt{(-1)(-1)} = \sqrt{1} = 1$. Για κύριες τιμές η ισότητα ισχύει όταν $\operatorname{Arg} z + \operatorname{Arg} w \in (-\pi, \pi]$, π.χ. όταν ένας από τους δύο είναι θετικός πραγματικός. Αν όμως διαβάσουμε τις ρίζες ως **σύνολα** δύο τιμών, η ισότητα $\sqrt{zw} = \sqrt{z}\,\sqrt{w}$ ισχύει πάντα: και τα δύο μέλη είναι το $\{w_0, -w_0\}$ για οποιαδήποτε τιμή $w_0$.
+
+## Επαλήθευση σε R
+
+Οι έκτες ρίζες της μονάδας με τον τύπο και με την `polyroot()`, και το άθροισμά τους:
+
+```{r}
+#| label: unity
+n <- 6
+U <- exp(2i * pi * (0:(n - 1)) / n)
+round(U, 4)
+p <- polyroot(c(-1, 0, 0, 0, 0, 0, 1))
+# ταξινόμηση κατά γωνία στο [0, 2π)
+round(p[order(round(Arg(p), 10) %% (2 * pi))], 4)
+round(sum(U), 12)
+```
+
+Μια συνάρτηση για όλες τις $n$-οστές ρίζες, και ο έλεγχος για $z^4 = -1$:
+
+```{r}
+#| label: nth-roots
+nth_roots <- function(z0, n) {
+  Mod(z0)^(1 / n) * exp(1i * (Arg(z0) + 2 * pi * (0:(n - 1))) / n)
+}
+w <- nth_roots(-1, 4)
+round(w, 4)
+round(w^4, 10)
+```
+
+Η `sqrt()` της R δίνει την κύρια τετραγωνική ρίζα, και το αντιπαράδειγμα για τον κανόνα του γινομένου:
+
+```{r}
+#| label: principal
+sqrt(9 + 40i)
+sqrt(as.complex(-1)) * sqrt(as.complex(-1))
+sqrt(as.complex((-1) * (-1)))
+```
+
+## Σύνοψη
+
+- Για $z_0 = r_0 e^{i\theta} \ne 0$, οι $n$-οστές ρίζες είναι οι $\sqrt[n]{r_0}\, e^{i(\theta + 2\kappa\pi)/n}$, $\kappa = 0, \dots, n - 1$: ακριβώς $n$ αριθμοί, κορυφές κανονικού $n$-γώνου.
+- Οι ρίζες της μονάδας είναι $U_n = \{1, \omega, \dots, \omega^{n-1}\}$ με $\omega = e^{2\pi i/n}$, και το άθροισμά τους είναι $0$.
+- Όλες οι ρίζες του $z_0$ είναι μία ρίζα του επί τα στοιχεία του $U_n$. $U_n \subseteq U_m$ αν και μόνο αν ο $n$ διαιρεί τον $m$.
+- Οι κανόνες $\sqrt{zw} = \sqrt{z}\sqrt{w}$ κ.λπ. ισχύουν για σύνολα ριζών, αλλά όχι γενικά για κύριες τιμές.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz6 = [
+  {q: "Πόσες διαφορετικές λύσεις έχει η z⁵ = 3 + 4i στο ℂ;",
+   opts: ["1", "2", "5", "Άπειρες"], ans: 2,
+   why: "Κάθε μη μηδενικός μιγαδικός έχει ακριβώς n n-οστές ρίζες: εδώ 5, στις κορυφές ενός κανονικού πενταγώνου."},
+  {q: "Σε ποιον κύκλο βρίσκονται οι κυβικές ρίζες του 8i;",
+   opts: ["|z| = 8", "|z| = 2", "|z| = 8/3", "|z| = 1"], ans: 1,
+   why: "Όλες έχουν μέτρο ∛|8i| = ∛8 = 2."},
+  {q: "Ποιο από τα παρακάτω ΔΕΝ είναι ρίζα του z⁴ = −1;",
+   opts: ["(1 + i)/√2", "(−1 + i)/√2", "i", "(1 − i)/√2"], ans: 2,
+   why: "i⁴ = 1, όχι −1. Οι ρίζες του z⁴ = −1 είναι οι (±1 ± i)/√2."},
+  {q: "Ποια είναι η σωστή σχέση ανάμεσα στα U₃ και U₆;",
+   opts: ["U₆ ⊂ U₃", "U₃ ⊂ U₆", "U₃ ∩ U₆ = {1}", "Κανένα από τα παραπάνω"], ans: 1,
+   why: "Το 3 διαιρεί το 6, άρα κάθε κυβική ρίζα της μονάδας είναι και έκτη: αν z³ = 1, τότε z⁶ = (z³)² = 1."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  quiz6.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${o}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz6.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${item.q}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Υπολογίστε το $\sqrt{i}$ με δύο τρόπους: με το σύστημα για τα $\alpha, \beta$ και με την πολική μορφή.
+
+**3.** Βρείτε τα $\sqrt[3]{1}$ και $\sqrt[3]{i}$.
+
+**4.** Δείξτε ότι κάθε 4η ρίζα της μονάδας είναι και 8η. Ισχύει το αντίστροφο;
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. Με σύστημα: $\alpha^2 - \beta^2 = 0$, $2\alpha\beta = 1$ και $\alpha^2 + \beta^2 = |i| = 1$, άρα $\alpha^2 = \beta^2 = 1/2$, με $\alpha, \beta$ ομόσημα. Με πολική μορφή: $i = e^{i\pi/2}$, άρα οι ρίζες είναι $e^{i\pi/4}$ και $e^{i5\pi/4}$. Και οι δύο τρόποι δίνουν $\sqrt{i} = \pm\frac{\sqrt{2}}{2}(1 + i)$.
+3. $\sqrt[3]{1} = U_3 = \{1,\ -\tfrac12 \pm \tfrac{\sqrt3}{2}i\}$. Για το $\sqrt[3]{i}$, με $i = e^{i\pi/2}$: $e^{i\pi/6}$, $e^{i5\pi/6}$ και $e^{i3\pi/2}$, δηλαδή $\tfrac{\sqrt3}{2} + \tfrac12 i$, $-\tfrac{\sqrt3}{2} + \tfrac12 i$ και $-i$. Ελέγξτε το στο διαδραστικό με «z₀ = i» και $n = 3$.
+4. Αν $z^4 = 1$, τότε $z^8 = (z^4)^2 = 1$, άρα $U_4 \subset U_8$. Το αντίστροφο δεν ισχύει: ο $e^{i\pi/4}$ είναι 8η ρίζα της μονάδας, αλλά $(e^{i\pi/4})^4 = e^{i\pi} = -1 \ne 1$.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Ο μιγαδικός λογάριθμος: άπειρες τιμές, κύριος κλάδος και i^i.*
+
+```{ojs}
+//| echo: false
+// πράξεις με μιγαδικούς ως αντικείμενα {re, im}
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+cabs = a => Math.hypot(a.re, a.im)
+carg = a => Math.atan2(a.im, a.re)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
