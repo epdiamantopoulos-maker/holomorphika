@@ -1,0 +1,355 @@
+---
+title: "Αριθμητική στο ℂ: πράξεις, συζυγής και το Θεμελιώδες Θεώρημα της Άλγεβρας"
+description: "Ο ορισμός της φανταστικής μονάδας, οι δυνάμεις του i, οι πράξεις και ο συζυγής, και γιατί στο ℂ κάθε πολυώνυμο αναλύεται σε πρωτοβάθμιους παράγοντες. Με ένα διαδραστικό όπου οι ρίζες ενός πολυωνύμου κινούνται στο επίπεδο."
+date: 2026-12-15
+image: thumbnail.png
+categories: [Μιγαδικοί αριθμοί, Άλγεβρα, R, Διαδραστικό]
+keywords: [φανταστική μονάδα, δυνάμεις του i, μιγαδικοί αριθμοί, πράξεις μιγαδικών, διαίρεση μιγαδικών, συζυγής μιγαδικός, τετραγωνική ρίζα μιγαδικού, Θεμελιώδες Θεώρημα της Άλγεβρας, συζυγείς ρίζες, polyroot]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+```
+
+Στα δύο [προηγούμενα](../cardano-bombelli/index.qmd) [άρθρα](../from-descartes-to-hamilton/index.qmd) είδαμε πώς γεννήθηκαν οι μιγαδικοί αριθμοί και πώς απέκτησαν γεωμετρία. Τώρα στήνουμε την αριθμητική τους: τι ακριβώς είναι το $i$, πώς κάνουμε πράξεις, και γιατί το $\mathbb{C}$ είναι το «σωστό» σύνολο για να λύνουμε πολυωνυμικές εξισώσεις.
+
+## Η φανταστική μονάδα
+
+**Ορισμός.** Φανταστική μονάδα (*imaginary unit*) ονομάζουμε τον αριθμό $i$ για τον οποίο
+
+$$
+i^2 = -1 .
+$$
+
+Κάθε αριθμός της μορφής $\beta i$, με $\beta \in \mathbb{R}$, λέγεται **φανταστικός**. Αφού $(-i)^2 = i^2 = -1$, η εξίσωση $x^2 = -1$ έχει δύο ρίζες: $x = \pm i$.
+
+**Προσοχή: δεν ορίζουμε $i = \sqrt{-1}$.** Αν το κάνουμε και εφαρμόσουμε τον κανόνα $\sqrt{a}\sqrt{b} = \sqrt{ab}$, που ισχύει για $a, b \ge 0$, φτάνουμε σε άτοπο:
+
+$$
+-1 = i \cdot i = \sqrt{-1}\,\sqrt{-1} \overset{?}{=} \sqrt{(-1)(-1)} = \sqrt{1} = 1 .
+$$
+
+Το λάθος είναι στο $\overset{?}{=}$. Στο $\mathbb{C}$ η τετραγωνική ρίζα έχει **δύο** τιμές (θα το δούμε παρακάτω), και ο κανόνας του γινομένου δεν ισχύει πια.
+
+### Δυνάμεις του i
+
+Από το $i^2 = -1$ παίρνουμε $i^3 = -i$ και $i^4 = 1$, και μετά οι δυνάμεις επαναλαμβάνονται με περίοδο 4. Για κάθε $\kappa \in \mathbb{Z}$:
+
+$$
+i^{4\kappa} = 1, \qquad i^{4\kappa + 1} = i, \qquad i^{4\kappa + 2} = -1, \qquad i^{4\kappa + 3} = -i .
+$$
+
+Αρκεί λοιπόν το υπόλοιπο της διαίρεσης του εκθέτη με το 4. Για παράδειγμα, $i^{10} = i^{8 + 2} = -1$ και $i^{-1} = 1/i = -i$, επειδή $-1 = 4 \cdot (-1) + 3$. Γεωμετρικά, όπως είδαμε στο προηγούμενο άρθρο, κάθε πολλαπλασιασμός με $i$ είναι στροφή κατά $90°$.
+
+::: {.ix-panel}
+::: {.ix-title}
+Υπολογιστής δυνάμεων του i
+:::
+
+```{ojs}
+//| echo: false
+viewof n3 = Inputs.number([-100000, 100000], {step: 1, value: 10, label: "Εκθέτης n"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const r = ((n3 % 4) + 4) % 4, vals = ["1", "i", "−1", "−i"], pts = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  const S = 160, c = S / 2, R = 46;
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "160px");
+  svg.append("line").attr("x1", 5).attr("x2", S - 5).attr("y1", c).attr("y2", c).attr("stroke", "#bbb");
+  svg.append("line").attr("y1", 5).attr("y2", S - 5).attr("x1", c).attr("x2", c).attr("stroke", "#bbb");
+  svg.append("circle").attr("cx", c).attr("cy", c).attr("r", R).attr("fill", "none").attr("stroke", "#9ecae1").attr("stroke-dasharray", "3,3");
+  pts.forEach(([x, y], k) => {
+    svg.append("circle").attr("cx", c + R * x).attr("cy", c - R * y).attr("r", k === r ? 8 : 4).attr("fill", k === r ? "#59a14f" : "#bbb");
+    svg.append("text").attr("x", c + (R + 14) * x).attr("y", c - (R + 14) * y + 4).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", k === r ? "#3d8a35" : "#888").text(vals[k]);
+  });
+  const q = (n3 - r) / 4;
+  return html`<div class="ix-row" style="align-items:center"><div style="flex:0 0 170px">${svg.node()}</div><div>
+    <div>n = ${String(n3).replace("-", "−")} = 4 · (${String(q).replace("-", "−")}) + <b>${r}</b></div>
+    <div style="font-size:1.3em;margin-top:6px">i<sup>${String(n3).replace("-", "−")}</sup> = i<sup>${r}</sup> = <b style="color:#3d8a35">${vals[r]}</b></div></div></div>`;
+}
+```
+:::
+
+## Το σύνολο των μιγαδικών αριθμών
+
+**Ορισμός.** Κάθε αριθμός της μορφής $z = \alpha + \beta i$, με $\alpha, \beta \in \mathbb{R}$, λέγεται **μιγαδικός** (*complex number*). Το $\alpha = \operatorname{Re}(z)$ είναι το **πραγματικό μέρος** και το $\beta = \operatorname{Im}(z)$ το **φανταστικό μέρος**. Το σύνολο των μιγαδικών συμβολίζεται $\mathbb{C}$.
+
+Κάθε πραγματικός $\alpha$ γράφεται $\alpha + 0i$, άρα $\mathbb{R} \subset \mathbb{C}$. Υπάρχει όμως μια σημαντική διαφορά: το $\mathbb{C}$ **δεν έχει διάταξη**. Δεν έχει νόημα να γράψουμε $\alpha + \beta i < \gamma + \delta i$ όταν κάποιο από τα $\beta, \delta$ δεν είναι μηδέν. Ειδικότερα, δεν μπορούμε να πούμε ότι το $i$ είναι θετικό ή αρνητικό. Αν ήταν $i > 0$, τότε $i \cdot i > 0$, δηλαδή $-1 > 0$. Αν ήταν $i < 0$, τότε $(-i) > 0$ και πάλι $(-i)(-i) = -1 > 0$.
+
+**Ισότητα.** Δύο μιγαδικοί είναι ίσοι αν και μόνο αν έχουν ίσα πραγματικά και ίσα φανταστικά μέρη:
+
+$$
+\alpha + \beta i = \gamma + \delta i \iff \alpha = \gamma \ \text{ και } \ \beta = \delta .
+$$
+
+## Πράξεις
+
+Το $i$ είναι αριθμός, άρα ισχύουν η αντιμεταθετική, η προσεταιριστική και η επιμεριστική ιδιότητα. Κάνουμε τις πράξεις όπως με πολυώνυμα ως προς $i$, και αντικαθιστούμε $i^2 = -1$:
+
+$$
+(\alpha + \beta i) \pm (\gamma + \delta i) = (\alpha \pm \gamma) + (\beta \pm \delta) i,
+$$
+
+$$
+(\alpha + \beta i)(\gamma + \delta i) = (\alpha\gamma - \beta\delta) + (\alpha\delta + \beta\gamma) i .
+$$
+
+Για τη **διαίρεση** πολλαπλασιάζουμε αριθμητή και παρονομαστή με τον **συζυγή** του παρονομαστή, ώστε ο παρονομαστής να γίνει πραγματικός:
+
+$$
+\frac{\alpha + \beta i}{\gamma + \delta i} = \frac{(\alpha + \beta i)(\gamma - \delta i)}{(\gamma + \delta i)(\gamma - \delta i)} = \frac{\alpha\gamma + \beta\delta}{\gamma^2 + \delta^2} + \frac{\beta\gamma - \alpha\delta}{\gamma^2 + \delta^2}\, i .
+$$
+
+Για παράδειγμα,
+
+$$
+\frac{3 + i}{1 + 2i} = \frac{(3 + i)(1 - 2i)}{1 + 4} = \frac{5 - 5i}{5} = 1 - i .
+$$
+
+## Ο συζυγής
+
+**Ορισμός.** Ο **συζυγής** του $z = \alpha + \beta i$ είναι ο $\bar z = \alpha - \beta i$ (συμβολίζεται και $z^*$). Γεωμετρικά είναι το συμμετρικό του $z$ ως προς τον πραγματικό άξονα. Ισχύει $\bar z = z$ αν και μόνο αν $z \in \mathbb{R}$, και για κάθε $z, w \in \mathbb{C}$:
+
+$$
+\overline{z \pm w} = \bar z \pm \bar w, \qquad \overline{z\,w} = \bar z\,\bar w, \qquad \overline{\left(\frac{z}{w}\right)} = \frac{\bar z}{\bar w}, \qquad \overline{\bar z} = z, \qquad \overline{z^n} = \bar z^{\,n}.
+$$
+
+Από τον συζυγή παίρνουμε και τα δύο μέρη: $\operatorname{Re}(z) = \dfrac{z + \bar z}{2}$ και $\operatorname{Im}(z) = \dfrac{z - \bar z}{2i}$.
+
+## Τετραγωνική ρίζα και δευτεροβάθμια εξίσωση
+
+Στο $\mathbb{C}$ ορίζουμε την τετραγωνική ρίζα ως **σύνολο**: $\sqrt{z} = \{\, w \in \mathbb{C} : w^2 = z \,\}$. Δεν υπάρχει πια ο περιορισμός της μη αρνητικότητας, γι' αυτό κάθε $z \ne 0$ έχει δύο ρίζες, αντίθετες μεταξύ τους. Για $x \in \mathbb{R}$:
+
+$$
+\sqrt{x^2} = \pm x, \qquad \sqrt{-x^2} = \pm i x .
+$$
+
+Για παράδειγμα, $\sqrt{-16} = \pm 4i$ και $\sqrt{-1} = \pm i$. Γι' αυτό ακριβώς ο «ορισμός» $i = \sqrt{-1}$ είναι διφορούμενος.
+
+Η συνέπεια για τη δευτεροβάθμια εξίσωση $\alpha z^2 + \beta z + \gamma = 0$ είναι ότι ο γνωστός τύπος **δουλεύει πάντα**, και όταν η διακρίνουσα $\Delta = \beta^2 - 4\alpha\gamma$ είναι αρνητική. Για την $z^2 + z + 1 = 0$, $\Delta = -3$ και
+
+$$
+z = \frac{-1 \pm \sqrt{-3}}{2} = -\frac{1}{2} \pm \frac{\sqrt{3}}{2}\, i .
+$$
+
+## Πολυώνυμα στο ℂ
+
+Οι γνωστές τεχνικές παραγοντοποίησης (κοινός παράγοντας, ομαδοποίηση, σχήμα Horner) ισχύουν και για μιγαδικούς συντελεστές, χωρίς πια το εμπόδιο της αρνητικής διακρίνουσας. Για παράδειγμα:
+
+$$
+z^3 - 2z^2 + z - 2 = z^2(z - 2) + (z - 2) = (z - 2)(z^2 + 1) = (z - 2)(z - i)(z + i).
+$$
+
+Στο $\mathbb{R}$ η παραγοντοποίηση σταματά στο $z^2 + 1$. Στο $\mathbb{C}$ συνεχίζει μέχρι το τέλος, και αυτό δεν είναι σύμπτωση:
+
+**Θεμελιώδες Θεώρημα της Άλγεβρας.** Κάθε πολυώνυμο βαθμού $n \ge 1$ με μιγαδικούς συντελεστές έχει, μετρώντας τις πολλαπλότητες, **ακριβώς $n$** ρίζες στο $\mathbb{C}$. Επομένως γράφεται ως γινόμενο πρωτοβάθμιων παραγόντων:
+
+$$
+P(z) = \alpha_n (z - \rho_1)(z - \rho_2) \cdots (z - \rho_n).
+$$
+
+Το θεώρημα έχει πολλές αποδείξεις, καμία όμως στοιχειώδη. Μερικές από τις πιο κομψές χρησιμοποιούν εργαλεία της ίδιας της Μιγαδικής Ανάλυσης.
+
+**Θεώρημα (συζυγείς ρίζες).** Αν το $P$ έχει **πραγματικούς** συντελεστές και $P(z) = 0$, τότε και $P(\bar z) = 0$.
+
+*Απόδειξη.* Οι συντελεστές είναι πραγματικοί, άρα $\bar\alpha_k = \alpha_k$. Από τις ιδιότητες του συζυγή, $P(\bar z) = \overline{P(z)} = \bar 0 = 0$. $\square$
+
+Οι μη πραγματικές ρίζες ενός πολυωνύμου με πραγματικούς συντελεστές εμφανίζονται λοιπόν **πάντα σε ζεύγη συζυγών**. Το βλέπετε στο παρακάτω διαδραστικό.
+
+## Δοκιμάστε το
+
+Το πολυώνυμο είναι $P(z) = z^3 + a z^2 + b z + c$. Αλλάξτε τους συντελεστές και δείτε πού βρίσκονται οι τρεις ρίζες του στο μιγαδικό επίπεδο. Δύο πραγματικές ρίζες που πλησιάζουν μεταξύ τους συναντιούνται και «φεύγουν» από τον άξονα ως ζεύγος συζυγών. Δοκιμάστε μετά να δώσετε στο $c$ φανταστικό μέρος, με το $\operatorname{Im}(c)$.
+
+::: {.ix-panel}
+::: {.ix-title}
+Οι ρίζες ενός πολυωνύμου στο μιγαδικό επίπεδο
+:::
+
+```{ojs}
+//| echo: false
+viewof a3 = Inputs.range([-4, 4], {step: 0.1, value: 0, label: "a"})
+viewof b3 = Inputs.range([-6, 6], {step: 0.1, value: -3, label: "b"})
+viewof c3 = Inputs.range([-6, 6], {step: 0.1, value: 1, label: "Re(c)"})
+viewof d3c = Inputs.range([-4, 4], {step: 0.1, value: 0, label: "Im(c)"})
+```
+
+```{ojs}
+//| echo: false
+roots3 = {
+  // Durand–Kerner για z³ + a z² + b z + c, με μιγαδικό c
+  const coef = [C(1, 0), C(a3, 0), C(b3, 0), C(c3, d3c)];
+  const P = z => coef.reduce((s, k) => cadd(cmul(s, z), k), C(0, 0));
+  let r = [0, 1, 2].map(k => cmul(C(0.4, 0.9), cpow(C(0.4, 0.9), k)));
+  for (let it = 0; it < 300; it++) {
+    r = r.map((z, j) => {
+      let d = C(1, 0);
+      r.forEach((w, k) => { if (k !== j) d = cmul(d, csub(z, w)); });
+      return csub(z, cdiv(P(z), d));
+    });
+  }
+  return r;
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const S = 320, c = S / 2, R = Math.max(3, 1.2 * Math.max(...roots3.map(cabs))), sc = (c - 10) / R;
+  const X = z => c + sc * z.re, Y = z => c - sc * z.im;
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  svg.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#999");
+  svg.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#bbb");
+  svg.append("text").attr("x", S - 4).attr("y", c - 5).attr("text-anchor", "end").attr("font-size", 10).attr("fill", "#777").text("Re");
+  svg.append("text").attr("x", c + 4).attr("y", 11).attr("font-size", 10).attr("fill", "#777").text("Im");
+  const real = d3c === 0;
+  roots3.forEach(z => {
+    const isReal = Math.abs(z.im) < 1e-6;
+    if (real && !isReal) svg.append("circle").attr("cx", X(z)).attr("cy", Y(C(z.re, -z.im))).attr("r", 11).attr("fill", "none").attr("stroke", "#b07aa1").attr("stroke-dasharray", "3,2");
+    svg.append("circle").attr("cx", X(z)).attr("cy", Y(z)).attr("r", 6.5).attr("fill", isReal ? "#59a14f" : "#4e79a7");
+  });
+  const nReal = roots3.filter(z => Math.abs(z.im) < 1e-6).length;
+  const prod = roots3.reduce((s, z) => cmul(s, z), C(1, 0)), sum = roots3.reduce((s, z) => cadd(s, z), C(0, 0));
+  const msg = real
+    ? (nReal === 3 ? "Και οι τρεις ρίζες είναι πραγματικές (πράσινες)." : "Μία πραγματική ρίζα (πράσινη) και ένα ζεύγος συζυγών (μπλε): το καθένα είναι το κατοπτρικό του άλλου ως προς τον πραγματικό άξονα.")
+    : "Το c δεν είναι πραγματικό, άρα οι συντελεστές δεν είναι όλοι πραγματικοί: οι ρίζες δεν χρειάζεται πια να είναι συμμετρικές ως προς τον άξονα.";
+  return html`<div class="ix-row"><div style="flex:0 1 330px">${svg.node()}</div><div>
+    <table class="ix-tbl">${roots3.map((z, k) => html`<tr><td>ρ<sub>${k + 1}</sub></td><td><b>${cfmt(z, 3)}</b></td></tr>`)}
+      <tr><td>ρ₁ + ρ₂ + ρ₃</td><td>${cfmt(sum, 3)} = −a</td></tr>
+      <tr><td>ρ₁ ρ₂ ρ₃</td><td>${cfmt(prod, 3)} = −c</td></tr></table>
+    <div class="ix-note">${msg}</div></div></div>`;
+}
+```
+:::
+
+Ξεκινήστε με $b = -3$, $c = 1$ (τρεις πραγματικές ρίζες) και ανεβάστε σιγά-σιγά το $c$. Γύρω στο $c = 2$ δύο πράσινες ρίζες συναντιούνται και, αμέσως μετά, γίνονται ζεύγος συζυγών, συμμετρικό ως προς τον άξονα. Όσο οι συντελεστές είναι πραγματικοί, η συμμετρία αυτή δεν χαλάει ποτέ. Μόλις δώσετε στο $c$ φανταστικό μέρος, χαλάει. Το άθροισμα και το γινόμενο των ριζών στον πίνακα επιβεβαιώνουν τους τύπους του Vieta: $\rho_1 + \rho_2 + \rho_3 = -a$ και $\rho_1\rho_2\rho_3 = -c$.
+
+## Επαλήθευση σε R
+
+Οι πράξεις, ο συζυγής και τα μέρη ενός μιγαδικού:
+
+```{r}
+#| label: arithmetic
+z <- 3 + 1i
+w <- 1 + 2i
+c(z + w, z * w, z / w)
+c(Re(z), Im(z), Conj(z))
+Conj(z * w) == Conj(z) * Conj(w)
+```
+
+Η `sqrt()` επιστρέφει μόνο τη μία από τις δύο τετραγωνικές ρίζες (την «κύρια»). Η άλλη είναι η αντίθετή της:
+
+```{r}
+#| label: sqrt
+s <- sqrt(as.complex(-16))
+c(s, -s)
+c(s^2, (-s)^2)
+```
+
+Οι ρίζες του $z^3 - 7z^2 + 41z - 87$ με την `polyroot()` (συντελεστές από τον σταθερό όρο προς τον μεγιστοβάθμιο):
+
+```{r}
+#| label: polyroot
+r <- polyroot(c(-87, 41, -7, 1))
+round(r, 10)
+```
+
+Βγαίνουν μία πραγματική ρίζα, το `r fmt(Re(r[abs(Im(r)) < 1e-8][1]), 0)`, και ένα ζεύγος συζυγών, όπως προβλέπει το θεώρημα. Με τις ρίζες αυτές γράφουμε την παραγοντοποίηση
+
+$$
+z^3 - 7z^2 + 41z - 87 = (z - 3)(z - 2 - 5i)(z - 2 + 5i).
+$$
+
+## Σύνοψη
+
+- Η φανταστική μονάδα ορίζεται από τη σχέση $i^2 = -1$, όχι ως $\sqrt{-1}$. Οι δυνάμεις της επαναλαμβάνονται με περίοδο 4.
+- Οι πράξεις στο $\mathbb{C}$ γίνονται όπως με πολυώνυμα ως προς $i$. Για τη διαίρεση πολλαπλασιάζουμε με τον συζυγή του παρονομαστή.
+- Το $\mathbb{C}$ δεν έχει διάταξη, και κάθε $z \neq 0$ έχει δύο τετραγωνικές ρίζες.
+- Θεμελιώδες Θεώρημα της Άλγεβρας: κάθε πολυώνυμο βαθμού $n$ έχει ακριβώς $n$ ρίζες στο $\mathbb{C}$. Αν οι συντελεστές είναι πραγματικοί, οι μη πραγματικές ρίζες έρχονται σε συζυγή ζεύγη.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz3 = [
+  {q: "Πόσο κάνει i²⁰²⁷;",
+   opts: ["1", "i", "−1", "−i"], ans: 3,
+   why: "2027 = 4 · 506 + 3, άρα i²⁰²⁷ = i³ = −i."},
+  {q: "Πόσο κάνει (2 + i)(1 + i);",
+   opts: ["2 + i", "1 + 3i", "3 + 3i", "2 + 2i"], ans: 1,
+   why: "(2 · 1 − 1 · 1) + (2 · 1 + 1 · 1)i = 1 + 3i."},
+  {q: "Ποιο από τα παρακάτω ισχύει για κάθε z ∈ ℂ;",
+   opts: ["z · z̄ = |Re z|²", "z + z̄ = 2 Re(z)", "z − z̄ = 2 Im(z)", "z̄ = −z"], ans: 1,
+   why: "Αν z = α + βi, τότε z + z̄ = 2α. Αντίθετα, z − z̄ = 2βi = 2i·Im(z), όχι 2Im(z)."},
+  {q: "Ένα πολυώνυμο 5ου βαθμού με πραγματικούς συντελεστές έχει ρίζες τις 1 + i και 2i. Πόσες πραγματικές ρίζες έχει τουλάχιστον;",
+   opts: ["Καμία", "Μία", "Δύο", "Τρεις"], ans: 1,
+   why: "Οι συζυγείς 1 − i και −2i είναι επίσης ρίζες: τέσσερις μη πραγματικές. Η πέμπτη ρίζα δεν έχει «ζευγάρι», άρα είναι πραγματική."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  quiz3.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${o}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz3.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${item.q}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Υπολογίστε τα $(1 - i)^3$ και $\dfrac{3 + i}{1 + 2i}$.
+
+**3.** Παραγοντοποιήστε στο $\mathbb{C}$ το $z^3 + iz^2 - z - i$. *Υπόδειξη:* βρείτε μια προφανή ρίζα ή ομαδοποιήστε.
+
+**4.** Δείξτε ότι το $z \cdot \bar z$ είναι πάντα πραγματικός και μη αρνητικός.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. $(1 - i)^2 = 1 - 2i + i^2 = -2i$, άρα $(1 - i)^3 = -2i(1 - i) = -2i + 2i^2 = -2 - 2i$. Το πηλίκο υπολογίστηκε στο κείμενο: $1 - i$. Στην R: `(1 - 1i)^3` και `(3 + 1i) / (1 + 2i)`.
+3. Ομαδοποιώντας, $z^2(z + i) - (z + i) = (z + i)(z^2 - 1) = (z + i)(z - 1)(z + 1)$. Οι ρίζες είναι $-i, 1, -1$. Εδώ οι συντελεστές δεν είναι όλοι πραγματικοί, και πράγματι το $-i$ εμφανίζεται χωρίς τον συζυγή του $i$.
+4. Αν $z = \alpha + \beta i$, τότε $z\bar z = (\alpha + \beta i)(\alpha - \beta i) = \alpha^2 - \beta^2 i^2 = \alpha^2 + \beta^2 \ge 0$. Στο επόμενο άρθρο θα δούμε ότι είναι το τετράγωνο του **μέτρου** του $z$.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Το μιγαδικό επίπεδο: διανύσματα, μέτρο, απόσταση και κωνικές τομές.*
+
+```{ojs}
+//| echo: false
+// πράξεις με μιγαδικούς ως αντικείμενα {re, im}
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re ** 2 + b.im ** 2; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cpow = (a, k) => { let r = C(1, 0); for (let j = 0; j < k; j++) r = cmul(r, a); return r; }
+cabs = a => Math.hypot(a.re, a.im)
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
