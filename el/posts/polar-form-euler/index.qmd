@@ -1,0 +1,339 @@
+---
+title: "Πολική μορφή και τύπος του Euler: ο πολλαπλασιασμός με i είναι στροφή"
+description: "Όρισμα και πρωτεύον όρισμα, πολική και εκθετική μορφή, ο τύπος του Euler και ο τύπος του de Moivre. Γιατί ο πολλαπλασιασμός γίνεται πανεύκολος με μέτρο και γωνία, με δύο διαδραστικά."
+date: 2026-12-22
+image: thumbnail.png
+categories: [Μιγαδικοί αριθμοί, Τριγωνομετρία, R, Διαδραστικό]
+keywords: [όρισμα μιγαδικού, πρωτεύον όρισμα, Arg, πολική μορφή, τριγωνομετρική μορφή, εκθετική μορφή, τύπος του Euler, ταυτότητα του Euler, τύπος de Moivre, δυνάμεις μιγαδικών]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+```
+
+Στο [προηγούμενο άρθρο](../complex-plane/index.qmd) περιγράψαμε κάθε μιγαδικό με τις καρτεσιανές του συντεταγμένες. Ένα σημείο του επιπέδου όμως περιγράφεται εξίσου καλά με το **πόσο απέχει** από την αρχή και **προς τα πού** βρίσκεται. Σε αυτή την «πολική» γλώσσα ο πολλαπλασιασμός, που στην καρτεσιανή μορφή είναι κουραστικός, γίνεται σχεδόν προφανής: όπως έδειξε ο [Wessel](../from-descartes-to-hamilton/index.qmd), τα μέτρα πολλαπλασιάζονται και οι γωνίες προστίθενται.
+
+## Όρισμα
+
+Ο $z = x + iy \neq 0$, ως διάνυσμα, σχηματίζει μια γωνία $\varphi$ με τον θετικό πραγματικό ημιάξονα. Η γωνία αυτή λέγεται **όρισμα** (*argument*) του $z$ και συμβολίζεται $\arg z$.
+
+Μια γωνία διανύσματος συνήθως περιορίζεται στο $[0, 2\pi)$. Το όρισμα ενός μιγαδικού όμως **δεν** έχει περιορισμό: αν $\varphi$ είναι ένα όρισμα του $z$, τότε και κάθε $\varphi + 2\kappa\pi$ είναι όρισμα, αφού μια πλήρης στροφή μάς φέρνει στο ίδιο σημείο:
+
+$$
+\arg z = \varphi + 2\kappa\pi, \qquad \kappa \in \mathbb{Z}.
+$$
+
+Από όλα αυτά τα ορίσματα ξεχωρίζουμε ένα. Το **πρωτεύον όρισμα** $\operatorname{Arg} z$ είναι το μοναδικό όρισμα που ανήκει στο $(-\pi, \pi]$. Για παράδειγμα, $\operatorname{Arg}(1 + i) = \pi/4$, $\operatorname{Arg}(1 - i) = -\pi/4$, $\operatorname{Arg}(-1) = \pi$ και $\operatorname{Arg}(-5i) = -\pi/2$.
+
+Προσοχή: η αντιστοίχιση $z \mapsto \arg z$ **δεν** είναι συνάρτηση, γιατί δίνει άπειρες τιμές. Η $z \mapsto \operatorname{Arg} z$ είναι.
+
+## Πολική μορφή
+
+Αν $r = |z|$ και $\varphi$ είναι ένα όρισμα του $z$, τότε από την τριγωνομετρία $x = r\cos\varphi$ και $y = r\sin\varphi$. Επομένως
+
+$$
+z = r(\cos\varphi + i\sin\varphi).
+$$
+
+Αυτή είναι η **πολική** ή **τριγωνομετρική μορφή** του $z$. Ο συζυγής, ως κατοπτρικό ως προς τον πραγματικό άξονα, έχει το ίδιο μέτρο και αντίθετη γωνία: $\bar z = r(\cos\varphi - i\sin\varphi)$.
+
+**Από καρτεσιανή σε πολική.** Το μέτρο είναι $r = \sqrt{x^2 + y^2}$. Για τη γωνία, διαιρώντας παίρνουμε $\tan\varphi = y/x$. Η εξίσωση αυτή όμως έχει λύσεις της μορφής $\theta + \kappa\pi$, που αντιστοιχούν σε **δύο** αντιδιαμετρικές διευθύνσεις. Κρατάμε όσες συμφωνούν με το **τεταρτημόριο** του $z$.
+
+*Παράδειγμα.* Για $z = -1 + \sqrt{3}\,i$: $r = \sqrt{1 + 3} = 2$ και $\tan\varphi = -\sqrt{3}$, άρα $\varphi = -\pi/3 + \kappa\pi$. Ο $z$ όμως βρίσκεται στο 2ο τεταρτημόριο ($\operatorname{Re} z < 0$, $\operatorname{Im} z > 0$), οπότε $\varphi = 2\pi/3 + 2\kappa\pi$ και $\operatorname{Arg} z = 2\pi/3$. Η «αυτόματη» απάντηση $\tan^{-1}(-\sqrt 3) = -\pi/3$ είναι **λάθος**: δείχνει προς το 4ο τεταρτημόριο.
+
+## Ο τύπος του Euler
+
+Ο Euler παρατήρησε ότι οι σειρές Taylor
+
+$$
+e^x = \sum_{n=0}^{\infty} \frac{x^n}{n!}, \qquad \cos x = \sum_{n=0}^{\infty} \frac{(-1)^n x^{2n}}{(2n)!}, \qquad \sin x = \sum_{n=0}^{\infty} \frac{(-1)^n x^{2n+1}}{(2n+1)!}
+$$
+
+ταιριάζουν θαυμάσια αν στη θέση του $x$ βάλουμε $ix$. Οι δυνάμεις του $i$ επαναλαμβάνονται ως $1, i, -1, -i$. Έτσι οι άρτιοι όροι δίνουν τη σειρά του συνημιτόνου και οι περιττοί, πολλαπλασιασμένοι με $i$, τη σειρά του ημιτόνου:
+
+$$
+e^{ix} = \cos x + i\sin x, \qquad x \in \mathbb{R}.
+$$
+
+Αυτός είναι ο **τύπος του Euler**. Στην απόδειξη δεχτήκαμε, «με ελαφριά καρδιά», ότι η σειρά της εκθετικής έχει νόημα για τον μιγαδικό $ix$. Μια πιο στοιχειώδης προσέγγιση ξεκινά από το όριο $e^x = \lim_{n\to\infty}(1 + x/n)^n$ και δείχνει ότι το $(1 + ix/n)^n$ πλησιάζει το σημείο $(\cos x, \sin x)$ του μοναδιαίου κύκλου. Δείτε το στο πρώτο διαδραστικό παρακάτω.
+
+Για $x = \pi$ παίρνουμε την **ταυτότητα του Euler**,
+
+$$
+e^{i\pi} + 1 = 0,
+$$
+
+που συνδέει τους πέντε σημαντικότερους αριθμούς των μαθηματικών: το $0$, το $1$, το $e$, το $\pi$ και το $i$.
+
+::: {.ix-panel}
+::: {.ix-title}
+Το (1 + ix/n)ⁿ πλησιάζει το eⁱˣ
+:::
+
+```{ojs}
+//| echo: false
+viewof x5 = Inputs.range([0, 2 * Math.PI], {step: Math.PI / 60, value: Math.PI, label: "x"})
+viewof n5 = Inputs.range([1, 200], {step: 1, value: 4, label: "n"})
+```
+
+```{ojs}
+//| echo: false
+{
+  // διαδοχικά γινόμενα του (1 + ix/n)
+  const step = C(1, x5 / n5), pts = [C(1, 0)];
+  for (let k = 0; k < n5; k++) pts.push(cmul(pts[pts.length - 1], step));
+  const S = 300, c = S / 2, R = Math.max(1.3, 1.1 * Math.max(...pts.map(cabs))), sc = (c - 8) / R, X = z => c + sc * z.re, Y = z => c - sc * z.im;
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  svg.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#bbb");
+  svg.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#bbb");
+  svg.append("circle").attr("cx", c).attr("cy", c).attr("r", sc).attr("fill", "none").attr("stroke", "#9ecae1").attr("stroke-dasharray", "3,3");
+  svg.append("path").attr("d", d3.line().x(X).y(Y)(pts)).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 2);
+  pts.forEach(p => svg.append("circle").attr("cx", X(p)).attr("cy", Y(p)).attr("r", 2.5).attr("fill", "#4e79a7"));
+  const target = C(Math.cos(x5), Math.sin(x5)), last = pts[pts.length - 1];
+  svg.append("circle").attr("cx", X(target)).attr("cy", Y(target)).attr("r", 6).attr("fill", "#59a14f");
+  svg.append("circle").attr("cx", X(last)).attr("cy", Y(last)).attr("r", 6).attr("fill", "#f28e2b");
+  const n = v => v.toLocaleString("el-GR", {maximumFractionDigits: 4});
+  return html`<div class="ix-row"><div style="flex:0 1 310px">${svg.node()}</div><div>
+    <table class="ix-tbl">
+      <tr><td>(1 + ix/n)ⁿ</td><td><b style="color:#d9761b">${cfmt(last, 4)}</b></td></tr>
+      <tr><td>eⁱˣ = cos x + i sin x</td><td><b style="color:#3d8a35">${cfmt(target, 4)}</b></td></tr>
+      <tr><td>απόσταση</td><td>${n(cabs(csub(last, target)))}</td></tr></table>
+    <div class="ix-note">x = ${n(x5 / Math.PI)}π</div>
+    <div class="ix-note">Κάθε βήμα πολλαπλασιάζει με 1 + ix/n: στρίβει κατά γωνία περίπου x/n και μεγαλώνει ελάχιστα το μέτρο. Αυξήστε το n και δείτε το πορτοκαλί σημείο να πλησιάζει (αργά) το πράσινο. Με x = π, το πράσινο σημείο είναι το −1.</div></div></div>`;
+}
+```
+:::
+
+## Εκθετική μορφή
+
+Με τον τύπο του Euler η πολική μορφή γράφεται πολύ πιο σύντομα, στην **εκθετική μορφή**:
+
+$$
+z = r(\cos\varphi + i\sin\varphi) = r\,e^{i\varphi}, \qquad \bar z = r\,e^{-i\varphi}.
+$$
+
+Ειδικά, $|e^{i\varphi}| = 1$ για κάθε $\varphi \in \mathbb{R}$: οι αριθμοί $e^{i\varphi}$ είναι ακριβώς τα σημεία του μοναδιαίου κύκλου. Επίσης $e^{i\theta} = e^{i\varphi}$ αν και μόνο αν $\theta = \varphi + 2\kappa\pi$ για κάποιο $\kappa \in \mathbb{Z}$. Γι' αυτό:
+
+**Ισότητα στην πολική μορφή.** $z = w$ αν και μόνο αν $|z| = |w|$ και $\arg z = \arg w + 2\kappa\pi$ για κάποιο $\kappa \in \mathbb{Z}$.
+
+## Πράξεις στην πολική μορφή
+
+Από τον τύπο του Euler και τους τύπους αθροίσματος για το $\cos$ και το $\sin$ παίρνουμε
+
+$$
+e^{ix}\,e^{iy} = e^{i(x + y)}, \qquad e^{-ix} = \frac{1}{e^{ix}} .
+$$
+
+Οι εκθέτες συμπεριφέρονται όπως στους πραγματικούς αριθμούς. Για $z = r_1 e^{i\varphi}$ και $w = r_2 e^{i\theta}$:
+
+$$
+z\,w = r_1 r_2\, e^{i(\varphi + \theta)}, \qquad \frac{z}{w} = \frac{r_1}{r_2}\, e^{i(\varphi - \theta)}, \qquad z^n = r_1^{\,n}\, e^{in\varphi} .
+$$
+
+Αυτός είναι ο κανόνας του Wessel σε μία γραμμή: **τα μέτρα πολλαπλασιάζονται, τα ορίσματα προστίθενται**. Ειδικά, αφού $i = e^{i\pi/2}$, ο πολλαπλασιασμός με $i$ αφήνει το μέτρο ίδιο και προσθέτει $\pi/2$ στο όρισμα: είναι **στροφή κατά $90°$**. Όμοια, $-z = r\,e^{i(\varphi + \pi)}$ (στροφή κατά $180°$).
+
+**Ο τύπος του de Moivre.** Για $r = 1$ η τελευταία σχέση είναι ο τύπος
+
+$$
+(\cos\varphi + i\sin\varphi)^n = \cos n\varphi + i\sin n\varphi, \qquad n \in \mathbb{N},
+$$
+
+που αποδεικνύεται και απευθείας με επαγωγή, από τους τύπους του $\cos$ και $\sin$ αθροίσματος. Ισχύει και για αρνητικούς ακεραίους $n$. Για ρητούς εκθέτες όπως $1/2$ όμως **δεν** ισχύει όπως είναι γραμμένος, γιατί το αριστερό μέλος δεν ορίζεται μονοσήμαντα. Αυτό θα μας απασχολήσει στο επόμενο άρθρο, για τις ρίζες.
+
+*Παράδειγμα.* Για $z = 1 + i = \sqrt{2}\,e^{i\pi/4}$:
+
+$$
+z^7 = (\sqrt{2})^7\, e^{i\,7\pi/4} = 8\sqrt{2}\left(\cos\tfrac{7\pi}{4} + i\sin\tfrac{7\pi}{4}\right) = 8\sqrt{2}\left(\tfrac{\sqrt{2}}{2} - \tfrac{\sqrt{2}}{2}\,i\right) = 8 - 8i .
+$$
+
+Με την καρτεσιανή μορφή θα χρειαζόμασταν έξι πολλαπλασιασμούς.
+
+## Δοκιμάστε το
+
+Σύρετε το $z$. Βλέπετε τις τρεις μορφές του (καρτεσιανή, πολική, εκθετική) και τις δυνάμεις $z, z^2, \dots, z^n$. Κάθε δύναμη στρίβει κατά $\operatorname{Arg} z$ ακόμα, και το μέτρο της πολλαπλασιάζεται με $|z|$. Με $|z| > 1$ η σπείρα ανοίγει, με $|z| < 1$ κλείνει, και με $|z| = 1$ οι δυνάμεις μένουν πάνω στον κύκλο.
+
+::: {.ix-panel}
+::: {.ix-title}
+Πολική μορφή και δυνάμεις
+:::
+
+```{ojs}
+//| echo: false
+viewof m5 = Inputs.range([1, 12], {step: 1, value: 6, label: "Δυνάμεις έως n ="})
+```
+
+```{ojs}
+//| echo: false
+state5 = ({z: C(0.9, 0.45)})
+```
+
+```{ojs}
+//| echo: false
+{
+  const S = 320, c = S / 2, R = 2.6, sc = (c - 8) / R, X = z => c + sc * z.re, Y = z => c - sc * z.im;
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px").style("touch-action", "none");
+  svg.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#bbb");
+  svg.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#bbb");
+  svg.append("circle").attr("cx", c).attr("cy", c).attr("r", sc).attr("fill", "none").attr("stroke", "#9ecae1").attr("stroke-dasharray", "3,3");
+  const layer = svg.append("g"), info = html`<div></div>`;
+  const pi = t => {
+    // γωνία ως κλάσμα του π, όπου είναι «ωραία»
+    const q = t / Math.PI;
+    for (const d of [1, 2, 3, 4, 6, 12]) { const k = Math.round(q * d); if (Math.abs(q * d - k) < 1e-3) return k === 0 ? "0" : `${k < 0 ? "−" : ""}${Math.abs(k) === 1 ? "" : Math.abs(k)}π${d === 1 ? "" : "/" + d}`; }
+    return t.toLocaleString("el-GR", {maximumFractionDigits: 3}).replace("-", "−");
+  };
+  const n = v => v.toLocaleString("el-GR", {maximumFractionDigits: 3}).replace("-", "−");
+  const sup = m => String(m).split("").map(d => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+d]).join("");
+  function draw() {
+    layer.selectAll("*").remove();
+    const z = state5.z, r = cabs(z), t = carg(z);
+    const pw = [C(1, 0)]; for (let k = 1; k <= m5; k++) pw.push(cmul(pw[k - 1], z));
+    const vis = pw.filter(p => cabs(p) < R * 1.4);
+    layer.append("path").attr("d", d3.line().x(X).y(Y).curve(d3.curveCatmullRom)(vis)).attr("fill", "none").attr("stroke", "#b07aa1").attr("stroke-width", 1.5).attr("stroke-dasharray", "4,3");
+    pw.slice(2).forEach((p, k) => { if (cabs(p) < R * 1.05) {
+      layer.append("circle").attr("cx", X(p)).attr("cy", Y(p)).attr("r", 4.5).attr("fill", "#f28e2b");
+      layer.append("text").attr("x", X(p) + 6).attr("y", Y(p) - 5).attr("font-size", 10).attr("fill", "#c0702a").text("z" + sup(k + 2));
+    }});
+    const arc = d3.path(); arc.arc(c, c, 26, 0, -t, t > 0); layer.append("path").attr("d", arc.toString()).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 2.5);
+    layer.append("line").attr("x1", c).attr("y1", c).attr("x2", X(z)).attr("y2", Y(z)).attr("stroke", "#4e79a7").attr("stroke-width", 3);
+    layer.append("circle").attr("cx", X(z)).attr("cy", Y(z)).attr("r", 9).attr("fill", "#4e79a7").attr("stroke", "#fff").attr("stroke-width", 2).attr("data-key", "z").style("cursor", "grab")
+      .call(d3.drag().on("drag", ev => { let q = C((ev.x - c) / sc, (c - ev.y) / sc); const m = cabs(q); if (m > 1.6) q = C(1.6 * q.re / m, 1.6 * q.im / m); if (m < 0.05) return; state5.z = q; draw(); }));
+    layer.append("text").attr("x", X(z) + 11).attr("y", Y(z) - 8).attr("font-size", 13).attr("font-weight", 600).attr("fill", "#4e79a7").text("z");
+    const zn = pw[m5];
+    info.innerHTML = `<table class="ix-tbl">
+      <tr><td>καρτεσιανή</td><td><b>${cfmt(z, 3)}</b></td></tr>
+      <tr><td>|z| = r</td><td>${n(r)}</td></tr>
+      <tr><td>Arg z</td><td>${pi(t)} (${n(t * 180 / Math.PI)}°)</td></tr>
+      <tr><td>arg z</td><td>${pi(t)} + 2κπ</td></tr>
+      <tr><td>εκθετική</td><td>${n(r)} e<sup>i·${pi(t)}</sup></td></tr>
+      <tr><td>z<sup>${m5}</sup></td><td><b style="color:#c0702a">${n(r ** m5)} e<sup>i·${pi(m5 * t)}</sup> = ${cfmt(zn, 3)}</b></td></tr></table>
+      <div class="ix-note">Δοκιμάστε z στον μοναδιαίο κύκλο (|z| = 1), π.χ. κοντά στο i: οι δυνάμεις μένουν πάνω στον κύκλο.</div>`;
+  }
+  draw();
+  const bi = html`<button>z = i</button>`; bi.onclick = () => { state5.z = C(0, 1); draw(); };
+  const b6 = html`<button>z = e^(iπ/6)</button>`; b6.onclick = () => { state5.z = C(Math.cos(Math.PI / 6), Math.sin(Math.PI / 6)); draw(); };
+  const b1 = html`<button>z = 1 + i</button>`; b1.onclick = () => { state5.z = C(1, 1); draw(); };
+  return html`<div class="ix-row"><div style="flex:0 1 330px">${svg.node()}</div><div>${info}<div style="margin-top:6px">${bi} ${b6} ${b1}</div></div></div>`;
+}
+```
+:::
+
+Πατήστε «z = e^(iπ/6)» και ανεβάστε το $n$ στο 12: οι δυνάμεις κάνουν μια πλήρη στροφή σε 12 βήματα, γιατί $(e^{i\pi/6})^{12} = e^{2\pi i} = 1$. Με «z = 1 + i» και $n = 7$ ελέγξτε το παράδειγμα με το $z^7 = 8 - 8i$.
+
+## Επαλήθευση σε R
+
+Η `Arg()` της R επιστρέφει το πρωτεύον όρισμα στο $(-\pi, \pi]$. Δείτε ότι για το $-1 + \sqrt 3\, i$ δίνει το σωστό $2\pi/3$, ενώ το $\tan^{-1}(y/x)$ όχι:
+
+```{r}
+#| label: arg
+z <- complex(real = -1, imaginary = sqrt(3))
+c(Mod(z), Arg(z), 2 * pi / 3)
+atan(Im(z) / Re(z))
+```
+
+Μετατροπή από πολική σε καρτεσιανή μορφή με τη `complex(modulus =, argument =)`, και ο τύπος του Euler:
+
+```{r}
+#| label: polar
+complex(modulus = 2, argument = pi / 4)
+exp(1i * pi) + 1
+```
+
+Το αποτέλεσμα της ταυτότητας του Euler είναι το $0$ μέσα στο σφάλμα στρογγυλοποίησης (περίπου $10^{-16}$). Τέλος, η δύναμη $(1 + i)^7$ με τους δύο τρόπους:
+
+```{r}
+#| label: de-moivre
+z <- 1 + 1i
+c(z^7, Mod(z)^7 * exp(1i * 7 * Arg(z)))
+```
+
+## Σύνοψη
+
+- Το όρισμα $\arg z$ ορίζεται μέχρι πολλαπλάσια του $2\pi$. Το πρωτεύον όρισμα $\operatorname{Arg} z$ είναι το μοναδικό στο $(-\pi, \pi]$.
+- Πολική μορφή: $z = r(\cos\varphi + i\sin\varphi) = r e^{i\varphi}$, με $r = |z|$. Για τη γωνία, το $\tan\varphi = y/x$ συνδυάζεται πάντα με το τεταρτημόριο.
+- Τύπος του Euler: $e^{ix} = \cos x + i\sin x$. Ταυτότητα του Euler: $e^{i\pi} + 1 = 0$.
+- Στην πολική μορφή, τα μέτρα πολλαπλασιάζονται και τα ορίσματα προστίθενται. Ο πολλαπλασιασμός με $i$ είναι στροφή κατά $90°$, και $z^n = r^n e^{in\varphi}$ (de Moivre).
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz5 = [
+  {q: "Ποιο είναι το Arg(−1 − i);",
+   opts: ["π/4", "5π/4", "−3π/4", "−π/4"], ans: 2,
+   why: "Ο −1 − i βρίσκεται στο 3ο τεταρτημόριο, στη διχοτόμο. Το 5π/4 είναι όρισμα, αλλά δεν ανήκει στο (−π, π]. Το πρωτεύον είναι 5π/4 − 2π = −3π/4."},
+  {q: "Πόσο κάνει e^(iπ/2);",
+   opts: ["1", "i", "−1", "e^(π/2)"], ans: 1,
+   why: "cos(π/2) + i sin(π/2) = 0 + i = i."},
+  {q: "Αν z = 2e^(iπ/3) και w = 3e^(iπ/6), τότε z·w =",
+   opts: ["5e^(iπ/2)", "6e^(iπ/18)", "6i", "6e^(iπ/3)"], ans: 2,
+   why: "Τα μέτρα πολλαπλασιάζονται (2 · 3 = 6) και τα ορίσματα προστίθενται (π/3 + π/6 = π/2): 6e^(iπ/2) = 6i."},
+  {q: "Ποιο από τα παρακάτω είναι σωστό για κάθε z = re^(iθ) ≠ 0;",
+   opts: ["−z = re^(−iθ)", "−z = re^(i(θ + π))", "z̄ = −re^(iθ)", "1/z = re^(−iθ)"], ans: 1,
+   why: "Το −z είναι το z στραμμένο κατά π: −1 = e^(iπ). Επίσης z̄ = re^(−iθ) και 1/z = (1/r)e^(−iθ)."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  quiz5.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${o}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz5.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${item.q}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Γράψτε στην εκθετική μορφή τους $3 + 3i$, $3 - 3i$, $-3 + 3i$ και $5i$.
+
+**3.** Γράψτε στην καρτεσιανή μορφή τους $3e^{i\pi/4}$, $-2e^{i3\pi/4}$ και $\sqrt{2}\,e^{i7\pi/6}$.
+
+**4.** Δείξτε ότι για κάθε $z$ και $n \in \mathbb{N}$: $z^n + \bar z^{\,n} = 2|z|^n \cos(n \arg z)$.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. Όλοι εκτός του τελευταίου έχουν μέτρο $\sqrt{18} = 3\sqrt{2}$: $3 + 3i = 3\sqrt{2}\,e^{i\pi/4}$, $3 - 3i = 3\sqrt{2}\,e^{-i\pi/4}$, $-3 + 3i = 3\sqrt{2}\,e^{i3\pi/4}$. Τέλος $5i = 5e^{i\pi/2}$. Στην R: `Mod(c(3+3i, 3-3i, -3+3i, 5i))` και `Arg(...)`.
+3. $3e^{i\pi/4} = \tfrac{3\sqrt{2}}{2} + \tfrac{3\sqrt{2}}{2}\,i$. Για το δεύτερο, $-2e^{i3\pi/4} = -2\left(-\tfrac{\sqrt{2}}{2} + \tfrac{\sqrt{2}}{2}i\right) = \sqrt{2} - \sqrt{2}\,i$: το μείον είναι στροφή κατά $\pi$, άρα πρόκειται για τον $2e^{-i\pi/4}$. Τέλος, $\sqrt{2}\,e^{i7\pi/6} = \sqrt{2}\left(-\tfrac{\sqrt{3}}{2} - \tfrac{1}{2}i\right) = -\tfrac{\sqrt{6}}{2} - \tfrac{\sqrt{2}}{2}\,i$.
+4. Αν $z = re^{i\varphi}$, τότε $z^n + \bar z^{\,n} = r^n(e^{in\varphi} + e^{-in\varphi}) = r^n \cdot 2\cos(n\varphi)$, αφού $e^{i\theta} + e^{-i\theta} = 2\cos\theta$.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Ρίζες της μονάδας και n-οστές ρίζες: κανονικά πολύγωνα στον κύκλο.*
+
+```{ojs}
+//| echo: false
+// πράξεις με μιγαδικούς ως αντικείμενα {re, im}
+C = (re, im) => ({re, im})
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cabs = a => Math.hypot(a.re, a.im)
+carg = a => Math.atan2(a.im, a.re)
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
