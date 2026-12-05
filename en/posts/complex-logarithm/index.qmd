@@ -1,0 +1,330 @@
+---
+title: "The complex logarithm: infinitely many values, the principal branch and i^i"
+description: "The exponential e^z on ℂ is periodic, so the logarithm has infinitely many values. The principal branch Log z, why the rule log(ab) = log a + log b breaks, complex powers and the paradox i^i ∈ ℝ, with two interactives."
+date: 2027-01-12
+image: thumbnail.png
+categories: [Complex functions, Elementary functions, R, Interactive]
+keywords: [complex exponential, complex logarithm, principal branch, Log z, multivalued function, complex powers, i^i, branch cut, periodicity of e^z]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d), fixed = TRUE)
+```
+
+For real numbers the logarithm is simple: for every $x > 0$ there is exactly one $y$ with $e^y = x$. In $\mathbb{C}$ the equation $e^w = z$ has **infinitely many** solutions. The reason lies in something we saw in the post on the [polar form](../polar-form-euler/index.qmd): arguments are defined only up to multiples of $2\pi$.
+
+## The complex exponential
+
+For $z = x + iy$ we define, based on Euler's formula,
+
+$$
+e^z = e^{x + iy} = e^x\, e^{iy} = e^x \cos y + i\, e^x \sin y .
+$$
+
+For $y = 0$ we get the familiar real exponential, and for $x = 0$ Euler's formula. From the definition:
+
+$$
+|e^z| = e^{\operatorname{Re} z}, \qquad \arg e^z = \operatorname{Im} z + 2\kappa\pi, \qquad e^z \neq 0 .
+$$
+
+The familiar rules $e^{z + w} = e^z e^w$ and $e^{-z} = 1/e^z$ hold. There is, however, one big difference from the real exponential: $e^z$ is **periodic** with period $2\pi i$, since $e^{2\kappa\pi i} = 1$. Therefore
+
+$$
+e^z = e^w \iff z = w + 2\kappa\pi i, \quad \kappa \in \mathbb{Z},
+$$
+
+and in particular $e^z = 1$ if and only if $z = 2\kappa\pi i$. So $e^z$ is **not one-to-one**: it takes each of its values at infinitely many points, on a vertical line, $2\pi$ apart.
+
+## The logarithm
+
+**Definition.** The **logarithm** of $z \neq 0$ is the set
+
+$$
+\log z = \{\, w \in \mathbb{C} : e^w = z \,\}.
+$$
+
+We write $z = |z|\, e^{i\arg z} = e^{\ln|z|}\, e^{i\arg z} = e^{\ln|z| + i\arg z}$, where $\ln$ is the usual real logarithm. Hence:
+
+$$
+\boxed{\ \log z = \ln|z| + i\,(\operatorname{Arg} z + 2\kappa\pi), \qquad \kappa \in \mathbb{Z},\ z \neq 0\ }
+$$
+
+All the values have the same real part, $\ln|z|$, and imaginary parts $2\pi$ apart. So $\log z$ is **infinitely many** numbers, on a vertical line. At $0$ the logarithm is undefined, because $e^w \neq 0$.
+
+*Examples.* Since $|i| = 1$ and $\operatorname{Arg} i = \pi/2$,
+
+$$
+\log i = \ln 1 + i\left(\tfrac{\pi}{2} + 2\kappa\pi\right) = i\left(\tfrac{\pi}{2} + 2\kappa\pi\right).
+$$
+
+Also $\log 2 = \ln 2 + 2\kappa\pi i$: even a positive real number has infinitely many complex logarithms, of which only one ($\kappa = 0$) is real.
+
+## The principal branch Log z
+
+To get **one** value, we choose the one with the principal argument. The **principal branch** of the logarithm is
+
+$$
+\operatorname{Log} z = \ln|z| + i \operatorname{Arg} z, \qquad \operatorname{Arg} z \in (-\pi, \pi].
+$$
+
+It is also written $\operatorname{Ln} z$ in the literature. Its values fill the strip $\{-\pi < \operatorname{Im} w \le \pi\}$. For example, $\operatorname{Log}(2i) = \ln 2 + i\pi/2$, $\operatorname{Log}(-5) = \ln 5 + i\pi$ and $\operatorname{Log}(1 + i) = \tfrac{1}{2}\ln 2 + i\pi/4$.
+
+$e^{\operatorname{Log} z} = z$ always holds. The reverse, $\operatorname{Log} e^z = z$, holds **only** when $z$ lies in the strip $-\pi < \operatorname{Im} z \le \pi$. For example, $\operatorname{Log} e^{3\pi i} = \operatorname{Log}(-1) = \pi i \neq 3\pi i$.
+
+## The rules that break
+
+The rule $\ln(ab) = \ln a + \ln b$ for positive reals does **not** hold for the principal branch:
+
+$$
+\operatorname{Log}\big((-1) \cdot i\big) = \operatorname{Log}(-i) = -\frac{i\pi}{2}, \qquad\text{whereas}\qquad \operatorname{Log}(-1) + \operatorname{Log} i = i\pi + \frac{i\pi}{2} = \frac{3i\pi}{2} .
+$$
+
+The two answers differ by $2\pi i$: $3\pi/2$ falls outside $(-\pi, \pi]$. For the **sets** of values, $\log(ab) = \log a + \log b$ does hold, since both sides are the same set, $\ln|ab| + i(\arg a + \arg b + 2\kappa\pi)$. The problem is created by choosing one value.
+
+The same happens with the conjugate. $\operatorname{Log}\bar z = \overline{\operatorname{Log} z}$ holds everywhere **except** on the negative real half-axis. There $\operatorname{Arg} z = \pi$ for both sides, so $\operatorname{Log}\bar z = \ln|z| + i\pi$, while $\overline{\operatorname{Log} z} = \ln|z| - i\pi$.
+
+## Try it: the infinitely many logarithms
+
+On the left is the $z$-plane, on the right the plane of the values $w = \log z$. Drag $z$: the values of $\log z$ move with it, all on the vertical line $\operatorname{Re} w = \ln|z|$. The green one is the principal branch, inside the grey strip. Move $z$ **across the negative real half-axis** (red dashed) and see what happens to $\operatorname{Log} z$.
+
+::: {.ix-panel}
+::: {.ix-title}
+z and log z
+:::
+
+```{ojs}
+//| echo: false
+state7 = ({z: C(-1.2, 0.6)})
+```
+
+```{ojs}
+//| echo: false
+{
+  const S = 300, c = S / 2;
+  // the z-plane
+  const Rz = 2.2, sz = (c - 8) / Rz, Xz = z => c + sz * z.re, Yz = z => c - sz * z.im;
+  const g1 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px").style("touch-action", "none");
+  g1.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#bbb");
+  g1.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#bbb");
+  g1.append("line").attr("x1", 0).attr("x2", c).attr("y1", c).attr("y2", c).attr("stroke", "#c62828").attr("stroke-width", 2.5).attr("stroke-dasharray", "6,4");
+  g1.append("circle").attr("cx", c).attr("cy", c).attr("r", sz).attr("fill", "none").attr("stroke", "#ddd");
+  g1.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("z-plane");
+  // the w = log z plane
+  const Ww = 3.4, Hw = 19.5, sw = Math.min((S - 16) / (2 * Ww), (S - 16) / Hw), Xw = w => c + sw * w.re, Yw = w => c - sw * w.im;
+  const g2 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g2.append("rect").attr("x", 0).attr("width", S).attr("y", Yw(C(0, Math.PI))).attr("height", 2 * Math.PI * sw).attr("fill", "#eef0f3");
+  g2.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#bbb");
+  g2.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#bbb");
+  [-1, 1].forEach(s => g2.append("text").attr("x", c + 4).attr("y", Yw(C(0, s * Math.PI)) + (s > 0 ? 12 : -4)).attr("font-size", 10).attr("fill", "#888").text(s > 0 ? "π" : "−π"));
+  g2.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("w = log z plane");
+  const L1 = g1.append("g"), L2 = g2.append("g"), info = html`<div></div>`;
+  const n = v => v.toLocaleString("en-GB", {maximumFractionDigits: 3}).replace("-", "−");
+  function draw() {
+    L1.selectAll("*").remove(); L2.selectAll("*").remove();
+    const z = state7.z, lnr = Math.log(cabs(z)), th = carg(z);
+    for (let k = -2; k <= 2; k++) {
+      const w = C(lnr, th + 2 * Math.PI * k);
+      if (Math.abs(w.im) > Hw / 2 + 0.3) continue;
+      L2.append("circle").attr("cx", Xw(w)).attr("cy", Yw(w)).attr("r", k === 0 ? 7 : 5).attr("fill", k === 0 ? "#59a14f" : "#4e79a7").attr("opacity", k === 0 ? 1 : 0.7);
+      L2.append("text").attr("x", Xw(w) + 9).attr("y", Yw(w) + 4).attr("font-size", 10).attr("fill", "#555").text(`k = ${k}`.replace("-", "−"));
+    }
+    L2.append("line").attr("x1", Xw(C(lnr, 0))).attr("x2", Xw(C(lnr, 0))).attr("y1", 0).attr("y2", S).attr("stroke", "#4e79a7").attr("stroke-dasharray", "2,4").attr("opacity", 0.6);
+    L1.append("circle").attr("cx", Xz(z)).attr("cy", Yz(z)).attr("r", 9).attr("fill", "#f28e2b").attr("stroke", "#fff").attr("stroke-width", 2).attr("data-key", "z").style("cursor", "grab")
+      .call(d3.drag().on("drag", ev => { let q = C((ev.x - c) / sz, (c - ev.y) / sz); const m = cabs(q); if (m > 2.1) q = C(2.1 * q.re / m, 2.1 * q.im / m); if (m < 0.08) return; state7.z = q; draw(); }));
+    L1.append("text").attr("x", Xz(z) + 11).attr("y", Yz(z) - 8).attr("font-size", 13).attr("font-weight", 600).attr("fill", "#c0702a").text("z");
+    info.innerHTML = `<table class="ix-tbl">
+      <tr><td>z</td><td><b style="color:#c0702a">${cfmt(z, 2)}</b></td></tr>
+      <tr><td>ln|z|</td><td>${n(lnr)}</td></tr>
+      <tr><td>Arg z</td><td>${n(th)}</td></tr>
+      <tr><td><b>Log z</b></td><td><b style="color:#3d8a35">${cfmt(C(lnr, th), 3)}</b></td></tr>
+      <tr><td>log z</td><td>Log z + 2kπi, k ∈ ℤ</td></tr></table>
+      <div class="ix-note">${Math.abs(th) > 2.8 ? "z is close to the negative real half-axis: one small step to the other side and Log z (green) jumps from the top to the bottom edge of the strip, while the other values just swap their label k." : "z stays away from the negative half-axis: Log z moves smoothly inside the strip."}</div>`;
+  }
+  draw();
+  return html`<div class="ix-row"><div style="flex:0 1 300px">${g1.node()}</div><div style="flex:0 1 300px">${g2.node()}</div></div>${info}`;
+}
+```
+:::
+
+The principal branch is **discontinuous** on the negative real half-axis. Going from $-1 + 0.01i$ to $-1 - 0.01i$, $\operatorname{Log} z$ changes from about $i\pi$ to about $-i\pi$. The whole stack of values of $\log z$, however, moves continuously: each value simply takes the place of its neighbour. This "cut" is the subject of the next post.
+
+## Complex powers and i^i
+
+For $z \neq 0$ and $w \in \mathbb{C}$ we define
+
+$$
+z^w = e^{\,w \log z} = e^{\,w\,(\ln|z| + i\arg z)} .
+$$
+
+Since $\log z$ has infinitely many values, $z^w$ generally has infinitely many too. Using the principal branch $\operatorname{Log}$ gives the **principal value** of the power. For an integer $w = n$ all values coincide, because $e^{2n\kappa\pi i} = 1$, and we recover the ordinary power. For $w = 1/n$ we get exactly the $n$ [n-th roots](../roots-of-unity/index.qmd).
+
+The most famous example is $i^i$. Since $\log i = i(\pi/2 + 2\kappa\pi)$,
+
+$$
+i^i = e^{\,i \cdot i(\pi/2 + 2\kappa\pi)} = e^{-\pi/2 - 2\kappa\pi}, \qquad \kappa \in \mathbb{Z}.
+$$
+
+All the values are **positive real numbers**. The principal value is $e^{-\pi/2} \approx$ `r fmt(exp(-pi / 2), 4)`. An "imaginary" number raised to an "imaginary" power gives a real result.
+
+::: {.ix-panel}
+::: {.ix-title}
+Complex power calculator z^w
+:::
+
+```{ojs}
+//| echo: false
+viewof zs7 = Inputs.text({label: "z", value: "i", placeholder: "e.g. 1+i, -2, 3i"})
+viewof ws7 = Inputs.text({label: "w", value: "i", placeholder: "e.g. 1-i, 0.5, 2i"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const z = cparse(zs7), w = cparse(ws7);
+  if (!z || !w) return html`<div class="ix-note"><span class="ix-warn">Write the numbers in the form a+bi, e.g. 2, -1.5, 3i, 1-2i.</span></div>`;
+  if (cabs(z) === 0) return html`<div class="ix-note"><span class="ix-warn">0 has no logarithm, so 0^w is not defined by this formula.</span></div>`;
+  const lnr = Math.log(cabs(z)), th = carg(z);
+  const val = k => { const L = C(lnr, th + 2 * Math.PI * k); return cexp(cmul(w, L)); };
+  const ks = [-2, -1, 0, 1, 2];
+  const integer = Math.abs(w.im) < 1e-12 && Math.abs(w.re - Math.round(w.re)) < 1e-12;
+  // very small or very large values as a·10ⁿ
+  const sup = m => String(m).replace("-", "⁻").split("").map(d => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+d] ?? d).join("");
+  const show = v => { const m = cabs(v); if (m > 0 && (m < 1e-3 || m > 1e5)) { const e = Math.floor(Math.log10(m)), s = 10 ** e; return cfmt(C(v.re / s, v.im / s), 4).replace(/^(.*[+−].*)$/, "($1)") + " · 10" + sup(e); } return cfmt(v, 5); };
+  return html`<table class="ix-tbl"><tr><th>k</th><th>e^(w(Log z + 2kπi))</th></tr>
+    ${ks.map(k => html`<tr><td>${String(k).replace("-", "−")}</td><td>${k === 0 ? html`<b style="color:#3d8a35">${show(val(k))}</b> (principal value)` : show(val(k))}</td></tr>`)}</table>
+    <div class="ix-note">Log z = ${cfmt(C(lnr, th), 4)}. ${integer ? "w is an integer: all values coincide." : "w is not an integer: each branch of the logarithm gives a different value."} Try z = i, w = i, or z = 2i, w = 0.5.</div>`;
+}
+```
+:::
+
+## Checking in R
+
+R's `exp()` and `log()` work with complex numbers. `log()` returns the principal branch:
+
+```{r}
+#| label: exp-log
+z <- 1 + 1i
+c(Mod(exp(z)), exp(Re(z)))
+round(exp(z + 2i * pi) - exp(z), 12)
+c(log(1i), log(-5 + 0i), log(1 + 1i))
+```
+
+The product rule breaks for the principal branch, and $\operatorname{Log} e^z$ does not give back $z$ outside the strip:
+
+```{r}
+#| label: rules
+log(-1 * 1i)
+log(-1 + 0i) + log(1i)
+log(exp(3i * pi))
+```
+
+And powers: R computes the principal value, as $e^{w \operatorname{Log} z}$:
+
+```{r}
+#| label: powers
+c(1i^1i, exp(-pi / 2))
+(1 + 1i)^(1 - 1i)
+exp((1 - 1i) * log(1 + 1i))
+```
+
+## Summary
+
+- $e^{x + iy} = e^x(\cos y + i\sin y)$. It is periodic with period $2\pi i$ and not one-to-one.
+- $\log z = \ln|z| + i(\operatorname{Arg} z + 2\kappa\pi)$: infinitely many values on a vertical line. The principal branch $\operatorname{Log} z$ has $\operatorname{Im} \in (-\pi, \pi]$.
+- $e^{\operatorname{Log} z} = z$ always, while $\operatorname{Log} e^z = z$ only in the strip $-\pi < \operatorname{Im} z \le \pi$. The rules $\operatorname{Log}(ab) = \operatorname{Log} a + \operatorname{Log} b$ and $\operatorname{Log}\bar z = \overline{\operatorname{Log} z}$ fail in general.
+- $z^w = e^{w\log z}$ generally has infinitely many values. For example $i^i = e^{-\pi/2 - 2\kappa\pi}$, all real.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz7 = [
+  {q: "What is Log(−e)?",
+   opts: ["1", "1 + iπ", "−1", "1 − iπ"], ans: 1,
+   why: "|−e| = e, so ln|−e| = 1, and Arg(−e) = π. Log(−e) = 1 + iπ."},
+  {q: "What are all the solutions of e^z = 1?",
+   opts: ["Only z = 0", "z = 2kπi, k ∈ ℤ", "z = kπi, k ∈ ℤ", "z = 2kπ, k ∈ ℤ"], ans: 1,
+   why: "e^z = 1 ⇔ e^x = 1 and e^{iy} = 1 ⇔ x = 0 and y = 2kπ."},
+  {q: "What is the principal value of i^i?",
+   opts: ["i", "−1", "e^(−π/2) ≈ 0.208", "e^(π/2) ≈ 4.81"], ans: 2,
+   why: "i^i = e^{i·Log i} = e^{i·iπ/2} = e^{−π/2}."},
+  {q: "Which of these equalities holds for every z ≠ 0?",
+   opts: ["Log(e^z) = z", "e^{Log z} = z", "Log(z²) = 2 Log z", "Log(z̄) = conj(Log z)"], ans: 1,
+   why: "By definition, every value of the logarithm satisfies e^w = z. The others fail: e.g. Log(e^{3πi}) = πi, Log((−1)²) = 0 ≠ 2πi, and on the negative half-axis Log z̄ ≠ conj(Log z)."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  quiz7.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${o}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz7.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${item.q}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Compute the principal value of $2^i$ and $(1 + i)^{1 - i}$.
+
+**3.** Solve the equations (a) $\operatorname{Log} z = i\pi/2$, (b) $\operatorname{Log} z = 3i\pi/2$, (c) $e^z = \pi i$.
+
+**4.** Solve $z^{1/2} = 1 + i$, where $z^{1/2}$ is the set of the two square roots.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. $2^i = e^{i\ln 2} = \cos(\ln 2) + i\sin(\ln 2) \approx$ `r fmt(Re(2^1i), 4)` $+$ `r fmt(Im(2^1i), 4)`$\,i$. For the second, $\operatorname{Log}(1 + i) = \tfrac12\ln 2 + i\tfrac{\pi}{4}$, so $(1 - i)\operatorname{Log}(1 + i) = \left(\tfrac12\ln 2 + \tfrac{\pi}{4}\right) + i\left(\tfrac{\pi}{4} - \tfrac12\ln 2\right)$ and $(1 + i)^{1 - i} = \sqrt{2}\,e^{\pi/4}\left(\cos\left(\tfrac{\pi}{4} - \tfrac12\ln 2\right) + i\sin\left(\tfrac{\pi}{4} - \tfrac12\ln 2\right)\right) \approx$ `r fmt(Re((1+1i)^(1-1i)), 4)` $+$ `r fmt(Im((1+1i)^(1-1i)), 4)`$\,i$.
+3. (a) $\ln|z| = 0$ and $\operatorname{Arg} z = \pi/2$, so $z = i$. (b) **No solution**: the imaginary part of $\operatorname{Log} z$ always lies in $(-\pi, \pi]$, and $3\pi/2$ does not. (c) $e^x = |\pi i| = \pi$ and $y = \pi/2 + 2\kappa\pi$, so $z = \ln\pi + i\left(\tfrac{\pi}{2} + 2\kappa\pi\right)$, $\kappa \in \mathbb{Z}$.
+4. $1 + i$ must be one of the two square roots of $z$, so $z = (1 + i)^2 = 2i$. Indeed, $\sqrt{2i} = \pm(1 + i)$. Reasoning by "squaring both sides" gives the same $z$. But we must remember that $z^{1/2}$ also contains the value $-(1 + i)$.
+:::
+
+---
+
+**Next post:** *Branch cuts: why √z and Log z "break".*
+
+```{ojs}
+//| echo: false
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cexp = a => C(Math.exp(a.re) * Math.cos(a.im), Math.exp(a.re) * Math.sin(a.im))
+cabs = a => Math.hypot(a.re, a.im)
+carg = a => Math.atan2(a.im, a.re)
+// parse "a+bi" text (a comma is also accepted as decimal mark)
+cparse = s => {
+  const t = String(s).replace(/\s+/g, "").replace(/,/g, ".").replace(/−/g, "-");
+  if (!t) return null;
+  const num = "(?:\\d+\\.?\\d*|\\.\\d+)";
+  let m;
+  if ((m = t.match(new RegExp(`^([+-]?${num})$`)))) return C(+m[1], 0);
+  if ((m = t.match(new RegExp(`^([+-]?)(${num})?i$`)))) return C(0, (m[1] === "-" ? -1 : 1) * (m[2] ? +m[2] : 1));
+  if ((m = t.match(new RegExp(`^([+-]?${num})([+-])(${num})?i$`)))) return C(+m[1], (m[2] === "-" ? -1 : 1) * (m[3] ? +m[3] : 1));
+  return null;
+}
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
