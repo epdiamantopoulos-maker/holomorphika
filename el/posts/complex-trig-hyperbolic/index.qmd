@@ -1,0 +1,301 @@
+---
+title: "Τριγωνομετρικές και υπερβολικές συναρτήσεις: το sin z δεν είναι φραγμένο"
+description: "Τα sin z, cos z, sinh z και cosh z ορίζονται από την εκθετική συνάρτηση. Κρατούν όλες τις γνωστές ταυτότητες, αλλά το |sin z| μεγαλώνει εκθετικά και η εξίσωση sin z = 2 έχει λύσεις. Με διαδραστικό όπου οι ευθείες γίνονται ελλείψεις και υπερβολές."
+date: 2027-01-19
+image: thumbnail.png
+categories: [Μιγαδικές συναρτήσεις, Στοιχειώδεις συναρτήσεις, R, Διαδραστικό]
+keywords: [μιγαδικό ημίτονο, μιγαδικό συνημίτονο, sin z, cos z, sinh z, cosh z, tan z, υπερβολικές συναρτήσεις, μη φραγμένη συνάρτηση, θεώρημα Liouville, sin z = 2]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+```
+
+Στους πραγματικούς αριθμούς ισχύει πάντα $|\sin x| \le 1$, άρα η εξίσωση $\sin x = 2$ δεν έχει λύση. Στους μιγαδικούς έχει, και μάλιστα άπειρες. Σε αυτό το άρθρο ορίζουμε τις τριγωνομετρικές και τις υπερβολικές συναρτήσεις στο $\mathbb{C}$, με βάση την εκθετική συνάρτηση από το [άρθρο για την πολική μορφή](../polar-form-euler/index.qmd), και βλέπουμε τι κρατούν και τι χάνουν από τις πραγματικές τους εκδοχές.
+
+## Ορισμός μέσω του Euler
+
+Για πραγματικό $x$, ο τύπος του Euler δίνει $e^{ix} = \cos x + i\sin x$ και $e^{-ix} = \cos x - i\sin x$. Λύνοντας ως προς $\cos x$ και $\sin x$:
+
+$$
+\cos x = \frac{e^{ix} + e^{-ix}}{2}, \qquad \sin x = \frac{e^{ix} - e^{-ix}}{2i}.
+$$
+
+Τα δεξιά μέλη έχουν νόημα για **κάθε** μιγαδικό αριθμό, οπότε τα χρησιμοποιούμε ως ορισμό:
+
+$$
+\cos z = \frac{e^{iz} + e^{-iz}}{2}, \qquad \sin z = \frac{e^{iz} - e^{-iz}}{2i}, \qquad z \in \mathbb{C}.
+$$
+
+Για $z = x \in \mathbb{R}$ ξαναβρίσκουμε τις γνωστές συναρτήσεις. Επειδή η $e^z$ ορίζεται σε όλο το $\mathbb{C}$ χωρίς τομές, το ίδιο ισχύει και για τις $\sin z$, $\cos z$.
+
+Οι γνωστές ταυτότητες προκύπτουν από τις ιδιότητες της εκθετικής, οπότε ισχύουν και εδώ:
+
+- $\sin^2 z + \cos^2 z = 1$,
+- $\sin(-z) = -\sin z$, $\cos(-z) = \cos z$,
+- $\sin(z + w) = \sin z \cos w + \cos z \sin w$, $\cos(z + w) = \cos z \cos w - \sin z \sin w$,
+- περίοδος $2\pi$: $\sin(z + 2\pi) = \sin z$, $\cos(z + 2\pi) = \cos z$.
+
+## Οι υπερβολικές συναρτήσεις
+
+Με τον ίδιο τρόπο, χωρίς το $i$ στον εκθέτη, ορίζονται το **υπερβολικό συνημίτονο** και το **υπερβολικό ημίτονο**:
+
+$$
+\cosh z = \frac{e^{z} + e^{-z}}{2}, \qquad \sinh z = \frac{e^{z} - e^{-z}}{2}.
+$$
+
+Συγκρίνοντας τους ορισμούς βλέπουμε ότι οι δύο οικογένειες είναι ουσιαστικά η ίδια, «στραμμένη» κατά $90°$:
+
+$$
+\cos(iz) = \cosh z, \qquad \sin(iz) = i \sinh z, \qquad \cosh(iz) = \cos z, \qquad \sinh(iz) = i \sin z .
+$$
+
+Για παράδειγμα, $\cosh^2 z - \sinh^2 z = 1$ είναι απλώς η $\cos^2 + \sin^2 = 1$ στο σημείο $iz$. Αφού οι $\sin$, $\cos$ έχουν περίοδο $2\pi$, οι $\sinh$, $\cosh$ έχουν περίοδο $2\pi i$.
+
+## Πραγματικό και φανταστικό μέρος
+
+Με $z = x + iy$ και τον τύπο πρόσθεσης, $\sin(x + iy) = \sin x \cos(iy) + \cos x \sin(iy)$. Με τις σχέσεις της προηγούμενης ενότητας:
+
+$$
+\sin z = \sin x \cosh y + i \cos x \sinh y, \qquad \cos z = \cos x \cosh y - i \sin x \sinh y .
+$$
+
+Από εδώ, με $\cosh^2 y = 1 + \sinh^2 y$:
+
+$$
+|\sin z|^2 = \sin^2 x + \sinh^2 y, \qquad |\cos z|^2 = \cos^2 x + \sinh^2 y .
+$$
+
+## Το sin z δεν είναι φραγμένο
+
+Ο τελευταίος τύπος λέει ότι $|\sin z| \ge |\sinh y|$, και το $\sinh y$ μεγαλώνει περίπου σαν $e^{|y|}/2$. Άρα $|\sin z| \to \infty$ όταν $y \to \pm\infty$. Για παράδειγμα, $|\sin(10i)| = \sinh 10 \approx `r format(round(sinh(10)), big.mark = ".", decimal.mark = ",")`$. Το ίδιο ισχύει για το $\cos z$: πάνω στον φανταστικό άξονα, $\cos(iy) = \cosh y \ge 1$, πραγματικό και όσο μεγάλο θέλουμε.
+
+Το αποτέλεσμα είναι αναμενόμενο. Το **θεώρημα του Liouville**, που θα δούμε αργότερα, λέει ότι μια συνάρτηση παραγωγίσιμη σε όλο το $\mathbb{C}$ και **φραγμένη** είναι αναγκαστικά σταθερή. Η $\sin z$ είναι παραγωγίσιμη παντού και δεν είναι σταθερή, άρα δεν μπορεί να είναι φραγμένη.
+
+Υπάρχει όμως και κάτι που δεν αλλάζει: οι **ρίζες**. Από $|\sin z|^2 = \sin^2 x + \sinh^2 y = 0$ παίρνουμε $\sin x = 0$ και $\sinh y = 0$, δηλαδή $y = 0$ και $x = \kappa\pi$. Οι μόνες ρίζες της $\sin z$ στο $\mathbb{C}$ είναι οι πραγματικές $\kappa\pi$, $\kappa \in \mathbb{Z}$. Ανάλογα, οι ρίζες της $\cos z$ είναι οι $\pi/2 + \kappa\pi$. Αντίθετα, οι ρίζες των $\sinh z$ και $\cosh z$ είναι στον φανταστικό άξονα: $\kappa\pi i$ και $(\pi/2 + \kappa\pi)i$.
+
+## Εφαπτομένη
+
+Όπως στο $\mathbb{R}$, ορίζουμε
+
+$$
+\tan z = \frac{\sin z}{\cos z}, \quad z \neq \frac{\pi}{2} + \kappa\pi, \qquad \cot z = \frac{\cos z}{\sin z}, \quad z \neq \kappa\pi .
+$$
+
+Η $\tan z$ έχει περίοδο $\pi$ και είναι περιττή. Η συμπεριφορά της για μεγάλα $|y|$ είναι το αντίθετο του ημιτόνου: όταν $y \to +\infty$ είναι $\tan z \to i$, και όταν $y \to -\infty$ είναι $\tan z \to -i$, όποιο κι αν είναι το $x$. Ανάλογα ορίζονται οι $\tanh z = \sinh z/\cosh z$ και $\coth z = \cosh z/\sinh z$, με περίοδο $\pi i$.
+
+## Δοκιμάστε το: ευθείες που γίνονται ελλείψεις
+
+Αριστερά είναι το επίπεδο του $z$. Το φόντο δείχνει το μέτρο $|f(z)|$: όσο πιο σκούρο, τόσο μεγαλύτερο. Τα πορτοκαλί σημεία είναι οι ρίζες, και τα κόκκινα «×» οι πόλοι της $\tan z$. Μετακινήστε την **οριζόντια** ευθεία $\operatorname{Im} z = y$ και την **κατακόρυφη** $\operatorname{Re} z = x$, με τους ρυθμιστές ή με κλικ στο επίπεδο. Δεξιά βλέπετε τις εικόνες τους.
+
+Για τη $\sin z$, η οριζόντια ευθεία γίνεται **έλλειψη** με ημιάξονες $\cosh y$ και $|\sinh y|$. Από τον τύπο της προηγούμενης ενότητας, $\left(\frac{\operatorname{Re}}{\cosh y}\right)^2 + \left(\frac{\operatorname{Im}}{\sinh y}\right)^2 = 1$. Η κατακόρυφη γίνεται κλάδος **υπερβολής**. Ανεβάστε το $y$ και δείτε την έλλειψη να μεγαλώνει χωρίς όριο. Με τη $\tan z$, αντίθετα, οι οριζόντιες ευθείες γίνονται **κύκλοι** που μαζεύονται γύρω από το $i$ ή το $-i$.
+
+::: {.ix-panel}
+::: {.ix-title}
+Εικόνες ευθειών μέσω των sin z, cos z, tan z
+:::
+
+```{ojs}
+//| echo: false
+viewof f9 = Inputs.radio(["sin z", "cos z", "tan z"], {label: "Συνάρτηση", value: "sin z"})
+viewof x9 = Inputs.range([-6.28, 6.28], {step: 0.01, value: 0.79, label: "x (κατακόρυφη)"})
+viewof y9 = Inputs.range([-2.5, 2.5], {step: 0.05, value: 1, label: "y (οριζόντια)"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = f9 === "sin z" ? csin : f9 === "cos z" ? ccos : ctan;
+  const X = 2 * Math.PI, Y = 2.5;
+  // επίπεδο του z: ίσες κλίμακες στους δύο άξονες
+  const W = 640, H = Math.round(W * Y / X), s = W / (2 * X), Xz = x => (x + X) * s, Yz = y => (Y - y) * s;
+  const g1 = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).style("width", "100%").style("cursor", "crosshair");
+  const bg = g1.append("g").attr("shape-rendering", "crispEdges");
+  const nx = 128, ny = Math.round(nx * Y / X), col = d3.scaleSequential(d3.interpolateBlues).domain([-1.2, 1.3]).clamp(true);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const x = -X + (i + 0.5) * 2 * X / nx, y = -Y + (j + 0.5) * 2 * Y / ny, m = cabs(F(C(x, y)));
+    bg.append("rect").attr("x", Xz(-X + i * 2 * X / nx)).attr("y", Yz(-Y + (j + 1) * 2 * Y / ny))
+      .attr("width", W / nx + 0.6).attr("height", H / ny + 0.6).attr("fill", col(Math.log10(isFinite(m) ? m : 1e9)));
+  }
+  g1.append("line").attr("x1", 0).attr("x2", W).attr("y1", Yz(0)).attr("y2", Yz(0)).attr("stroke", "#fff").attr("opacity", 0.6);
+  g1.append("line").attr("y1", 0).attr("y2", H).attr("x1", Xz(0)).attr("x2", Xz(0)).attr("stroke", "#fff").attr("opacity", 0.6);
+  [-1, 1].forEach(k => g1.append("text").attr("x", Xz(k * Math.PI) + 8).attr("y", Yz(0) + 15).attr("font-size", 12).attr("fill", "#333").text(k < 0 ? "−π" : "π"));
+  const zeros = d3.range(-4, 5).map(k => f9 === "cos z" ? Math.PI / 2 + k * Math.PI : k * Math.PI).filter(x => Math.abs(x) <= X + 1e-9);
+  zeros.forEach(x => g1.append("circle").attr("cx", Xz(x)).attr("cy", Yz(0)).attr("r", 4.5).attr("fill", "#f28e2b").attr("stroke", "#fff"));
+  if (f9 === "tan z") d3.range(-4, 4).map(k => Math.PI / 2 + k * Math.PI).filter(x => Math.abs(x) <= X).forEach(x =>
+    g1.append("text").attr("x", Xz(x)).attr("y", Yz(0) + 5).attr("text-anchor", "middle").attr("font-size", 16).attr("font-weight", 700).attr("fill", "#c62828").text("×"));
+  g1.append("line").attr("x1", 0).attr("x2", W).attr("y1", Yz(y9)).attr("y2", Yz(y9)).attr("stroke", "#59a14f").attr("stroke-width", 3);
+  g1.append("line").attr("y1", 0).attr("y2", H).attr("x1", Xz(x9)).attr("x2", Xz(x9)).attr("stroke", "#b07aa1").attr("stroke-width", 3);
+  g1.append("circle").attr("cx", Xz(x9)).attr("cy", Yz(y9)).attr("r", 6).attr("fill", "#333").attr("stroke", "#fff").attr("stroke-width", 2);
+  g1.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#333").text("επίπεδο z");
+  // κλικ: μετακινεί και τις δύο ευθείες στο σημείο
+  g1.on("click", ev => {
+    const [px, py] = d3.pointer(ev, g1.node()), r = (v, st) => Math.round(v / st) * st;
+    viewof x9.value = Math.max(-6.28, Math.min(6.28, r(px / s - X, 0.01)));
+    viewof y9.value = Math.max(-2.5, Math.min(2.5, r(Y - py / s, 0.05)));
+    viewof y9.dispatchEvent(new Event("input", {bubbles: true}));
+    viewof x9.dispatchEvent(new Event("input", {bubbles: true}));
+  });
+  // εικόνες των δύο ευθειών
+  const ok = w => isFinite(w.re) && isFinite(w.im) && cabs(w) < 60;
+  const pieces = pts => { const out = []; let cur = []; pts.forEach(w => { if (ok(w) && (!cur.length || cabs(csub(w, cur[cur.length - 1])) < 3)) cur.push(w); else { if (cur.length > 1) out.push(cur); cur = ok(w) ? [w] : []; } }); if (cur.length > 1) out.push(cur); return out; };
+  const hor = pieces(d3.range(0, 1001).map(k => F(C(-Math.PI + k * 2 * Math.PI / 1000, y9))));
+  const ver = pieces(d3.range(0, 1001).map(k => F(C(x9, -Y + k * 2 * Y / 1000))));
+  const w0 = F(C(x9, y9));
+  const ext = Math.max(1.6, ...hor.flat().concat(ver.flat(), ok(w0) ? [w0] : []).map(w => Math.max(Math.abs(w.re), Math.abs(w.im))));
+  const S = 320, c = S / 2, Rw = Math.min(14, 1.1 * ext), sw = (c - 8) / Rw, Xw = w => c + sw * w.re, Yw = w => c - sw * w.im;
+  const g2 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g2.append("defs").append("clipPath").attr("id", "clip9").append("rect").attr("width", S).attr("height", S);
+  const g = g2.append("g").attr("clip-path", "url(#clip9)");
+  g.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#ddd");
+  g.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#ddd");
+  g.append("circle").attr("cx", c).attr("cy", c).attr("r", sw).attr("fill", "none").attr("stroke", "#9ecae1").attr("stroke-dasharray", "4,3");
+  if (f9 === "tan z") [1, -1].forEach(v => g.append("circle").attr("cx", c).attr("cy", Yw(C(0, v))).attr("r", 3).attr("fill", "#4e79a7"));
+  hor.forEach(p => g.append("path").attr("d", d3.line().x(Xw).y(Yw)(p)).attr("fill", "none").attr("stroke", "#59a14f").attr("stroke-width", 3));
+  ver.forEach(p => g.append("path").attr("d", d3.line().x(Xw).y(Yw)(p)).attr("fill", "none").attr("stroke", "#b07aa1").attr("stroke-width", 3));
+  if (ok(w0)) g.append("circle").attr("cx", Xw(w0)).attr("cy", Yw(w0)).attr("r", 6).attr("fill", "#333").attr("stroke", "#fff").attr("stroke-width", 2);
+  g2.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text(`επίπεδο w = ${f9}`);
+  g2.append("text").attr("x", S - 6).attr("y", S - 6).attr("text-anchor", "end").attr("font-size", 10).attr("fill", "#6b9cc4").text("διακεκομμένος: |w| = 1");
+  const m = cabs(w0), name = f9.replace(" z", "");
+  const note = f9 === "tan z"
+    ? (!(isFinite(m) && m < 1e6) ? "Το σημείο είναι πόλος της tan z."
+       : Math.abs(y9) < 1e-9 ? "Με y = 0 η εικόνα της οριζόντιας ευθείας είναι ολόκληρος ο πραγματικός άξονας."
+       : `Η εικόνα της οριζόντιας ευθείας είναι κύκλος. Όσο μεγαλώνει το |y|, ο κύκλος μικραίνει γύρω από το ${y9 > 0 ? "i" : "−i"}.`)
+    : (Math.abs(y9) < 1e-9 ? "Με y = 0 η οριζόντια ευθεία είναι ο πραγματικός άξονας, και η «έλλειψη» εκφυλίζεται στο τμήμα [−1, 1]: εδώ |w| ≤ 1, όπως στο ℝ."
+       : `Η οριζόντια ευθεία γίνεται έλλειψη με ημιάξονες cosh y = ${cfmt(C(Math.cosh(y9), 0), 3)} και |sinh y| = ${cfmt(C(Math.abs(Math.sinh(y9)), 0), 3)}.` + (m > 1 ? ` Εδώ |${name} z| > 1: κάτι αδύνατο στο ℝ.` : ""));
+  return html`<div>${g1.node()}</div>
+    <div class="ix-row" style="align-items:center"><div style="flex:0 1 320px">${g2.node()}</div>
+    <div><table class="ix-tbl"><tr><td>z</td><td>${cfmt(C(x9, y9), 3)}</td></tr>
+      <tr><td>${f9}</td><td><b>${isFinite(m) && m < 1e6 ? cfmt(w0, 3) : "∞ (πόλος)"}</b></td></tr>
+      <tr><td>|${f9}|</td><td>${isFinite(m) && m < 1e6 ? cfmt(C(m, 0), 3) : "∞"}</td></tr></table>
+    <div class="ix-note">${note}</div></div></div>`;
+}
+```
+:::
+
+## Επαλήθευση σε R
+
+Οι `sin()`, `cos()`, `sinh()`, `cosh()` και `tan()` της R δέχονται μιγαδικά ορίσματα. Ελέγχουμε τον τύπο για το πραγματικό και το φανταστικό μέρος και την ταυτότητα $\sin^2 z + \cos^2 z = 1$:
+
+```{r}
+#| label: parts
+z <- complex(real = 2, imaginary = 3)
+c(sin(z), sin(2) * cosh(3) + 1i * cos(2) * sinh(3))
+sin(z)^2 + cos(z)^2
+```
+
+Το μέτρο του ημιτόνου στον φανταστικό άξονα μεγαλώνει εκθετικά, ενώ η εφαπτομένη πλησιάζει το $i$:
+
+```{r}
+#| label: growth
+y <- c(1, 2, 5, 10)
+data.frame(y, abs_sin = Mod(sin(1i * y)), sinh_y = sinh(y), tan_iy = tan(1i * y))
+```
+
+Τέλος, λύνουμε την $\sin z = 2$. Με $u = e^{iz}$ η εξίσωση γίνεται $u - 1/u = 4i$, δηλαδή $u^2 - 4iu - 1 = 0$, με ρίζες $u = (2 \pm \sqrt{3})\,i$. Τότε $iz = \log u$, και οι λύσεις είναι
+
+$$
+z = \frac{\pi}{2} + 2\kappa\pi \mp i \ln\!\left(2 + \sqrt{3}\right), \qquad \kappa \in \mathbb{Z}.
+$$
+
+```{r}
+#| label: sin-equals-2
+z1 <- pi / 2 - 1i * log(2 + sqrt(3))
+z2 <- pi / 2 + 1i * log(2 + sqrt(3))
+sin(c(z1, z2, z1 + 2 * pi))
+```
+
+## Σύνοψη
+
+- Οι $\sin z$, $\cos z$, $\sinh z$, $\cosh z$ ορίζονται από την $e^z$ σε όλο το $\mathbb{C}$ και κρατούν όλες τις γνωστές ταυτότητες. Συνδέονται με $\cos(iz) = \cosh z$ και $\sin(iz) = i\sinh z$.
+- $\sin z = \sin x\cosh y + i\cos x\sinh y$ και $|\sin z|^2 = \sin^2 x + \sinh^2 y$.
+- Οι $\sin z$, $\cos z$ **δεν είναι φραγμένες**: μεγαλώνουν σαν $e^{|y|}/2$. Οι ρίζες τους όμως είναι μόνο οι πραγματικές.
+- Οι $\sin$, $\cos$ έχουν περίοδο $2\pi$, οι $\sinh$, $\cosh$ περίοδο $2\pi i$, και η $\tan z \to \pm i$ όταν $y \to \pm\infty$.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz9 = [
+  {q: "Ισχύει |sin z| ≤ 1 για κάθε z ∈ ℂ;",
+   opts: ["Ναι, όπως στο ℝ", "Όχι: π.χ. |sin(10i)| = sinh 10 ≈ 11.013", "Μόνο όταν |z| ≤ 1", "Ναι, αλλά όχι για το cos z"], ans: 1,
+   why: "Από |sin z|<sup>2</sup> = sin<sup>2</sup>x + sinh<sup>2</sup>y, το |sin z| μεγαλώνει χωρίς όριο όταν |y| → ∞."},
+  {q: "Ποιες είναι οι ρίζες της sin z στο ℂ;",
+   opts: ["Μόνο οι κπ, κ ∈ ℤ", "Οι κπ και οι κπi", "Οι κπ και οι π/2 + κπ, κ ∈ ℤ", "Μόνο το 0"], ans: 0,
+   why: "sin<sup>2</sup>x + sinh<sup>2</sup>y = 0 σημαίνει sin x = 0 και y = 0. Οι μιγαδικές ρίζες είναι μόνο οι πραγματικές."},
+  {q: "Ποια είναι η περίοδος της cosh z;",
+   opts: ["2π", "π", "2πi", "Δεν είναι περιοδική"], ans: 2,
+   why: "cosh z = cos(iz), και η cos έχει περίοδο 2π: cosh(z + 2πi) = cos(iz − 2π) = cos(iz)."},
+  {q: "Τι είναι το cos(iy) για πραγματικό y;",
+   opts: ["cos y", "i sinh y", "cosh y, πραγματικός αριθμός ≥ 1", "Φανταστικός αριθμός"], ans: 2,
+   why: "cos(iy) = (e<sup>−y</sup> + e<sup>y</sup>)/2 = cosh y. Στον φανταστικό άξονα το συνημίτονο είναι πραγματικό και μεγαλώνει εκθετικά."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup> (εκθέτες) στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz9.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz9.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Δείξτε ότι $|\cos z|^2 = \cos^2 x + \sinh^2 y$ και βρείτε όλες τις ρίζες της $\cosh z$.
+
+**3.** Λύστε την εξίσωση $\cos z = 3$.
+
+**4.** Λύστε την εξίσωση $\sin z = \cosh 4$.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. Από $\cos z = \cos x\cosh y - i\sin x\sinh y$ είναι $|\cos z|^2 = \cos^2 x\cosh^2 y + \sin^2 x\sinh^2 y = \cos^2 x(1 + \sinh^2 y) + \sin^2 x \sinh^2 y = \cos^2 x + \sinh^2 y$. Επειδή $\cosh z = \cos(iz)$, οι ρίζες της είναι τα $z$ με $iz = \pi/2 + \kappa\pi$, δηλαδή $z = -(\pi/2 + \kappa\pi)i$, ή ισοδύναμα $z = (\pi/2 + \kappa\pi)i$, $\kappa \in \mathbb{Z}$.
+3. Με $u = e^{iz}$: $u + 1/u = 6$, άρα $u^2 - 6u + 1 = 0$ και $u = 3 \pm 2\sqrt{2}$, θετικοί πραγματικοί. Τότε $iz = \ln(3 \pm 2\sqrt2) + 2\kappa\pi i$, άρα $z = 2\kappa\pi \mp i\ln(3 + 2\sqrt2)$, αφού $3 - 2\sqrt2 = 1/(3 + 2\sqrt2)$. Έλεγχος: $\cos(\pm i\ln(3+2\sqrt2)) = \cosh(\ln(3 + 2\sqrt2)) = 3$.
+4. Με $u = e^{iz}$: $u^2 - 2i\cosh 4\, u - 1 = 0$, με διακρίνουσα $4(1 - \cosh^2 4) = -4\sinh^2 4$. Άρα $u = i\cosh 4 \pm i\sinh 4 = i e^{\pm 4}$, και $iz = \pm 4 + i(\pi/2 + 2\kappa\pi)$. Οι λύσεις είναι $z = \pi/2 + 2\kappa\pi \mp 4i$, $\kappa \in \mathbb{Z}$. Πιο γρήγορα: $\sin(\pi/2 + iy) = \cos(iy) = \cosh y$, οπότε $y = \pm 4$.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Οι αντίστροφες τριγωνομετρικές ως λογάριθμοι.*
+
+```{ojs}
+//| echo: false
+// πράξεις με μιγαδικούς ως αντικείμενα {re, im}
+C = (re, im) => ({re, im})
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cabs = a => Math.hypot(a.re, a.im)
+csin = z => C(Math.sin(z.re) * Math.cosh(z.im), Math.cos(z.re) * Math.sinh(z.im))
+ccos = z => C(Math.cos(z.re) * Math.cosh(z.im), -Math.sin(z.re) * Math.sinh(z.im))
+// tan z = (sin 2x + i sinh 2y) / (cos 2x + cosh 2y)
+ctan = z => { const d = Math.cos(2 * z.re) + Math.cosh(2 * z.im); return C(Math.sin(2 * z.re) / d, Math.sinh(2 * z.im) / d); }
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

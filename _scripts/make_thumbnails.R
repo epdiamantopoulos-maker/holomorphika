@@ -115,6 +115,17 @@ thumbs[["branch-cuts"]] <- function() {
   points(c(1, -1) * 0, c(1.05, -1.05), pch = 19, cex = 2.6, col = col["orange"])
 }
 
+thumbs[["complex-trig-hyperbolic"]] <- function() {
+  x <- seq(-1.5 * pi, 1.5 * pi, length.out = 300); y <- seq(-pi, pi, length.out = 200)
+  m <- outer(x, y, function(a, b) log10(Mod(sin(complex(real = a, imaginary = b)))))
+  par(mar = c(0, 0, 0, 0))
+  image(x, y, pmin(pmax(m, -1.2), 1.1), col = colorRampPalette(c("#f7fbff", "#9ecae1", "#4e79a7", "#08306b"))(60), axes = FALSE, xlab = "", ylab = "", asp = 1)
+  abline(h = 0, col = a("white", 0.7), lwd = 2)
+  t <- seq(0, 2 * pi, length.out = 200)
+  lines(cosh(1.2) * cos(t), sinh(1.2) * sin(t), col = col["green"], lwd = 5)
+  points((-1:1) * pi, rep(0, 3), pch = 19, cex = 2.4, col = col["orange"])
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))

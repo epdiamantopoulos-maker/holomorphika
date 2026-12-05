@@ -1,0 +1,301 @@
+---
+title: "Trigonometric and hyperbolic functions: sin z is not bounded"
+description: "sin z, cos z, sinh z and cosh z are defined from the exponential function. They keep every familiar identity, yet |sin z| grows exponentially and the equation sin z = 2 has solutions. With an interactive where lines turn into ellipses and hyperbolas."
+date: 2027-01-19
+image: thumbnail.png
+categories: [Complex functions, Elementary functions, R, Interactive]
+keywords: [complex sine, complex cosine, sin z, cos z, sinh z, cosh z, tan z, hyperbolic functions, unbounded function, Liouville theorem, sin z = 2]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d), fixed = TRUE)
+```
+
+For real numbers we always have $|\sin x| \le 1$, so the equation $\sin x = 2$ has no solution. Over the complex numbers it does, infinitely many in fact. In this post we define the trigonometric and hyperbolic functions on $\mathbb{C}$, building on the exponential function from the [post on the polar form](../polar-form-euler/index.qmd), and see what they keep and what they lose compared with their real versions.
+
+## Definition through Euler
+
+For real $x$, Euler's formula gives $e^{ix} = \cos x + i\sin x$ and $e^{-ix} = \cos x - i\sin x$. Solving for $\cos x$ and $\sin x$:
+
+$$
+\cos x = \frac{e^{ix} + e^{-ix}}{2}, \qquad \sin x = \frac{e^{ix} - e^{-ix}}{2i}.
+$$
+
+The right-hand sides make sense for **every** complex number, so we take them as the definition:
+
+$$
+\cos z = \frac{e^{iz} + e^{-iz}}{2}, \qquad \sin z = \frac{e^{iz} - e^{-iz}}{2i}, \qquad z \in \mathbb{C}.
+$$
+
+For $z = x \in \mathbb{R}$ we recover the familiar functions. Since $e^z$ is defined on all of $\mathbb{C}$ with no cuts, so are $\sin z$ and $\cos z$.
+
+The familiar identities follow from the properties of the exponential, so they hold here too:
+
+- $\sin^2 z + \cos^2 z = 1$,
+- $\sin(-z) = -\sin z$, $\cos(-z) = \cos z$,
+- $\sin(z + w) = \sin z \cos w + \cos z \sin w$, $\cos(z + w) = \cos z \cos w - \sin z \sin w$,
+- period $2\pi$: $\sin(z + 2\pi) = \sin z$, $\cos(z + 2\pi) = \cos z$.
+
+## The hyperbolic functions
+
+In the same way, without the $i$ in the exponent, we define the **hyperbolic cosine** and the **hyperbolic sine**:
+
+$$
+\cosh z = \frac{e^{z} + e^{-z}}{2}, \qquad \sinh z = \frac{e^{z} - e^{-z}}{2}.
+$$
+
+Comparing the definitions shows that the two families are essentially the same one, “rotated” by $90°$:
+
+$$
+\cos(iz) = \cosh z, \qquad \sin(iz) = i \sinh z, \qquad \cosh(iz) = \cos z, \qquad \sinh(iz) = i \sin z .
+$$
+
+For example, $\cosh^2 z - \sinh^2 z = 1$ is just $\cos^2 + \sin^2 = 1$ at the point $iz$. Since $\sin$ and $\cos$ have period $2\pi$, $\sinh$ and $\cosh$ have period $2\pi i$.
+
+## Real and imaginary parts
+
+With $z = x + iy$ and the addition formula, $\sin(x + iy) = \sin x \cos(iy) + \cos x \sin(iy)$. Using the relations of the previous section:
+
+$$
+\sin z = \sin x \cosh y + i \cos x \sinh y, \qquad \cos z = \cos x \cosh y - i \sin x \sinh y .
+$$
+
+From here, with $\cosh^2 y = 1 + \sinh^2 y$:
+
+$$
+|\sin z|^2 = \sin^2 x + \sinh^2 y, \qquad |\cos z|^2 = \cos^2 x + \sinh^2 y .
+$$
+
+## sin z is not bounded
+
+The last formula says that $|\sin z| \ge |\sinh y|$, and $\sinh y$ grows roughly like $e^{|y|}/2$. So $|\sin z| \to \infty$ as $y \to \pm\infty$. For example, $|\sin(10i)| = \sinh 10 \approx `r format(round(sinh(10)), big.mark = ",")`$. The same holds for $\cos z$: on the imaginary axis, $\cos(iy) = \cosh y \ge 1$, real and as large as we like.
+
+This is to be expected. **Liouville's theorem**, which we will meet later, says that a function that is differentiable on all of $\mathbb{C}$ and **bounded** must be constant. $\sin z$ is differentiable everywhere and not constant, so it cannot be bounded.
+
+One thing does not change, though: the **zeros**. From $|\sin z|^2 = \sin^2 x + \sinh^2 y = 0$ we get $\sin x = 0$ and $\sinh y = 0$, i.e. $y = 0$ and $x = k\pi$. The only zeros of $\sin z$ in $\mathbb{C}$ are the real ones, $k\pi$, $k \in \mathbb{Z}$. Likewise, the zeros of $\cos z$ are $\pi/2 + k\pi$. By contrast, the zeros of $\sinh z$ and $\cosh z$ lie on the imaginary axis: $k\pi i$ and $(\pi/2 + k\pi)i$.
+
+## Tangent
+
+As in $\mathbb{R}$, we define
+
+$$
+\tan z = \frac{\sin z}{\cos z}, \quad z \neq \frac{\pi}{2} + k\pi, \qquad \cot z = \frac{\cos z}{\sin z}, \quad z \neq k\pi .
+$$
+
+$\tan z$ has period $\pi$ and is odd. For large $|y|$ it behaves in the opposite way to the sine: as $y \to +\infty$ we get $\tan z \to i$, and as $y \to -\infty$ we get $\tan z \to -i$, whatever $x$ is. In the same way we define $\tanh z = \sinh z/\cosh z$ and $\coth z = \cosh z/\sinh z$, with period $\pi i$.
+
+## Try it: lines that become ellipses
+
+On the left is the $z$-plane. The background shows the modulus $|f(z)|$: the darker, the larger. The orange dots are the zeros, and the red “×” marks are the poles of $\tan z$. Move the **horizontal** line $\operatorname{Im} z = y$ and the **vertical** line $\operatorname{Re} z = x$, with the sliders or by clicking on the plane. On the right you see their images.
+
+For $\sin z$, the horizontal line becomes an **ellipse** with semi-axes $\cosh y$ and $|\sinh y|$. From the formula of the previous section, $\left(\frac{\operatorname{Re}}{\cosh y}\right)^2 + \left(\frac{\operatorname{Im}}{\sinh y}\right)^2 = 1$. The vertical line becomes a branch of a **hyperbola**. Raise $y$ and watch the ellipse grow without bound. With $\tan z$, by contrast, horizontal lines become **circles** that shrink around $i$ or $-i$.
+
+::: {.ix-panel}
+::: {.ix-title}
+Images of lines under sin z, cos z, tan z
+:::
+
+```{ojs}
+//| echo: false
+viewof f9 = Inputs.radio(["sin z", "cos z", "tan z"], {label: "Function", value: "sin z"})
+viewof x9 = Inputs.range([-6.28, 6.28], {step: 0.01, value: 0.79, label: "x (vertical)"})
+viewof y9 = Inputs.range([-2.5, 2.5], {step: 0.05, value: 1, label: "y (horizontal)"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = f9 === "sin z" ? csin : f9 === "cos z" ? ccos : ctan;
+  const X = 2 * Math.PI, Y = 2.5;
+  // the z-plane: equal scales on both axes
+  const W = 640, H = Math.round(W * Y / X), s = W / (2 * X), Xz = x => (x + X) * s, Yz = y => (Y - y) * s;
+  const g1 = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).style("width", "100%").style("cursor", "crosshair");
+  const bg = g1.append("g").attr("shape-rendering", "crispEdges");
+  const nx = 128, ny = Math.round(nx * Y / X), col = d3.scaleSequential(d3.interpolateBlues).domain([-1.2, 1.3]).clamp(true);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const x = -X + (i + 0.5) * 2 * X / nx, y = -Y + (j + 0.5) * 2 * Y / ny, m = cabs(F(C(x, y)));
+    bg.append("rect").attr("x", Xz(-X + i * 2 * X / nx)).attr("y", Yz(-Y + (j + 1) * 2 * Y / ny))
+      .attr("width", W / nx + 0.6).attr("height", H / ny + 0.6).attr("fill", col(Math.log10(isFinite(m) ? m : 1e9)));
+  }
+  g1.append("line").attr("x1", 0).attr("x2", W).attr("y1", Yz(0)).attr("y2", Yz(0)).attr("stroke", "#fff").attr("opacity", 0.6);
+  g1.append("line").attr("y1", 0).attr("y2", H).attr("x1", Xz(0)).attr("x2", Xz(0)).attr("stroke", "#fff").attr("opacity", 0.6);
+  [-1, 1].forEach(k => g1.append("text").attr("x", Xz(k * Math.PI) + 8).attr("y", Yz(0) + 15).attr("font-size", 12).attr("fill", "#333").text(k < 0 ? "−π" : "π"));
+  const zeros = d3.range(-4, 5).map(k => f9 === "cos z" ? Math.PI / 2 + k * Math.PI : k * Math.PI).filter(x => Math.abs(x) <= X + 1e-9);
+  zeros.forEach(x => g1.append("circle").attr("cx", Xz(x)).attr("cy", Yz(0)).attr("r", 4.5).attr("fill", "#f28e2b").attr("stroke", "#fff"));
+  if (f9 === "tan z") d3.range(-4, 4).map(k => Math.PI / 2 + k * Math.PI).filter(x => Math.abs(x) <= X).forEach(x =>
+    g1.append("text").attr("x", Xz(x)).attr("y", Yz(0) + 5).attr("text-anchor", "middle").attr("font-size", 16).attr("font-weight", 700).attr("fill", "#c62828").text("×"));
+  g1.append("line").attr("x1", 0).attr("x2", W).attr("y1", Yz(y9)).attr("y2", Yz(y9)).attr("stroke", "#59a14f").attr("stroke-width", 3);
+  g1.append("line").attr("y1", 0).attr("y2", H).attr("x1", Xz(x9)).attr("x2", Xz(x9)).attr("stroke", "#b07aa1").attr("stroke-width", 3);
+  g1.append("circle").attr("cx", Xz(x9)).attr("cy", Yz(y9)).attr("r", 6).attr("fill", "#333").attr("stroke", "#fff").attr("stroke-width", 2);
+  g1.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#333").text("z-plane");
+  // click: moves both lines to the point
+  g1.on("click", ev => {
+    const [px, py] = d3.pointer(ev, g1.node()), r = (v, st) => Math.round(v / st) * st;
+    viewof x9.value = Math.max(-6.28, Math.min(6.28, r(px / s - X, 0.01)));
+    viewof y9.value = Math.max(-2.5, Math.min(2.5, r(Y - py / s, 0.05)));
+    viewof y9.dispatchEvent(new Event("input", {bubbles: true}));
+    viewof x9.dispatchEvent(new Event("input", {bubbles: true}));
+  });
+  // images of the two lines
+  const ok = w => isFinite(w.re) && isFinite(w.im) && cabs(w) < 60;
+  const pieces = pts => { const out = []; let cur = []; pts.forEach(w => { if (ok(w) && (!cur.length || cabs(csub(w, cur[cur.length - 1])) < 3)) cur.push(w); else { if (cur.length > 1) out.push(cur); cur = ok(w) ? [w] : []; } }); if (cur.length > 1) out.push(cur); return out; };
+  const hor = pieces(d3.range(0, 1001).map(k => F(C(-Math.PI + k * 2 * Math.PI / 1000, y9))));
+  const ver = pieces(d3.range(0, 1001).map(k => F(C(x9, -Y + k * 2 * Y / 1000))));
+  const w0 = F(C(x9, y9));
+  const ext = Math.max(1.6, ...hor.flat().concat(ver.flat(), ok(w0) ? [w0] : []).map(w => Math.max(Math.abs(w.re), Math.abs(w.im))));
+  const S = 320, c = S / 2, Rw = Math.min(14, 1.1 * ext), sw = (c - 8) / Rw, Xw = w => c + sw * w.re, Yw = w => c - sw * w.im;
+  const g2 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g2.append("defs").append("clipPath").attr("id", "clip9").append("rect").attr("width", S).attr("height", S);
+  const g = g2.append("g").attr("clip-path", "url(#clip9)");
+  g.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#ddd");
+  g.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#ddd");
+  g.append("circle").attr("cx", c).attr("cy", c).attr("r", sw).attr("fill", "none").attr("stroke", "#9ecae1").attr("stroke-dasharray", "4,3");
+  if (f9 === "tan z") [1, -1].forEach(v => g.append("circle").attr("cx", c).attr("cy", Yw(C(0, v))).attr("r", 3).attr("fill", "#4e79a7"));
+  hor.forEach(p => g.append("path").attr("d", d3.line().x(Xw).y(Yw)(p)).attr("fill", "none").attr("stroke", "#59a14f").attr("stroke-width", 3));
+  ver.forEach(p => g.append("path").attr("d", d3.line().x(Xw).y(Yw)(p)).attr("fill", "none").attr("stroke", "#b07aa1").attr("stroke-width", 3));
+  if (ok(w0)) g.append("circle").attr("cx", Xw(w0)).attr("cy", Yw(w0)).attr("r", 6).attr("fill", "#333").attr("stroke", "#fff").attr("stroke-width", 2);
+  g2.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text(`w = ${f9} plane`);
+  g2.append("text").attr("x", S - 6).attr("y", S - 6).attr("text-anchor", "end").attr("font-size", 10).attr("fill", "#6b9cc4").text("dashed: |w| = 1");
+  const m = cabs(w0), name = f9.replace(" z", "");
+  const note = f9 === "tan z"
+    ? (!(isFinite(m) && m < 1e6) ? "The point is a pole of tan z."
+       : Math.abs(y9) < 1e-9 ? "With y = 0 the image of the horizontal line is the whole real axis."
+       : `The image of the horizontal line is a circle. As |y| grows, the circle shrinks around ${y9 > 0 ? "i" : "−i"}.`)
+    : (Math.abs(y9) < 1e-9 ? "With y = 0 the horizontal line is the real axis, and the “ellipse” degenerates to the segment [−1, 1]: here |w| ≤ 1, as in ℝ."
+       : `The horizontal line becomes an ellipse with semi-axes cosh y = ${cfmt(C(Math.cosh(y9), 0), 3)} and |sinh y| = ${cfmt(C(Math.abs(Math.sinh(y9)), 0), 3)}.` + (m > 1 ? ` Here |${name} z| > 1: impossible in ℝ.` : ""));
+  return html`<div>${g1.node()}</div>
+    <div class="ix-row" style="align-items:center"><div style="flex:0 1 320px">${g2.node()}</div>
+    <div><table class="ix-tbl"><tr><td>z</td><td>${cfmt(C(x9, y9), 3)}</td></tr>
+      <tr><td>${f9}</td><td><b>${isFinite(m) && m < 1e6 ? cfmt(w0, 3) : "∞ (pole)"}</b></td></tr>
+      <tr><td>|${f9}|</td><td>${isFinite(m) && m < 1e6 ? cfmt(C(m, 0), 3) : "∞"}</td></tr></table>
+    <div class="ix-note">${note}</div></div></div>`;
+}
+```
+:::
+
+## Checking in R
+
+R's `sin()`, `cos()`, `sinh()`, `cosh()` and `tan()` accept complex arguments. We check the formula for the real and imaginary parts and the identity $\sin^2 z + \cos^2 z = 1$:
+
+```{r}
+#| label: parts
+z <- complex(real = 2, imaginary = 3)
+c(sin(z), sin(2) * cosh(3) + 1i * cos(2) * sinh(3))
+sin(z)^2 + cos(z)^2
+```
+
+The modulus of the sine on the imaginary axis grows exponentially, while the tangent approaches $i$:
+
+```{r}
+#| label: growth
+y <- c(1, 2, 5, 10)
+data.frame(y, abs_sin = Mod(sin(1i * y)), sinh_y = sinh(y), tan_iy = tan(1i * y))
+```
+
+Finally, we solve $\sin z = 2$. With $u = e^{iz}$ the equation becomes $u - 1/u = 4i$, i.e. $u^2 - 4iu - 1 = 0$, with roots $u = (2 \pm \sqrt{3})\,i$. Then $iz = \log u$, and the solutions are
+
+$$
+z = \frac{\pi}{2} + 2k\pi \mp i \ln\!\left(2 + \sqrt{3}\right), \qquad k \in \mathbb{Z}.
+$$
+
+```{r}
+#| label: sin-equals-2
+z1 <- pi / 2 - 1i * log(2 + sqrt(3))
+z2 <- pi / 2 + 1i * log(2 + sqrt(3))
+sin(c(z1, z2, z1 + 2 * pi))
+```
+
+## Summary
+
+- $\sin z$, $\cos z$, $\sinh z$, $\cosh z$ are defined from $e^z$ on all of $\mathbb{C}$ and keep every familiar identity. They are linked by $\cos(iz) = \cosh z$ and $\sin(iz) = i\sinh z$.
+- $\sin z = \sin x\cosh y + i\cos x\sinh y$ and $|\sin z|^2 = \sin^2 x + \sinh^2 y$.
+- $\sin z$ and $\cos z$ are **not bounded**: they grow like $e^{|y|}/2$. Their zeros, however, are only the real ones.
+- $\sin$, $\cos$ have period $2\pi$, $\sinh$, $\cosh$ have period $2\pi i$, and $\tan z \to \pm i$ as $y \to \pm\infty$.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz9 = [
+  {q: "Does |sin z| ≤ 1 hold for every z ∈ ℂ?",
+   opts: ["Yes, as in ℝ", "No: e.g. |sin(10i)| = sinh 10 ≈ 11,013", "Only when |z| ≤ 1", "Yes, but not for cos z"], ans: 1,
+   why: "From |sin z|<sup>2</sup> = sin<sup>2</sup>x + sinh<sup>2</sup>y, |sin z| grows without bound as |y| → ∞."},
+  {q: "What are the zeros of sin z in ℂ?",
+   opts: ["Only kπ, k ∈ ℤ", "kπ and kπi", "kπ and π/2 + kπ, k ∈ ℤ", "Only 0"], ans: 0,
+   why: "sin<sup>2</sup>x + sinh<sup>2</sup>y = 0 means sin x = 0 and y = 0. The complex zeros are only the real ones."},
+  {q: "What is the period of cosh z?",
+   opts: ["2π", "π", "2πi", "It is not periodic"], ans: 2,
+   why: "cosh z = cos(iz), and cos has period 2π: cosh(z + 2πi) = cos(iz − 2π) = cos(iz)."},
+  {q: "What is cos(iy) for real y?",
+   opts: ["cos y", "i sinh y", "cosh y, a real number ≥ 1", "A purely imaginary number"], ans: 2,
+   why: "cos(iy) = (e<sup>−y</sup> + e<sup>y</sup>)/2 = cosh y. On the imaginary axis the cosine is real and grows exponentially."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup> (exponents) in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz9.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz9.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Show that $|\cos z|^2 = \cos^2 x + \sinh^2 y$ and find all the zeros of $\cosh z$.
+
+**3.** Solve the equation $\cos z = 3$.
+
+**4.** Solve the equation $\sin z = \cosh 4$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. From $\cos z = \cos x\cosh y - i\sin x\sinh y$ we get $|\cos z|^2 = \cos^2 x\cosh^2 y + \sin^2 x\sinh^2 y = \cos^2 x(1 + \sinh^2 y) + \sin^2 x \sinh^2 y = \cos^2 x + \sinh^2 y$. Since $\cosh z = \cos(iz)$, its zeros are the $z$ with $iz = \pi/2 + k\pi$, i.e. $z = -(\pi/2 + k\pi)i$, or equivalently $z = (\pi/2 + k\pi)i$, $k \in \mathbb{Z}$.
+3. With $u = e^{iz}$: $u + 1/u = 6$, so $u^2 - 6u + 1 = 0$ and $u = 3 \pm 2\sqrt{2}$, both positive reals. Then $iz = \ln(3 \pm 2\sqrt2) + 2k\pi i$, so $z = 2k\pi \mp i\ln(3 + 2\sqrt2)$, since $3 - 2\sqrt2 = 1/(3 + 2\sqrt2)$. Check: $\cos(\pm i\ln(3+2\sqrt2)) = \cosh(\ln(3 + 2\sqrt2)) = 3$.
+4. With $u = e^{iz}$: $u^2 - 2i\cosh 4\, u - 1 = 0$, with discriminant $4(1 - \cosh^2 4) = -4\sinh^2 4$. So $u = i\cosh 4 \pm i\sinh 4 = i e^{\pm 4}$, and $iz = \pm 4 + i(\pi/2 + 2k\pi)$. The solutions are $z = \pi/2 + 2k\pi \mp 4i$, $k \in \mathbb{Z}$. Faster: $\sin(\pi/2 + iy) = \cos(iy) = \cosh y$, so $y = \pm 4$.
+:::
+
+---
+
+**Next post:** *The inverse trigonometric functions as logarithms.*
+
+```{ojs}
+//| echo: false
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cabs = a => Math.hypot(a.re, a.im)
+csin = z => C(Math.sin(z.re) * Math.cosh(z.im), Math.cos(z.re) * Math.sinh(z.im))
+ccos = z => C(Math.cos(z.re) * Math.cosh(z.im), -Math.sin(z.re) * Math.sinh(z.im))
+// tan z = (sin 2x + i sinh 2y) / (cos 2x + cosh 2y)
+ctan = z => { const d = Math.cos(2 * z.re) + Math.cosh(2 * z.im); return C(Math.sin(2 * z.re) / d, Math.sinh(2 * z.im) / d); }
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
