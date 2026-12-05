@@ -38,6 +38,18 @@ thumbs <- list(
   }
 )
 
+thumbs[["from-descartes-to-hamilton"]] <- function() {
+  plane(c(-3.2, 3.2), c(-1.7, 2.6))
+  circ(0, 1, col = a(col["blue"], 0.5), lwd = 3, lty = 2)
+  z <- 1.6 + 0.5i; w <- 0.45 + 1.1i; p <- z * w
+  # γωνίες που προστίθενται
+  t <- seq(0, Arg(z), length.out = 50); lines(0.55 * cos(t), 0.55 * sin(t), col = col["blue"], lwd = 5)
+  t <- seq(Arg(z), Arg(p), length.out = 80); lines(0.75 * cos(t), 0.75 * sin(t), col = col["orange"], lwd = 5)
+  for (v in list(list(z, col["blue"]), list(w, col["orange"]), list(p, col["green"])))
+    arrows(0, 0, Re(v[[1]]), Im(v[[1]]), col = v[[2]], lwd = 7, length = 0.18)
+  points(0, 1, pch = 19, cex = 2.6, col = col["purple"]); points(-1, 0, pch = 19, cex = 2.6, col = col["purple"])
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))

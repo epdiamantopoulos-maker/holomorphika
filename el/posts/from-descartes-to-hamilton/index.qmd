@@ -1,0 +1,330 @@
+---
+title: "Από τον Descartes στον Hamilton: πώς το «φανταστικό» απέκτησε γεωμετρία"
+description: "Από τις «φανταστικές» ρίζες του Descartes (1637) ως τα διατεταγμένα ζεύγη του Hamilton, η ιστορία του πώς οι μιγαδικοί αριθμοί έγιναν σημεία του επιπέδου. Με δύο διαδραστικά: την κατασκευή του Descartes και τον πολλαπλασιασμό του Wessel."
+date: 2026-12-10
+image: thumbnail.png
+categories: [Μιγαδικοί αριθμοί, Ιστορία, R, Διαδραστικό]
+keywords: [ιστορία μιγαδικών αριθμών, Descartes, φανταστικός αριθμός, Wallis, de Moivre, Euler, σύμβολο i, Wessel, Argand, μιγαδικό επίπεδο, Hamilton, διατεταγμένα ζεύγη]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+```
+
+Στο [προηγούμενο άρθρο](../cardano-bombelli/index.qmd) είδαμε ότι ο Bombelli, το 1572, έμαθε να **υπολογίζει** με το $\sqrt{-1}$. Δεν μπορούσε όμως να πει **τι είναι**. Για περίπου 250 χρόνια οι μαθηματικοί χρησιμοποιούσαν τους νέους αριθμούς με επιτυχία, χωρίς να τους εμπιστεύονται. Η λύση ήρθε όταν κάποιος τους έδωσε μια θέση: όχι πάνω στην ευθεία των πραγματικών, αλλά στο **επίπεδο**.
+
+## Descartes (1637): οι «φανταστικές» ρίζες
+
+Στη *La Géométrie* (1637) ο René Descartes λύνει γεωμετρικά εξισώσεις όπως η
+
+$$
+x^2 - \alpha x + \beta^2 = 0, \qquad \alpha, \beta > 0 .
+$$
+
+Μια σύγχρονη εκδοχή της κατασκευής του: σχεδιάζουμε τον κύκλο με διάμετρο το τμήμα από το $0$ ως το $\alpha$ πάνω στον άξονα των $x$, και την οριζόντια ευθεία $y = \beta$. Τα σημεία του κύκλου ικανοποιούν $x^2 - \alpha x + y^2 = 0$, άρα εκεί όπου η ευθεία τέμνει τον κύκλο ισχύει $x^2 - \alpha x + \beta^2 = 0$: **οι τετμημένες των σημείων τομής είναι οι ρίζες.**
+
+Όταν όμως $\beta > \alpha/2$, η ευθεία περνά πάνω από τον κύκλο και δεν υπάρχει σημείο τομής. Για τον Descartes αυτό σήμαινε ότι η ρίζα είναι γεωμετρικά αδύνατη. Ονόμασε τέτοιες ρίζες **φανταστικές** (*imaginaires*), όρο που κρατάμε ως σήμερα ([Merino](https://math.mit.edu/~dunkel/Teach/18.04_2019S/historic/Merino_2006.pdf)). Η ιδέα του ήταν ότι μπορούμε να «φανταστούμε» όσες ρίζες υπαγορεύει ο βαθμός της εξίσωσης, αλλά συχνά καμία ποσότητα δεν αντιστοιχεί σε αυτό που φανταζόμαστε.
+
+::: {.ix-panel}
+::: {.ix-title}
+Η κατασκευή του Descartes
+:::
+
+```{ojs}
+//| echo: false
+viewof a2 = Inputs.range([1, 6], {step: 0.1, value: 4, label: "α"})
+viewof b2 = Inputs.range([0, 3], {step: 0.05, value: 1.2, label: "β"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const W = 340, xmin = -3.3, xmax = 6.4, sc = (W - 20) / (xmax - xmin), H = Math.round(2 * 3.3 * sc + 10);
+  const X = x => 10 + (x - xmin) * sc, Y = y => H / 2 - y * sc;
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).style("width", "100%").style("max-width", W + "px");
+  svg.append("line").attr("x1", 0).attr("x2", W).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#bbb");
+  svg.append("line").attr("x1", X(0)).attr("x2", X(0)).attr("y1", 0).attr("y2", H).attr("stroke", "#bbb");
+  const r = a2 / 2, D = r * r - b2 * b2;
+  svg.append("circle").attr("cx", X(r)).attr("cy", Y(0)).attr("r", r * sc).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 2);
+  svg.append("line").attr("x1", 0).attr("x2", W).attr("y1", Y(b2)).attr("y2", Y(b2)).attr("stroke", "#f28e2b").attr("stroke-width", 2);
+  const n = x => x.toLocaleString("el-GR", {maximumFractionDigits: 3}).replace("-", "−");
+  let msg;
+  if (D >= 0) {
+    const xs = [r - Math.sqrt(D), r + Math.sqrt(D)];
+    xs.forEach(x => {
+      svg.append("line").attr("x1", X(x)).attr("x2", X(x)).attr("y1", Y(b2)).attr("y2", Y(0)).attr("stroke", "#888").attr("stroke-dasharray", "3,3");
+      svg.append("circle").attr("cx", X(x)).attr("cy", Y(b2)).attr("r", 4.5).attr("fill", "#f28e2b");
+      svg.append("circle").attr("cx", X(x)).attr("cy", Y(0)).attr("r", 5.5).attr("fill", "#59a14f");
+    });
+    msg = D < 1e-9 ? `Η ευθεία εφάπτεται στον κύκλο: διπλή πραγματική ρίζα x = ${n(r)}.` : `Η ευθεία τέμνει τον κύκλο. Πραγματικές ρίζες: x = ${n(xs[0])} και x = ${n(xs[1])} (πράσινα σημεία).`;
+  } else {
+    const h = Math.sqrt(-D);
+    svg.append("circle").attr("cx", X(0)).attr("cy", Y(0)).attr("r", b2 * sc).attr("fill", "none").attr("stroke", "#b07aa1").attr("stroke-dasharray", "4,3");
+    [h, -h].forEach(y => svg.append("circle").attr("cx", X(r)).attr("cy", Y(y)).attr("r", 5.5).attr("fill", "#b07aa1"));
+    msg = `Η ευθεία δεν τέμνει τον κύκλο: για τον Descartes οι ρίζες είναι «φανταστικές». Αν όμως δούμε το επίπεδο ως μιγαδικό, οι ρίζες α/2 ± i√(β² − α²/4) = ${n(r)} ± ${n(h)}i υπάρχουν κανονικά (μοβ σημεία) και βρίσκονται πάνω στον κύκλο |z| = β (διακεκομμένος).`;
+  }
+  return html`<div>${svg.node()}</div><div class="ix-note">${msg}</div>`;
+}
+```
+:::
+
+Μετακινήστε το $\beta$ προς τα πάνω. Τα δύο πράσινα σημεία πλησιάζουν, συμπίπτουν όταν $\beta = \alpha/2$ (διπλή ρίζα) και μετά χάνονται. Εκεί σταμάτησε ο Descartes. Δύο αιώνες αργότερα, οι ίδιες ρίζες θα έβρισκαν θέση **πάνω** και **κάτω** από τον άξονα, όπως δείχνουν τα μοβ σημεία.
+
+## Wallis (1685): μια πρώτη απόπειρα γεωμετρίας
+
+Ο John Wallis, στο *A Treatise of Algebra* (1685), ερμήνευσε τους αρνητικούς αριθμούς ως αποστάσεις προς την αντίθετη κατεύθυνση πάνω σε μια ευθεία, την αριθμογραμμή που χρησιμοποιούμε σήμερα. Προσπάθησε επίσης να δώσει γεωμετρική σημασία στο $\sqrt{-1}$, ως «μέση ανάλογο» ανάμεσα σε μια θετική και μια αρνητική ποσότητα ([arXiv:2001.10400](https://arxiv.org/abs/2001.10400)). Η κατασκευή του δεν ήταν ακόμα σωστή, αλλά η κατεύθυνση ήταν: η απάντηση βρισκόταν **έξω από την ευθεία**.
+
+## de Moivre και Euler: η τριγωνομετρία μπαίνει στο παιχνίδι
+
+Ο Abraham de Moivre, που ζούσε στο Λονδίνο και γνώριζε τον Newton, έγραψε το 1698 ότι ο Newton ήξερε ήδη από το 1676 μια σχέση ισοδύναμη με τον τύπο που σήμερα φέρει το όνομα του de Moivre ([Merino](https://math.mit.edu/~dunkel/Teach/18.04_2019S/historic/Merino_2006.pdf)):
+
+$$
+(\cos\varphi + i\sin\varphi)^n = \cos n\varphi + i\sin n\varphi, \qquad n \in \mathbb{N}.
+$$
+
+Ο τύπος δείχνει κάτι εντυπωσιακό: η ύψωση σε δύναμη πολλαπλασιάζει **γωνίες**. Ο Leonhard Euler προχώρησε πολύ την άλγεβρα και την ανάλυση των φανταστικών αριθμών. Σε εργασία που παρουσίασε στην Ακαδημία της Αγίας Πετρούπολης στις 5 Μαΐου 1777, χρησιμοποίησε για πρώτη φορά το γράμμα $i$ για το $\sqrt{-1}$ ([MacTutor](https://mathshistory.st-andrews.ac.uk/OfTheDay/oftheday-05-05)). Θα τα δούμε αναλυτικά στο άρθρο για την πολική μορφή.
+
+## Wessel (1797): πολλαπλασιάζω = στρέφω και τεντώνω
+
+Το αποφασιστικό βήμα έγινε από έναν τοπογράφο, τον Caspar Wessel. Στις 10 Μαρτίου 1797 παρουσίασε στη Βασιλική Ακαδημία Επιστημών της Δανίας μια εργασία, που δημοσιεύτηκε το 1799 και έμεινε σχεδόν άγνωστη ως το 1897 ([Merino](https://math.mit.edu/~dunkel/Teach/18.04_2019S/historic/Merino_2006.pdf)). Ο Wessel έβλεπε τους αριθμούς ως **διανύσματα** του επιπέδου και όριζε δύο πράξεις:
+
+- **Άθροισμα:** με τον κανόνα του παραλληλογράμμου.
+- **Γινόμενο:** τα μήκη **πολλαπλασιάζονται** και οι γωνίες με τον θετικό άξονα **προστίθενται**.
+
+Με αυτόν τον κανόνα, το διάνυσμα μήκους 1 κάθετα προς τα πάνω, πολλαπλασιασμένο με τον εαυτό του, έχει μήκος $1 \cdot 1 = 1$ και γωνία $90° + 90° = 180°$. Είναι δηλαδή το $-1$. **Αυτό είναι το $i$**: ο αριθμός που, πολλαπλασιασμένος με τον εαυτό του, κάνει μισή στροφή. Το 1806 ο Jean-Robert Argand δημοσίευσε ανεξάρτητα την ίδια ιδέα, και γι' αυτό το μιγαδικό επίπεδο λέγεται συχνά και διάγραμμα Argand.
+
+## Δοκιμάστε το
+
+Σύρετε τα σημεία $z$ (μπλε) και $w$ (πορτοκαλί). Στην προβολή «Άθροισμα» βλέπετε το παραλληλόγραμμο, στην προβολή «Γινόμενο» τις γωνίες που προστίθενται. Το κουμπί «z ← z · i» πολλαπλασιάζει το $z$ με το $i$: πατήστε το τέσσερις φορές και δείτε πού καταλήγει.
+
+::: {.ix-panel}
+::: {.ix-title}
+Οι πράξεις του Wessel στο επίπεδο
+:::
+
+```{ojs}
+//| echo: false
+viewof op2 = Inputs.radio(["Άθροισμα", "Γινόμενο"], {label: "Πράξη", value: "Γινόμενο"})
+```
+
+```{ojs}
+//| echo: false
+state2 = ({z: C(1.5, 0.6), w: C(0.4, 1.2)})
+```
+
+```{ojs}
+//| echo: false
+{
+  const S = 340, c = S / 2, R = 3.4, sc = (c - 8) / R;
+  const X = z => c + sc * z.re, Y = z => c - sc * z.im;
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px").style("touch-action", "none");
+  const grid = svg.append("g");
+  for (let k = -3; k <= 3; k++) {
+    grid.append("line").attr("x1", X(C(k, -R))).attr("x2", X(C(k, R))).attr("y1", Y(C(k, -R))).attr("y2", Y(C(k, R))).attr("stroke", k ? "#eee" : "#bbb");
+    grid.append("line").attr("y1", Y(C(-R, k))).attr("y2", Y(C(R, k))).attr("x1", X(C(-R, k))).attr("x2", X(C(R, k))).attr("stroke", k ? "#eee" : "#bbb");
+  }
+  grid.append("circle").attr("cx", c).attr("cy", c).attr("r", sc).attr("fill", "none").attr("stroke", "#9ecae1").attr("stroke-dasharray", "3,3");
+  grid.append("text").attr("x", X(C(1, 0)) + 3).attr("y", c + 12).attr("font-size", 10).attr("fill", "#777").text("1");
+  grid.append("text").attr("x", c + 4).attr("y", Y(C(0, 1)) - 3).attr("font-size", 10).attr("fill", "#777").text("i");
+  const layer = svg.append("g");
+  const info = html`<div></div>`;
+  const deg = t => (Math.round(t * 1800 / Math.PI) / 10).toLocaleString("el-GR").replace("-", "−");
+  const n = x => x.toLocaleString("el-GR", {maximumFractionDigits: 2}).replace("-", "−");
+  const arc = (r, t0, t1, col) => {
+    const p = d3.path(); p.arc(c, c, r, -t0, -t1, t1 > t0); return layer.append("path").attr("d", p.toString()).attr("fill", "none").attr("stroke", col).attr("stroke-width", 2.5);
+  };
+  const arrow = (z, col, wdt = 2.5) => layer.append("line").attr("x1", c).attr("y1", c).attr("x2", X(z)).attr("y2", Y(z)).attr("stroke", col).attr("stroke-width", wdt);
+  function draw() {
+    layer.selectAll("*").remove();
+    const {z, w} = state2, s = cadd(z, w), p = cmul(z, w);
+    if (op2 === "Άθροισμα") {
+      [[z, s], [w, s]].forEach(([a, b]) => layer.append("line").attr("x1", X(a)).attr("y1", Y(a)).attr("x2", X(b)).attr("y2", Y(b)).attr("stroke", "#999").attr("stroke-dasharray", "4,3"));
+      arrow(s, "#59a14f", 3);
+    } else {
+      const tz = carg(z), tw = carg(w);
+      arc(22, 0, tz, "#4e79a7"); arc(30, tz, tz + tw, "#f28e2b");
+      arrow(p, "#59a14f", 3);
+    }
+    arrow(z, "#4e79a7"); arrow(w, "#f28e2b");
+    const res = op2 === "Άθροισμα" ? s : p;
+    layer.append("circle").attr("cx", X(res)).attr("cy", Y(res)).attr("r", 6).attr("fill", "#59a14f");
+    for (const [key, col] of [["z", "#4e79a7"], ["w", "#f28e2b"]]) {
+      const v = state2[key];
+      layer.append("circle").attr("cx", X(v)).attr("cy", Y(v)).attr("r", 9).attr("fill", col).attr("stroke", "#fff").attr("stroke-width", 2)
+        .style("cursor", "grab").attr("data-key", key)
+        .call(d3.drag().on("drag", ev => {
+          let q = C((ev.x - c) / sc, (c - ev.y) / sc);
+          const m = cabs(q); if (m > 1.8) q = C(1.8 * q.re / m, 1.8 * q.im / m);
+          state2[key] = q; draw();
+        }));
+      layer.append("text").attr("x", X(v) + 11).attr("y", Y(v) - 8).attr("font-size", 13).attr("font-weight", 600).attr("fill", col).text(key);
+    }
+    info.innerHTML = op2 === "Άθροισμα"
+      ? `<table class="ix-tbl"><tr><td>z</td><td><b style="color:#4e79a7">${cfmt(z, 2)}</b></td></tr><tr><td>w</td><td><b style="color:#d9761b">${cfmt(w, 2)}</b></td></tr><tr><td>z + w</td><td><b style="color:#3d8a35">${cfmt(s, 2)}</b></td></tr></table>
+         <div class="ix-note">Τα πραγματικά μέρη προστίθενται μεταξύ τους και τα φανταστικά μεταξύ τους: όπως οι συντεταγμένες διανυσμάτων.</div>`
+      : `<table class="ix-tbl"><tr><th></th><th>μήκος</th><th>γωνία</th></tr>
+         <tr><td>z = ${cfmt(z, 2)}</td><td>${n(cabs(z))}</td><td>${deg(carg(z))}°</td></tr>
+         <tr><td>w = ${cfmt(w, 2)}</td><td>${n(cabs(w))}</td><td>${deg(carg(w))}°</td></tr>
+         <tr><td><b>z · w = ${cfmt(p, 2)}</b></td><td><b>${n(cabs(p))}</b></td><td><b>${deg(carg(p))}°</b></td></tr></table>
+         <div class="ix-note">Μήκος: ${n(cabs(z))} · ${n(cabs(w))} = ${n(cabs(z) * cabs(w))}. Γωνία: ${deg(carg(z))}° + ${deg(carg(w))}° = ${deg(carg(z) + carg(w))}°${Math.abs(carg(z) + carg(w)) > Math.PI ? " (δηλαδή " + deg(carg(p)) + "°, μετά από μια πλήρη στροφή)" : ""}.<br>
+         Hamilton: (α, β)(γ, δ) = (αγ − βδ, αδ + βγ) = (${n(z.re * w.re - z.im * w.im)}, ${n(z.re * w.im + z.im * w.re)}).</div>`;
+  }
+  draw();
+  const rot = html`<button>z ← z · i</button>`; rot.onclick = () => { state2.z = cmul(state2.z, C(0, 1)); draw(); };
+  const wi = html`<button>w = i</button>`; wi.onclick = () => { state2.w = C(0, 1); draw(); };
+  return html`<div class="ix-row"><div style="flex:0 1 350px">${svg.node()}</div><div>${info}<div style="margin-top:8px">${rot} ${wi}</div></div></div>`;
+}
+```
+:::
+
+Πατήστε «w = i» στην προβολή «Γινόμενο»: το $w$ έχει μήκος 1 και γωνία $90°$, άρα το $z \cdot i$ είναι το $z$ στραμμένο κατά $90°$, με το ίδιο μήκος. Με το «z ← z · i» το $z$ κάνει μία πλήρη στροφή σε τέσσερα βήματα και επιστρέφει εκεί που ξεκίνησε: $i^4 = 1$.
+
+## Gauss, Cauchy και Hamilton: από την εικόνα στον ορισμό
+
+Ο Carl Friedrich Gauss χρησιμοποιούσε τη γεωμετρική εικόνα των μιγαδικών, ίσως ήδη από το 1796. Σε επιστολή του προς τον Bessel το 1811 διατύπωσε το θεώρημα που σήμερα ονομάζουμε θεώρημα του Cauchy, χωρίς να το δημοσιεύσει ([Merino](https://math.mit.edu/~dunkel/Teach/18.04_2019S/historic/Merino_2006.pdf)). Ο Augustin-Louis Cauchy υπέβαλε το 1814 την εργασία με την οποία ξεκινά η θεωρία των μιγαδικών συναρτήσεων. Η εργασία δημοσιεύτηκε το 1825.
+
+Έμενε ένα τελευταίο βήμα: να οριστούν οι μιγαδικοί **χωρίς** καμία αναφορά σε «φανταστικές» ποσότητες. Αυτό το έκανε ο William Rowan Hamilton τη δεκαετία του 1830. Ένας μιγαδικός αριθμός είναι απλώς ένα **διατεταγμένο ζεύγος** πραγματικών αριθμών, με τις πράξεις
+
+$$
+(\alpha, \beta) + (\gamma, \delta) = (\alpha + \gamma,\ \beta + \delta), \qquad
+(\alpha, \beta)\,(\gamma, \delta) = (\alpha\gamma - \beta\delta,\ \alpha\delta + \beta\gamma).
+$$
+
+Τα ζεύγη $(\alpha, 0)$ συμπεριφέρονται ακριβώς όπως οι πραγματικοί αριθμοί $\alpha$. Και το ζεύγος $(0, 1)$ ικανοποιεί
+
+$$
+(0, 1)\,(0, 1) = (0 \cdot 0 - 1 \cdot 1,\ 0 \cdot 1 + 1 \cdot 0) = (-1, 0).
+$$
+
+Το «μυστηριώδες» $i$ είναι λοιπόν το σημείο $(0, 1)$, και η σχέση $i^2 = -1$ είναι ένας απλός υπολογισμός. Γράφοντας $(\alpha, \beta) = \alpha + \beta i$, ξαναβρίσκουμε τους κανόνες του Bombelli. Ο πίνακας του Hamilton στο διαδραστικό δείχνει ότι ο τύπος του δίνει ακριβώς το γινόμενο του Wessel.
+
+## Επαλήθευση σε R
+
+Η R αποθηκεύει κάθε μιγαδικό ως ζεύγος πραγματικών και δίνει το μήκος (`Mod`) και τη γωνία (`Arg`). Ελέγχουμε τον κανόνα του Wessel για δύο αριθμούς:
+
+```{r}
+#| label: wessel
+z <- 1.5 + 0.6i
+w <- 0.4 + 1.2i
+c(Mod(z * w), Mod(z) * Mod(w))
+c(Arg(z * w), Arg(z) + Arg(w))
+```
+
+Και τον πολλαπλασιασμό του Hamilton, γραμμένο μόνο με πραγματικούς αριθμούς:
+
+```{r}
+#| label: hamilton
+hamilton <- function(p, q) {
+  c(p[1] * q[1] - p[2] * q[2], p[1] * q[2] + p[2] * q[1])
+}
+hamilton(c(1.5, 0.6), c(0.4, 1.2))
+z * w
+hamilton(c(0, 1), c(0, 1))
+```
+
+Το γινόμενο έχει μήκος `r fmt(Mod(z * w), 3)` και γωνία `r fmt(Arg(z * w) * 180 / pi, 1)`°, όσο ακριβώς προβλέπει ο Wessel. Ο Hamilton δίνει τις ίδιες συντεταγμένες, και το $(0, 1)^2$ βγαίνει $(-1, 0)$.
+
+## Χρονολόγιο
+
+| Έτος | Πρόσωπο | Συμβολή |
+|---|---|---|
+| 1545 | Cardano | Πρώτοι υπολογισμοί με $\sqrt{-15}$ στο *Ars Magna* |
+| 1572 | Bombelli | Κανόνες για το $\sqrt{-1}$, λύση της $x^3 = 15x + 4$ |
+| 1637 | Descartes | Ο όρος «φανταστικός» |
+| 1685 | Wallis | Πρώτη απόπειρα γεωμετρικής ερμηνείας |
+| 1698 | de Moivre | Ο τύπος $(\cos\varphi + i\sin\varphi)^n = \cos n\varphi + i\sin n\varphi$ |
+| 1777 | Euler | Το σύμβολο $i$ |
+| 1797 | Wessel | Πρόσθεση και πολλαπλασιασμός στο επίπεδο |
+| 1806 | Argand | Ανεξάρτητα, η ίδια γεωμετρική ερμηνεία |
+| 1825 | Cauchy | Δημοσίευση της θεμελιώδους εργασίας για τις μιγαδικές συναρτήσεις |
+| 1830s | Hamilton | Οι μιγαδικοί ως διατεταγμένα ζεύγη |
+
+: Σταθμοί στην ιστορία των μιγαδικών αριθμών {tbl-colwidths="[12,18,70]"}
+
+## Σύνοψη
+
+- Ο Descartes ονόμασε «φανταστικές» τις ρίζες που η γεωμετρική του κατασκευή δεν μπορούσε να δώσει.
+- Ο Wessel (1797) και ο Argand (1806) τοποθέτησαν τους μιγαδικούς στο επίπεδο. Η πρόσθεση είναι ο κανόνας του παραλληλογράμμου, και ο πολλαπλασιασμός πολλαπλασιάζει μήκη και προσθέτει γωνίες.
+- Ο πολλαπλασιασμός με $i$ είναι στροφή κατά $90°$, άρα $i^2 = -1$ είναι μισή στροφή.
+- Ο Hamilton όρισε τους μιγαδικούς ως ζεύγη $(\alpha, \beta)$ πραγματικών αριθμών. Το $i$ είναι το $(0, 1)$, και τίποτα «φανταστικό» δεν μένει.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz2 = [
+  {q: "Στην κατασκευή του Descartes για την x² − αx + β² = 0, πότε οι ρίζες είναι πραγματικές;",
+   opts: ["Όταν β ≤ α/2", "Όταν β > α/2", "Πάντα", "Όταν α = β"], ans: 0,
+   why: "Η ευθεία y = β τέμνει τον κύκλο ακτίνας α/2 μόνο όταν β ≤ α/2. Ισοδύναμα, η διακρίνουσα α² − 4β² είναι μη αρνητική."},
+  {q: "Σύμφωνα με τον κανόνα του Wessel, ποιο είναι το γινόμενο δύο αριθμών με μήκη 2 και 3 και γωνίες 30° και 60°;",
+   opts: ["Μήκος 5, γωνία 90°", "Μήκος 6, γωνία 90°", "Μήκος 6, γωνία 1800°", "Μήκος 5, γωνία 30°"], ans: 1,
+   why: "Τα μήκη πολλαπλασιάζονται (2 · 3 = 6) και οι γωνίες προστίθενται (30° + 60° = 90°). Το γινόμενο είναι 6i."},
+  {q: "Τι κάνει γεωμετρικά ο πολλαπλασιασμός ενός μιγαδικού z με το i;",
+   opts: ["Διπλασιάζει το μήκος του", "Τον ανακλά ως προς τον πραγματικό άξονα", "Τον στρέφει κατά 90° γύρω από το 0", "Τον μετατοπίζει κατά 1 προς τα πάνω"], ans: 2,
+   why: "Το i έχει μήκος 1 και γωνία 90°. Το μήκος του z μένει ίδιο και η γωνία του αυξάνεται κατά 90°."},
+  {q: "Με τον ορισμό του Hamilton, πόσο κάνει (1, 2) · (3, −1);",
+   opts: ["(3, −2)", "(1, 5)", "(5, 5)", "(4, 1)"], ans: 2,
+   why: "(αγ − βδ, αδ + βγ) = (1·3 − 2·(−1), 1·(−1) + 2·3) = (5, 5). Πράγματι, (1 + 2i)(3 − i) = 5 + 5i."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  quiz2.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${o}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz2.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${item.q}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Στην κατασκευή του Descartes, δείξτε ότι όταν $\beta > \alpha/2$ οι μιγαδικές ρίζες $\alpha/2 \pm i\sqrt{\beta^2 - \alpha^2/4}$ έχουν μέτρο ακριβώς $\beta$.
+
+**3.** Με τον ορισμό του Hamilton, υπολογίστε τα $(0, 1)^3$ και $(0, 1)^4$. Τι σημαίνουν γεωμετρικά;
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. Το τετράγωνο του μέτρου είναι $(\alpha/2)^2 + (\beta^2 - \alpha^2/4) = \beta^2$. Αλλιώς: το γινόμενο των δύο συζυγών ριζών είναι $|z|^2$ και, από τους τύπους του Vieta, ισούται με τον σταθερό όρο $\beta^2$. Γι' αυτό στο διαδραστικό τα μοβ σημεία πέφτουν πάνω στον κύκλο $|z| = \beta$.
+3. $(0, 1)^2 = (-1, 0)$, άρα $(0, 1)^3 = (-1, 0)(0, 1) = (0, -1)$ και $(0, 1)^4 = (0, -1)(0, 1) = (1, 0)$. Δηλαδή $i^3 = -i$ και $i^4 = 1$: τρεις και τέσσερις στροφές κατά $90°$, δηλαδή $270°$ και μια πλήρης στροφή.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Αριθμητική στο ℂ: πράξεις, συζυγής και το Θεμελιώδες Θεώρημα της Άλγεβρας.*
+
+```{ojs}
+//| echo: false
+// πράξεις με μιγαδικούς ως αντικείμενα {re, im}
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cabs = a => Math.hypot(a.re, a.im)
+carg = a => Math.atan2(a.im, a.re)
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
