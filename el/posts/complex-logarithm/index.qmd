@@ -185,7 +185,7 @@ viewof ws7 = Inputs.text({label: "w", value: "i", placeholder: "π.χ. 1-i, 0.5,
 {
   const z = cparse(zs7), w = cparse(ws7);
   if (!z || !w) return html`<div class="ix-note"><span class="ix-warn">Γράψτε τους αριθμούς στη μορφή a+bi, π.χ. 2, -1.5, 3i, 1-2i.</span></div>`;
-  if (cabs(z) === 0) return html`<div class="ix-note"><span class="ix-warn">Το 0 δεν έχει λογάριθμο, άρα το 0^w δεν ορίζεται με αυτόν τον τύπο.</span></div>`;
+  if (cabs(z) === 0) return html`<div class="ix-note"><span class="ix-warn">Το 0 δεν έχει λογάριθμο, άρα το 0<sup>w</sup> δεν ορίζεται με αυτόν τον τύπο.</span></div>`;
   const lnr = Math.log(cabs(z)), th = carg(z);
   const val = k => { const L = C(lnr, th + 2 * Math.PI * k); return cexp(cmul(w, L)); };
   const ks = [-2, -1, 0, 1, 2];

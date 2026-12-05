@@ -185,7 +185,7 @@ viewof ws7 = Inputs.text({label: "w", value: "i", placeholder: "e.g. 1-i, 0.5, 2
 {
   const z = cparse(zs7), w = cparse(ws7);
   if (!z || !w) return html`<div class="ix-note"><span class="ix-warn">Write the numbers in the form a+bi, e.g. 2, -1.5, 3i, 1-2i.</span></div>`;
-  if (cabs(z) === 0) return html`<div class="ix-note"><span class="ix-warn">0 has no logarithm, so 0^w is not defined by this formula.</span></div>`;
+  if (cabs(z) === 0) return html`<div class="ix-note"><span class="ix-warn">0 has no logarithm, so 0<sup>w</sup> is not defined by this formula.</span></div>`;
   const lnr = Math.log(cabs(z)), th = carg(z);
   const val = k => { const L = C(lnr, th + 2 * Math.PI * k); return cexp(cmul(w, L)); };
   const ks = [-2, -1, 0, 1, 2];
