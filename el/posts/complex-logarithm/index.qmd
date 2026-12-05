@@ -1,0 +1,332 @@
+---
+title: "Ο μιγαδικός λογάριθμος: άπειρες τιμές, κύριος κλάδος και iⁱ"
+description: "Η εκθετική eᶻ στο ℂ είναι περιοδική, άρα ο λογάριθμος έχει άπειρες τιμές. Κύριος κλάδος Log z, γιατί ο κανόνας log(ab) = log a + log b χαλάει, μιγαδικές δυνάμεις και το παράδοξο iⁱ ∈ ℝ, με δύο διαδραστικά."
+date: 2027-01-12
+image: thumbnail.png
+categories: [Μιγαδικές συναρτήσεις, Στοιχειώδεις συναρτήσεις, R, Διαδραστικό]
+keywords: [μιγαδική εκθετική, μιγαδικός λογάριθμος, κύριος κλάδος, Log z, πλειότιμη συνάρτηση, μιγαδικές δυνάμεις, iⁱ, τομή διακλάδωσης, περιοδικότητα eᶻ]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+```
+
+Στους πραγματικούς αριθμούς ο λογάριθμος είναι απλή υπόθεση: για κάθε $x > 0$ υπάρχει ένας και μοναδικός $y$ με $e^y = x$. Στο $\mathbb{C}$ η εξίσωση $e^w = z$ έχει **άπειρες** λύσεις. Η αιτία βρίσκεται σε κάτι που είδαμε στο άρθρο για την [πολική μορφή](../polar-form-euler/index.qmd): τα ορίσματα ορίζονται μόνο μέχρι πολλαπλάσια του $2\pi$.
+
+## Η μιγαδική εκθετική
+
+Για $z = x + iy$ ορίζουμε, με βάση τον τύπο του Euler,
+
+$$
+e^z = e^{x + iy} = e^x\, e^{iy} = e^x \cos y + i\, e^x \sin y .
+$$
+
+Για $y = 0$ παίρνουμε τη γνωστή πραγματική εκθετική, και για $x = 0$ τον τύπο του Euler. Από τον ορισμό:
+
+$$
+|e^z| = e^{\operatorname{Re} z}, \qquad \arg e^z = \operatorname{Im} z + 2\kappa\pi, \qquad e^z \neq 0 .
+$$
+
+Ισχύουν οι γνωστοί κανόνες $e^{z + w} = e^z e^w$ και $e^{-z} = 1/e^z$. Υπάρχει όμως και μια μεγάλη διαφορά από την πραγματική εκθετική: η $e^z$ είναι **περιοδική** με περίοδο $2\pi i$, αφού $e^{2\kappa\pi i} = 1$. Επομένως
+
+$$
+e^z = e^w \iff z = w + 2\kappa\pi i, \quad \kappa \in \mathbb{Z},
+$$
+
+και ειδικότερα $e^z = 1$ αν και μόνο αν $z = 2\kappa\pi i$. Η $e^z$ **δεν είναι 1–1**: κάθε τιμή της την παίρνει σε άπειρα σημεία, πάνω σε μια κατακόρυφη ευθεία, με απόσταση $2\pi$ το ένα από το επόμενο.
+
+## Ο λογάριθμος
+
+**Ορισμός.** Ο **λογάριθμος** ενός $z \neq 0$ είναι το σύνολο
+
+$$
+\log z = \{\, w \in \mathbb{C} : e^w = z \,\}.
+$$
+
+Γράφουμε $z = |z|\, e^{i\arg z} = e^{\ln|z|}\, e^{i\arg z} = e^{\ln|z| + i\arg z}$, όπου $\ln$ είναι ο συνήθης πραγματικός λογάριθμος. Άρα:
+
+$$
+\boxed{\ \log z = \ln|z| + i\,(\operatorname{Arg} z + 2\kappa\pi), \qquad \kappa \in \mathbb{Z},\ z \neq 0\ }
+$$
+
+Όλες οι τιμές έχουν το ίδιο πραγματικό μέρος, $\ln|z|$, και φανταστικά μέρη που απέχουν μεταξύ τους $2\pi$. Δηλαδή ο $\log z$ είναι **άπειροι** αριθμοί, πάνω σε μια κατακόρυφη ευθεία. Στο $0$ ο λογάριθμος δεν ορίζεται, γιατί $e^w \neq 0$.
+
+*Παραδείγματα.* Αφού $|i| = 1$ και $\operatorname{Arg} i = \pi/2$,
+
+$$
+\log i = \ln 1 + i\left(\tfrac{\pi}{2} + 2\kappa\pi\right) = i\left(\tfrac{\pi}{2} + 2\kappa\pi\right).
+$$
+
+Επίσης $\log 2 = \ln 2 + 2\kappa\pi i$: ακόμα και ένας θετικός πραγματικός έχει άπειρους μιγαδικούς λογαρίθμους, από τους οποίους μόνο ένας ($\kappa = 0$) είναι πραγματικός.
+
+## Ο κύριος κλάδος Log z
+
+Για να έχουμε **μία** τιμή, διαλέγουμε εκείνη με το πρωτεύον όρισμα. Ο **κύριος κλάδος** του λογαρίθμου είναι
+
+$$
+\operatorname{Log} z = \ln|z| + i \operatorname{Arg} z, \qquad \operatorname{Arg} z \in (-\pi, \pi].
+$$
+
+Στη βιβλιογραφία συμβολίζεται και $\operatorname{Ln} z$. Οι τιμές του γεμίζουν τη λωρίδα $\{-\pi < \operatorname{Im} w \le \pi\}$. Για παράδειγμα, $\operatorname{Log}(2i) = \ln 2 + i\pi/2$, $\operatorname{Log}(-5) = \ln 5 + i\pi$ και $\operatorname{Log}(1 + i) = \tfrac{1}{2}\ln 2 + i\pi/4$.
+
+Πάντα ισχύει $e^{\operatorname{Log} z} = z$. Το αντίστροφο, $\operatorname{Log} e^z = z$, ισχύει **μόνο** όταν το $z$ βρίσκεται μέσα στη λωρίδα $-\pi < \operatorname{Im} z \le \pi$. Για παράδειγμα, $\operatorname{Log} e^{3\pi i} = \operatorname{Log}(-1) = \pi i \neq 3\pi i$.
+
+## Οι κανόνες που χαλάνε
+
+Ο κανόνας $\ln(ab) = \ln a + \ln b$ των θετικών πραγματικών **δεν** ισχύει για τον κύριο κλάδο:
+
+$$
+\operatorname{Log}\big((-1) \cdot i\big) = \operatorname{Log}(-i) = -\frac{i\pi}{2}, \qquad\text{ενώ}\qquad \operatorname{Log}(-1) + \operatorname{Log} i = i\pi + \frac{i\pi}{2} = \frac{3i\pi}{2} .
+$$
+
+Οι δύο απαντήσεις διαφέρουν κατά $2\pi i$: η $3\pi/2$ βγαίνει έξω από το $(-\pi, \pi]$. Για τα **σύνολα** τιμών, η ισότητα $\log(ab) = \log a + \log b$ ισχύει, αφού και τα δύο μέλη είναι το ίδιο σύνολο, $\ln|ab| + i(\arg a + \arg b + 2\kappa\pi)$. Το πρόβλημα το δημιουργεί η επιλογή μίας τιμής.
+
+Το ίδιο συμβαίνει με τον συζυγή. Η $\operatorname{Log}\bar z = \overline{\operatorname{Log} z}$ ισχύει παντού **εκτός** από τον αρνητικό πραγματικό ημιάξονα. Εκεί $\operatorname{Arg} z = \pi$ και για τα δύο μέλη, οπότε $\operatorname{Log}\bar z = \ln|z| + i\pi$, ενώ $\overline{\operatorname{Log} z} = \ln|z| - i\pi$.
+
+## Δοκιμάστε το: οι άπειροι λογάριθμοι
+
+Αριστερά είναι το επίπεδο του $z$, δεξιά το επίπεδο των τιμών $w = \log z$. Σύρετε το $z$: οι τιμές του $\log z$ κινούνται μαζί, όλες πάνω στην κατακόρυφη ευθεία $\operatorname{Re} w = \ln|z|$. Η πράσινη είναι ο κύριος κλάδος, μέσα στη γκρι λωρίδα. Περάστε το $z$ **πάνω από τον αρνητικό πραγματικό ημιάξονα** (κόκκινη διακεκομμένη) και δείτε τι παθαίνει ο $\operatorname{Log} z$.
+
+::: {.ix-panel}
+::: {.ix-title}
+z και log z
+:::
+
+```{ojs}
+//| echo: false
+state7 = ({z: C(-1.2, 0.6)})
+```
+
+```{ojs}
+//| echo: false
+{
+  const S = 300, c = S / 2;
+  // επίπεδο του z
+  const Rz = 2.2, sz = (c - 8) / Rz, Xz = z => c + sz * z.re, Yz = z => c - sz * z.im;
+  const g1 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px").style("touch-action", "none");
+  g1.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#bbb");
+  g1.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#bbb");
+  g1.append("line").attr("x1", 0).attr("x2", c).attr("y1", c).attr("y2", c).attr("stroke", "#c62828").attr("stroke-width", 2.5).attr("stroke-dasharray", "6,4");
+  g1.append("circle").attr("cx", c).attr("cy", c).attr("r", sz).attr("fill", "none").attr("stroke", "#ddd");
+  g1.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("επίπεδο z");
+  // επίπεδο του w = log z
+  const Ww = 3.4, Hw = 19.5, sw = Math.min((S - 16) / (2 * Ww), (S - 16) / Hw), Xw = w => c + sw * w.re, Yw = w => c - sw * w.im;
+  const g2 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g2.append("rect").attr("x", 0).attr("width", S).attr("y", Yw(C(0, Math.PI))).attr("height", 2 * Math.PI * sw).attr("fill", "#eef0f3");
+  g2.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#bbb");
+  g2.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#bbb");
+  [-1, 1].forEach(s => g2.append("text").attr("x", c + 4).attr("y", Yw(C(0, s * Math.PI)) + (s > 0 ? 12 : -4)).attr("font-size", 10).attr("fill", "#888").text(s > 0 ? "π" : "−π"));
+  g2.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("επίπεδο w = log z");
+  const L1 = g1.append("g"), L2 = g2.append("g"), info = html`<div></div>`;
+  const n = v => v.toLocaleString("el-GR", {maximumFractionDigits: 3}).replace("-", "−");
+  function draw() {
+    L1.selectAll("*").remove(); L2.selectAll("*").remove();
+    const z = state7.z, lnr = Math.log(cabs(z)), th = carg(z);
+    for (let k = -2; k <= 2; k++) {
+      const w = C(lnr, th + 2 * Math.PI * k);
+      if (Math.abs(w.im) > Hw / 2 + 0.3) continue;
+      L2.append("circle").attr("cx", Xw(w)).attr("cy", Yw(w)).attr("r", k === 0 ? 7 : 5).attr("fill", k === 0 ? "#59a14f" : "#4e79a7").attr("opacity", k === 0 ? 1 : 0.7);
+      L2.append("text").attr("x", Xw(w) + 9).attr("y", Yw(w) + 4).attr("font-size", 10).attr("fill", "#555").text(`κ = ${k}`.replace("-", "−"));
+    }
+    L2.append("line").attr("x1", Xw(C(lnr, 0))).attr("x2", Xw(C(lnr, 0))).attr("y1", 0).attr("y2", S).attr("stroke", "#4e79a7").attr("stroke-dasharray", "2,4").attr("opacity", 0.6);
+    L1.append("circle").attr("cx", Xz(z)).attr("cy", Yz(z)).attr("r", 9).attr("fill", "#f28e2b").attr("stroke", "#fff").attr("stroke-width", 2).attr("data-key", "z").style("cursor", "grab")
+      .call(d3.drag().on("drag", ev => { let q = C((ev.x - c) / sz, (c - ev.y) / sz); const m = cabs(q); if (m > 2.1) q = C(2.1 * q.re / m, 2.1 * q.im / m); if (m < 0.08) return; state7.z = q; draw(); }));
+    L1.append("text").attr("x", Xz(z) + 11).attr("y", Yz(z) - 8).attr("font-size", 13).attr("font-weight", 600).attr("fill", "#c0702a").text("z");
+    info.innerHTML = `<table class="ix-tbl">
+      <tr><td>z</td><td><b style="color:#c0702a">${cfmt(z, 2)}</b></td></tr>
+      <tr><td>ln|z|</td><td>${n(lnr)}</td></tr>
+      <tr><td>Arg z</td><td>${n(th)}</td></tr>
+      <tr><td><b>Log z</b></td><td><b style="color:#3d8a35">${cfmt(C(lnr, th), 3)}</b></td></tr>
+      <tr><td>log z</td><td>Log z + 2κπi, κ ∈ ℤ</td></tr></table>
+      <div class="ix-note">${Math.abs(th) > 2.8 ? "Το z είναι κοντά στον αρνητικό ημιάξονα: ένα μικρό βήμα στην άλλη πλευρά και ο Log z (πράσινο) πηδάει από το πάνω στο κάτω άκρο της λωρίδας, ενώ οι υπόλοιπες τιμές απλώς αλλάζουν ετικέτα κ." : "Το z μένει μακριά από τον αρνητικό ημιάξονα: ο Log z κινείται ομαλά μέσα στη λωρίδα."}</div>`;
+  }
+  draw();
+  return html`<div class="ix-row"><div style="flex:0 1 300px">${g1.node()}</div><div style="flex:0 1 300px">${g2.node()}</div></div>${info}`;
+}
+```
+:::
+
+Ο κύριος κλάδος είναι **ασυνεχής** πάνω στον αρνητικό πραγματικό ημιάξονα. Αν περάσουμε από το $-1 + 0{,}01i$ στο $-1 - 0{,}01i$, ο $\operatorname{Log} z$ αλλάζει από περίπου $i\pi$ σε περίπου $-i\pi$. Ολόκληρη η στοίβα των τιμών του $\log z$ όμως κινείται συνεχώς: απλώς κάθε τιμή παίρνει τη θέση της διπλανής της. Αυτή η «τομή» θα είναι το θέμα του επόμενου άρθρου.
+
+## Μιγαδικές δυνάμεις και το $i^i$
+
+Για $z \neq 0$ και $w \in \mathbb{C}$ ορίζουμε
+
+$$
+z^w = e^{\,w \log z} = e^{\,w\,(\ln|z| + i\arg z)} .
+$$
+
+Αφού ο $\log z$ έχει άπειρες τιμές, και το $z^w$ έχει γενικά άπειρες. Αν χρησιμοποιήσουμε τον κύριο κλάδο $\operatorname{Log}$, παίρνουμε την **κύρια τιμή** της δύναμης. Για ακέραιο $w = n$ όλες οι τιμές συμπίπτουν, γιατί $e^{2n\kappa\pi i} = 1$, και ξαναβρίσκουμε τη συνηθισμένη δύναμη. Για $w = 1/n$ παίρνουμε ακριβώς τις $n$ [n-οστές ρίζες](../roots-of-unity/index.qmd).
+
+Το πιο διάσημο παράδειγμα είναι το $i^i$. Αφού $\log i = i(\pi/2 + 2\kappa\pi)$,
+
+$$
+i^i = e^{\,i \cdot i(\pi/2 + 2\kappa\pi)} = e^{-\pi/2 - 2\kappa\pi}, \qquad \kappa \in \mathbb{Z}.
+$$
+
+Όλες οι τιμές είναι **πραγματικοί θετικοί αριθμοί**. Η κύρια τιμή είναι $e^{-\pi/2} \approx$ `r fmt(exp(-pi / 2), 4)`. Ένας «φανταστικός» αριθμός υψωμένος σε «φανταστική» δύναμη δίνει πραγματικό αποτέλεσμα.
+
+::: {.ix-panel}
+::: {.ix-title}
+Υπολογιστής μιγαδικών δυνάμεων zʷ
+:::
+
+```{ojs}
+//| echo: false
+viewof zs7 = Inputs.text({label: "z", value: "i", placeholder: "π.χ. 1+i, -2, 3i"})
+viewof ws7 = Inputs.text({label: "w", value: "i", placeholder: "π.χ. 1-i, 0.5, 2i"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const z = cparse(zs7), w = cparse(ws7);
+  if (!z || !w) return html`<div class="ix-note"><span class="ix-warn">Γράψτε τους αριθμούς στη μορφή a+bi, π.χ. 2, -1.5, 3i, 1-2i.</span></div>`;
+  if (cabs(z) === 0) return html`<div class="ix-note"><span class="ix-warn">Το 0 δεν έχει λογάριθμο, άρα το 0<sup>w</sup> δεν ορίζεται με αυτόν τον τύπο.</span></div>`;
+  const lnr = Math.log(cabs(z)), th = carg(z);
+  const val = k => { const L = C(lnr, th + 2 * Math.PI * k); return cexp(cmul(w, L)); };
+  const ks = [-2, -1, 0, 1, 2];
+  const integer = Math.abs(w.im) < 1e-12 && Math.abs(w.re - Math.round(w.re)) < 1e-12;
+  // πολύ μικρές ή πολύ μεγάλες τιμές σε μορφή a·10ⁿ
+  const sup = m => String(m).replace("-", "⁻").split("").map(d => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+d] ?? d).join("");
+  const show = v => { const m = cabs(v); if (m > 0 && (m < 1e-3 || m > 1e5)) { const e = Math.floor(Math.log10(m)), s = 10 ** e; return cfmt(C(v.re / s, v.im / s), 4).replace(/^(.*[+−].*)$/, "($1)") + " · 10" + sup(e); } return cfmt(v, 5); };
+  return html`<table class="ix-tbl"><tr><th>κ</th><th>e<sup>w(Log z + 2κπi)</sup></th></tr>
+    ${ks.map(k => html`<tr><td>${String(k).replace("-", "−")}</td><td>${k === 0 ? html`<b style="color:#3d8a35">${show(val(k))}</b> (κύρια τιμή)` : show(val(k))}</td></tr>`)}</table>
+    <div class="ix-note">Log z = ${cfmt(C(lnr, th), 4)}. ${integer ? "Ο w είναι ακέραιος: όλες οι τιμές συμπίπτουν." : "Ο w δεν είναι ακέραιος: κάθε κλάδος του λογαρίθμου δίνει άλλη τιμή."} Δοκιμάστε z = i, w = i, ή z = 2i, w = 0.5.</div>`;
+}
+```
+:::
+
+## Επαλήθευση σε R
+
+Η `exp()` και η `log()` της R δουλεύουν με μιγαδικούς. Η `log()` επιστρέφει τον κύριο κλάδο:
+
+```{r}
+#| label: exp-log
+z <- 1 + 1i
+c(Mod(exp(z)), exp(Re(z)))
+round(exp(z + 2i * pi) - exp(z), 12)
+c(log(1i), log(-5 + 0i), log(1 + 1i))
+```
+
+Ο κανόνας του γινομένου χαλάει για τον κύριο κλάδο, και το $\operatorname{Log} e^z$ δεν ξαναδίνει το $z$ έξω από τη λωρίδα:
+
+```{r}
+#| label: rules
+log(-1 * 1i)
+log(-1 + 0i) + log(1i)
+log(exp(3i * pi))
+```
+
+Και οι δυνάμεις: η R υπολογίζει την κύρια τιμή, όπως $e^{w \operatorname{Log} z}$:
+
+```{r}
+#| label: powers
+c(1i^1i, exp(-pi / 2))
+(1 + 1i)^(1 - 1i)
+exp((1 - 1i) * log(1 + 1i))
+```
+
+## Σύνοψη
+
+- $e^{x + iy} = e^x(\cos y + i\sin y)$. Είναι περιοδική με περίοδο $2\pi i$ και δεν είναι 1–1.
+- $\log z = \ln|z| + i(\operatorname{Arg} z + 2\kappa\pi)$: άπειρες τιμές σε μια κατακόρυφη ευθεία. Ο κύριος κλάδος $\operatorname{Log} z$ έχει $\operatorname{Im} \in (-\pi, \pi]$.
+- $e^{\operatorname{Log} z} = z$ πάντα, ενώ $\operatorname{Log} e^z = z$ μόνο στη λωρίδα $-\pi < \operatorname{Im} z \le \pi$. Οι κανόνες $\operatorname{Log}(ab) = \operatorname{Log} a + \operatorname{Log} b$ και $\operatorname{Log}\bar z = \overline{\operatorname{Log} z}$ δεν ισχύουν γενικά.
+- $z^w = e^{w\log z}$ έχει γενικά άπειρες τιμές. Για παράδειγμα $i^i = e^{-\pi/2 - 2\kappa\pi}$, όλες πραγματικές.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz7 = [
+  {q: "Ποιο είναι το Log(−e);",
+   opts: ["1", "1 + iπ", "−1", "1 − iπ"], ans: 1,
+   why: "|−e| = e, άρα ln|−e| = 1, και Arg(−e) = π. Log(−e) = 1 + iπ."},
+  {q: "Ποιες είναι όλες οι λύσεις της e<sup>z</sup> = 1;",
+   opts: ["Μόνο το z = 0", "z = 2κπi, κ ∈ ℤ", "z = κπi, κ ∈ ℤ", "z = 2κπ, κ ∈ ℤ"], ans: 1,
+   why: "e<sup>z</sup> = 1 ⇔ e<sup>x</sup> = 1 και e<sup>iy</sup> = 1 ⇔ x = 0 και y = 2κπ."},
+  {q: "Πόσο είναι η κύρια τιμή του i<sup>i</sup>;",
+   opts: ["i", "−1", "e<sup>−π/2</sup> ≈ 0,208", "e<sup>π/2</sup> ≈ 4,81"], ans: 2,
+   why: "i<sup>i</sup> = e<sup>i·Log i</sup> = e<sup>i·iπ/2</sup> = e<sup>−π/2</sup>."},
+  {q: "Ποια από τις παρακάτω ισότητες ισχύει για κάθε z ≠ 0;",
+   opts: ["Log(e<sup>z</sup>) = z", "e<sup>Log z</sup> = z", "Log(z²) = 2 Log z", "Log(z̄) = conj(Log z)"], ans: 1,
+   why: "Από τον ορισμό, κάθε τιμή του λογαρίθμου ικανοποιεί e<sup>w</sup> = z. Οι υπόλοιπες αποτυγχάνουν: π.χ. Log(e<sup>3πi</sup>) = πi, Log((−1)²) = 0 ≠ 2πi, και στον αρνητικό ημιάξονα Log z̄ ≠ conj(Log z)."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup> (εκθέτες) στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz7.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz7.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Υπολογίστε την κύρια τιμή των $2^i$ και $(1 + i)^{1 - i}$.
+
+**3.** Λύστε τις εξισώσεις (α) $\operatorname{Log} z = i\pi/2$, (β) $\operatorname{Log} z = 3i\pi/2$, (γ) $e^z = \pi i$.
+
+**4.** Λύστε την $z^{1/2} = 1 + i$, όπου $z^{1/2}$ είναι το σύνολο των δύο τετραγωνικών ριζών.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. $2^i = e^{i\ln 2} = \cos(\ln 2) + i\sin(\ln 2) \approx$ `r fmt(Re(2^1i), 4)` $+$ `r fmt(Im(2^1i), 4)`$\,i$. Για το δεύτερο, $\operatorname{Log}(1 + i) = \tfrac12\ln 2 + i\tfrac{\pi}{4}$, άρα $(1 - i)\operatorname{Log}(1 + i) = \left(\tfrac12\ln 2 + \tfrac{\pi}{4}\right) + i\left(\tfrac{\pi}{4} - \tfrac12\ln 2\right)$ και $(1 + i)^{1 - i} = \sqrt{2}\,e^{\pi/4}\left(\cos\left(\tfrac{\pi}{4} - \tfrac12\ln 2\right) + i\sin\left(\tfrac{\pi}{4} - \tfrac12\ln 2\right)\right) \approx$ `r fmt(Re((1+1i)^(1-1i)), 4)` $+$ `r fmt(Im((1+1i)^(1-1i)), 4)`$\,i$.
+3. (α) $\ln|z| = 0$ και $\operatorname{Arg} z = \pi/2$, άρα $z = i$. (β) **Καμία λύση**: το φανταστικό μέρος του $\operatorname{Log} z$ ανήκει πάντα στο $(-\pi, \pi]$, και το $3\pi/2$ δεν ανήκει. (γ) $e^x = |\pi i| = \pi$ και $y = \pi/2 + 2\kappa\pi$, άρα $z = \ln\pi + i\left(\tfrac{\pi}{2} + 2\kappa\pi\right)$, $\kappa \in \mathbb{Z}$.
+4. Ο $1 + i$ πρέπει να είναι μία από τις δύο τετραγωνικές ρίζες του $z$, άρα $z = (1 + i)^2 = 2i$. Πράγματι, $\sqrt{2i} = \pm(1 + i)$. Με τον συλλογισμό «υψώνω στο τετράγωνο» βρίσκουμε το ίδιο $z$. Πρέπει όμως να θυμόμαστε ότι το $z^{1/2}$ περιέχει και την τιμή $-(1 + i)$.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Τομές διακλάδωσης: γιατί το √z και το Log z «σπάνε».*
+
+```{ojs}
+//| echo: false
+// πράξεις με μιγαδικούς ως αντικείμενα {re, im}
+C = (re, im) => ({re, im})
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cexp = a => C(Math.exp(a.re) * Math.cos(a.im), Math.exp(a.re) * Math.sin(a.im))
+cabs = a => Math.hypot(a.re, a.im)
+carg = a => Math.atan2(a.im, a.re)
+// ανάγνωση κειμένου «a+bi» (δέχεται και κόμμα ως υποδιαστολή)
+cparse = s => {
+  const t = String(s).replace(/\s+/g, "").replace(/,/g, ".").replace(/−/g, "-");
+  if (!t) return null;
+  const num = "(?:\\d+\\.?\\d*|\\.\\d+)";
+  let m;
+  if ((m = t.match(new RegExp(`^([+-]?${num})$`)))) return C(+m[1], 0);
+  if ((m = t.match(new RegExp(`^([+-]?)(${num})?i$`)))) return C(0, (m[1] === "-" ? -1 : 1) * (m[2] ? +m[2] : 1));
+  if ((m = t.match(new RegExp(`^([+-]?${num})([+-])(${num})?i$`)))) return C(+m[1], (m[2] === "-" ? -1 : 1) * (m[3] ? +m[3] : 1));
+  return null;
+}
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

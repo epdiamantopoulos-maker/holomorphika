@@ -214,14 +214,14 @@ state5 = ({z: C(0.9, 0.45)})
   }
   draw();
   const bi = html`<button>z = i</button>`; bi.onclick = () => { state5.z = C(0, 1); draw(); };
-  const b6 = html`<button>z = e^(iπ/6)</button>`; b6.onclick = () => { state5.z = C(Math.cos(Math.PI / 6), Math.sin(Math.PI / 6)); draw(); };
+  const b6 = html`<button>z = e<sup>iπ/6</sup></button>`; b6.onclick = () => { state5.z = C(Math.cos(Math.PI / 6), Math.sin(Math.PI / 6)); draw(); };
   const b1 = html`<button>z = 1 + i</button>`; b1.onclick = () => { state5.z = C(1, 1); draw(); };
   return html`<div class="ix-row"><div style="flex:0 1 330px">${svg.node()}</div><div>${info}<div style="margin-top:6px">${bi} ${b6} ${b1}</div></div></div>`;
 }
 ```
 :::
 
-Press "z = e^(iπ/6)" and raise $n$ to 12: the powers make a full turn in 12 steps, because $(e^{i\pi/6})^{12} = e^{2\pi i} = 1$. With "z = 1 + i" and $n = 7$, check the example $z^7 = 8 - 8i$.
+Press "z = $e^{i\pi/6}$" and raise $n$ to 12: the powers make a full turn in 12 steps, because $(e^{i\pi/6})^{12} = e^{2\pi i} = 1$. With "z = 1 + i" and $n = 7$, check the example $z^7 = 8 - 8i$.
 
 ## Checking in R
 
@@ -268,21 +268,23 @@ quiz5 = [
   {q: "What is Arg(−1 − i)?",
    opts: ["π/4", "5π/4", "−3π/4", "−π/4"], ans: 2,
    why: "−1 − i lies in the 3rd quadrant, on the bisector. 5π/4 is an argument, but it is not in (−π, π]. The principal one is 5π/4 − 2π = −3π/4."},
-  {q: "What is e^(iπ/2)?",
-   opts: ["1", "i", "−1", "e^(π/2)"], ans: 1,
+  {q: "What is e<sup>iπ/2</sup>?",
+   opts: ["1", "i", "−1", "e<sup>π/2</sup>"], ans: 1,
    why: "cos(π/2) + i sin(π/2) = 0 + i = i."},
-  {q: "If z = 2e^(iπ/3) and w = 3e^(iπ/6), then z·w =",
-   opts: ["5e^(iπ/2)", "6e^(iπ/18)", "6i", "6e^(iπ/3)"], ans: 2,
-   why: "Moduli multiply (2 · 3 = 6) and arguments add (π/3 + π/6 = π/2): 6e^(iπ/2) = 6i."},
-  {q: "Which of these holds for every z = re^(iθ) ≠ 0?",
-   opts: ["−z = re^(−iθ)", "−z = re^(i(θ + π))", "z̄ = −re^(iθ)", "1/z = re^(−iθ)"], ans: 1,
-   why: "−z is z rotated by π: −1 = e^(iπ). Also z̄ = re^(−iθ) and 1/z = (1/r)e^(−iθ)."}
+  {q: "If z = 2e<sup>iπ/3</sup> and w = 3e<sup>iπ/6</sup>, then z·w =",
+   opts: ["5e<sup>iπ/2</sup>", "6e<sup>iπ/18</sup>", "6i", "6e<sup>iπ/3</sup>"], ans: 2,
+   why: "Moduli multiply (2 · 3 = 6) and arguments add (π/3 + π/6 = π/2): 6e<sup>iπ/2</sup> = 6i."},
+  {q: "Which of these holds for every z = re<sup>iθ</sup> ≠ 0?",
+   opts: ["−z = re<sup>−iθ</sup>", "−z = re<sup>i(θ + π)</sup>", "z̄ = −re<sup>iθ</sup>", "1/z = re<sup>−iθ</sup>"], ans: 1,
+   why: "−z is z rotated by π: −1 = e<sup>iπ</sup>. Also z̄ = re<sup>−iθ</sup> and 1/z = (1/r)e<sup>−iθ</sup>."}
 ]
 {
   const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup> (exponents) in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
   quiz5.forEach((item, k) => {
     const fb = html`<div class="ix-note"></div>`;
-    const btns = item.opts.map(o => html`<button>${o}</button>`);
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
     const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
       b.onclick = () => {
         const ok = j === item.ans; done.set(k, ok);
@@ -293,7 +295,7 @@ quiz5 = [
       };
       return b;
     })}</div>`;
-    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${item.q}</div>${opts}${fb}</div>`);
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
   });
   root.append(score);
   return root;

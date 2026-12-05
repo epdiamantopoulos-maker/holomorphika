@@ -93,6 +93,17 @@ thumbs[["roots-of-unity"]] <- function() {
   }
 }
 
+thumbs[["complex-logarithm"]] <- function() {
+  plot.new(); plot.window(c(-3.2, 3.2), c(-8, 8), asp = NA)
+  rect(-3.2, -pi, 3.2, pi, col = a(col["grey"], 0.25), border = NA)
+  abline(h = 0, v = 0, col = a(ink, 0.35), lwd = 2)
+  abline(h = c(-pi, pi), col = a(ink, 0.3), lty = 2, lwd = 2)
+  x <- log(1.6); th <- 2.4
+  segments(x, -8, x, 8, col = a(col["blue"], 0.5), lwd = 3, lty = 3)
+  ys <- th + 2 * pi * (-2:1)
+  points(rep(x, 4), ys, pch = 19, cex = 3, col = ifelse(abs(ys) <= pi, col["green"], col["blue"]))
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))
