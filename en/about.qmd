@@ -24,7 +24,7 @@ The content is based on the teaching material of **Epameinondas Diamantopoulos**
 
 AI assistance is used to draft the posts, code and interactive elements. Every post is reviewed and approved by the author before publication.
 
-For Probability and Statistics, see the sister blog [Stochastika](https://www.stochastika.com/en/).
+For Probability and Statistics, see the sister blog [Stochastika](https://www.stochastika.com/en/){target="_blank" rel="noopener"}.
 
 ## Follow new posts
 

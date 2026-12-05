@@ -62,6 +62,8 @@ html[lang="en"] .navbar-nav.ms-auto .nav-item:has(> a.nav-link[href$="el/about.h
 html[lang="el"] .st-en,
 html[lang="en"] .st-el { display: none; }
 .nav-footer-center p { margin-bottom: .4rem; }
+/* Φαρδύτερη μεσαία στήλη, ώστε το όνομα του Τμήματος να χωρά σε μία γραμμή */
+@media (min-width: 768px) { .nav-footer-center { flex: 3 1 auto; } }
 .nav-footer-center a[href^="tel:"] { white-space: nowrap; }
 
 /* Ο συγγραφέας εμφανίζεται στο υποσέλιδο· στην κεφαλίδα του άρθρου μένει μόνο η ημερομηνία.
