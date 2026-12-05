@@ -278,7 +278,7 @@ quiz1 = [
 3. Since $\omega\bar\omega = |\omega|^2 = 1$, we have $uv = (2 + i)(2 - i) = 5$. Also $v = \bar u$, so $u + v = 2\operatorname{Re}(u)$. With $(2 + i)\omega = (-1 - \tfrac{\sqrt{3}}{2}) + (\sqrt{3} - \tfrac{1}{2})i$, we get $u + v = -2 - \sqrt{3}$.
 :::
 
-Further reading: [A Short History of Complex Numbers](https://www.math.uri.edu/~merino/spring06/mth562/ShortHistoryComplexNumbers2006.pdf) (O. Merino, University of Rhode Island).
+Further reading: [A Short History of Complex Numbers](https://math.mit.edu/~dunkel/Teach/18.04_2019S/historic/Merino_2006.pdf) (O. Merino, University of Rhode Island).
 
 ---
 
