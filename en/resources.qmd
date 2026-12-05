@@ -1,0 +1,32 @@
+---
+title: "Resources"
+description: "Selected free books, courses and tools for Complex Analysis."
+toc: false
+---
+
+A short, curated list of free resources that complement the Holomorphika posts. All are free and come from universities or established open projects.
+
+## Free books
+
+- [**A First Course in Complex Analysis**, Beck, Marchesi, Pixton & Sabalka](https://matthbeck.github.io/complex.html): an open textbook for a one-semester course in complex analysis, online and as a PDF, with about 300 exercises.
+- [**Complex Variables with Applications**, Jeremy Orloff (LibreTexts)](https://math.libretexts.org/Bookshelves/Analysis/Complex_Variables_with_Applications_(Orloff)): the notes of MIT's 18.04, with an emphasis on applications (fluid flow, Fourier, Laplace).
+
+## University courses
+
+- [**18.04 Complex Variables with Applications**, MIT OpenCourseWare](https://ocw.mit.edu/courses/18-04-complex-variables-with-applications-spring-2018/): a complete course with notes, problem sets, solutions and exams.
+
+## R
+
+- [**CRAN**](https://cran.r-project.org/): the official source for downloading R. R handles complex numbers out of the box, with no extra packages (`complex()`, `Re()`, `Im()`, `Mod()`, `Arg()`, `Conj()`, `polyroot()`).
+
+## Greek sources
+
+- [**Kallipos**](https://kallipos.gr/): the repository of free Greek academic textbooks.
+
+## Sister blog
+
+- [**Stochastika**](https://www.stochastika.com/en/): Probability and Statistics with R and interactive examples.
+
+---
+
+Know a resource we should add? Write to us at [info@holomorphika.com](mailto:info@holomorphika.com).

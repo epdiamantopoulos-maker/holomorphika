@@ -1,0 +1,307 @@
+---
+title: "How i was born: Cardano, Bombelli and the equation x³ = 15x + 4"
+description: "Imaginary numbers did not appear in order to solve x² = −1, but because the cubic formula had to pass through √−121 to reach the root 4. The story of Cardano and Bombelli, with R and an interactive complex plane."
+date: 2026-12-08
+image: thumbnail.png
+categories: [Complex numbers, History, R, Interactive]
+keywords: [imaginary unit, history of complex numbers, Cardano formula, cubic equation, Bombelli, Ars Magna, casus irreducibilis, cube roots, complex numbers in R]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "\u2212", formatC(x, format = "f", digits = d), fixed = TRUE)
+```
+
+We often read that the imaginary unit $i$ was "invented to solve $x^2 = -1$". Historically, that is not what happened. An equation with no solution bothered nobody: it simply had no solution. What forced mathematicians to take square roots of negative numbers seriously was a cubic equation with a perfectly ordinary solution, $4$, which the formula could only reach by passing through $\sqrt{-121}$.
+
+## The Ars Magna (1545)
+
+In 1545 Gerolamo Cardano published the *Ars Magna* ("The Great Art"), an algebra book [regarded](https://en.wikipedia.org/wiki/Ars_Magna_(Cardano_book)) as one of the major scientific works of the early Renaissance. It contained the solution of the cubic and quartic equations. The method for the cubic was not his own: Scipione del Ferro found it first, Niccolò Tartaglia rediscovered it, and Cardano learned it from Tartaglia in 1539 after promising not to publish it ([MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Cardan/)).
+
+In the same book Cardano poses a problem: **find two numbers whose sum is 10 and whose product is 40.** If one is $x$, the other is $10 - x$ and $x(10 - x) = 40$, that is $x^2 - 10x + 40 = 0$, with discriminant $-60$. Cardano nevertheless writes down the "solutions" $5 + \sqrt{-15}$ and $5 - \sqrt{-15}$ and checks that they work:
+
+$$
+(5 + \sqrt{-15}) + (5 - \sqrt{-15}) = 10, \qquad (5 + \sqrt{-15})(5 - \sqrt{-15}) = 25 - (-15) = 40.
+$$
+
+He called them useless, a computation carried out "dismissing mental tortures". He was right not to worry: two real numbers with sum 10 have product at most 25, so the problem simply has no solution.
+
+## The cubic formula
+
+The substitution $x = y - \alpha/3$ turns every equation $x^3 + \alpha x^2 + \beta x + \gamma = 0$ into
+
+$$
+y^3 = p\,y + q, \qquad p = \frac{\alpha^2}{3} - \beta, \quad q = \frac{\alpha\beta}{3} - \frac{2\alpha^3}{27} - \gamma.
+$$
+
+So it is enough to solve $x^3 = px + q$. The idea is to write the solution as a sum $x = u + v$. Then
+
+$$
+x^3 = (u + v)^3 = u^3 + v^3 + 3uv\,(u + v) = u^3 + v^3 + 3uv\,x.
+$$
+
+If we choose $u, v$ so that $3uv = p$, the equation becomes $u^3 + v^3 = q$. We now know the sum $u^3 + v^3 = q$ and the product $u^3 v^3 = (p/3)^3$, so $u^3$ and $v^3$ are the roots of the quadratic $t^2 - q\,t + (p/3)^3 = 0$. Solving it gives **Cardano's formula**:
+
+$$
+x = \sqrt[3]{\frac{q}{2} + w} + \sqrt[3]{\frac{q}{2} - w}, \qquad w = \sqrt{\left(\frac{q}{2}\right)^2 - \left(\frac{p}{3}\right)^3}.
+$$
+
+## The equation x³ = 15x + 4
+
+Here $p = 15$, $q = 4$. Clearly $x = 4$ is a root ($64 = 60 + 4$), and from the factorisation $x^3 - 15x - 4 = (x - 4)(x^2 + 4x + 1)$ the other two are $-2 \pm \sqrt{3}$, both negative. Three real roots, then. What does the formula give?
+
+$$
+w = \sqrt{2^2 - 5^3} = \sqrt{-121}, \qquad x = \sqrt[3]{2 + \sqrt{-121}} + \sqrt[3]{2 - \sqrt{-121}}.
+$$
+
+This is the crucial difference from the sum-and-product problem. The equation **does** have real solutions, and the positive one must come out of the formula. The square root of a negative number can no longer be "set aside". Nor is this an unlucky example: whenever a cubic has three distinct real roots, the quantity under the square root in $w$ is **always** negative. This case became known as the *casus irreducibilis*.
+
+## Bombelli's idea
+
+Rafael Bombelli, in his *L'Algebra* (1572), took the bold step ([MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Bombelli/)). He treated $\sqrt{-1}$ as a new number that obeys the usual rules of algebra together with the rule $(\sqrt{-1})^2 = -1$. In today's notation $\sqrt{-121} = 11i$, and we look for a number $a + bi$ with $(a + bi)^3 = 2 + 11i$. Expanding:
+
+$$
+(a + bi)^3 = (a^3 - 3ab^2) + (3a^2 b - b^3)\, i .
+$$
+
+Trying $a = 2$, $b = 1$: $8 - 6 = 2$ and $12 - 1 = 11$. So $(2 + i)^3 = 2 + 11i$, and in the same way $(2 - i)^3 = 2 - 11i$. Therefore
+
+$$
+x = (2 + i) + (2 - i) = 4 .
+$$
+
+The imaginary parts cancel and exactly the root we knew is left. For the first time, a computation with "impossible" numbers produced a correct real result that the formula could not reach any other way.
+
+One detail: every non-zero complex number has **three** cube roots. The numbers $u$ and $v$ are not chosen independently; they must satisfy $uv = p/3 = 5$. Indeed, $(2 + i)(2 - i) = 5$. The other two pairs give the other two roots, as you will see in the interactive below.
+
+## Checking in R
+
+R handles complex numbers with no extra packages. `^(1/3)` returns the principal cube root:
+
+```{r}
+#| label: bombelli
+z <- complex(real = 2, imaginary = 11)
+z^(1/3)
+(2 + 1i)^3
+```
+
+Cardano's formula as a function. We compute $v$ from $v = p/(3u)$, so that the pair $u, v$ always matches:
+
+```{r}
+#| label: cardano
+cardano <- function(p, q) {
+  w <- sqrt(as.complex((q / 2)^2 - (p / 3)^3))
+  u <- (q / 2 + w)^(1/3)
+  # the three cube roots: u, u·ω, u·ω²
+  u <- u * exp(2i * pi * (0:2) / 3)
+  u + p / (3 * u)
+}
+round(cardano(15, 4), 10)
+```
+
+We get $4$ and $-2 \pm \sqrt{3} \approx$ `r fmt(-2 + sqrt(3), 4)` and `r fmt(-2 - sqrt(3), 4)`, all with zero imaginary part. The built-in `polyroot()` (coefficients from the constant term up) agrees:
+
+```{r}
+#| label: polyroot
+round(polyroot(c(-4, -15, 0, 1)), 10)
+```
+
+## Try it
+
+Change $p$ and $q$ in $x^3 = px + q$, or pick one of the ready-made examples. On the left you see the graph of $x^3 - px - q$ and its real roots. On the right, in the complex plane, the three cube roots $u$ (blue), the matching $v = p/(3u)$ (orange) and the sums $u + v$ (green).
+
+::: {.ix-panel}
+::: {.ix-title}
+Cardano's formula in the complex plane
+:::
+
+```{ojs}
+//| echo: false
+viewof p1 = Inputs.range([-12, 30], {step: 0.5, value: 15, label: "p"})
+viewof q1 = Inputs.range([-40, 40], {step: 0.5, value: 4, label: "q"})
+presets1 = {
+  const set = (p, q) => {
+    const vp = viewof p1, vq = viewof q1;
+    vp.value = p; vp.dispatchEvent(new Event("input", {bubbles: true}));
+    vq.value = q; vq.dispatchEvent(new Event("input", {bubbles: true}));
+  };
+  const b = (txt, p, q) => { const el = html`<button>${txt}</button>`; el.onclick = () => set(p, q); return el; };
+  return html`<div>Examples: ${b("x³ = 15x + 4 (Bombelli)", 15, 4)} ${b("x³ = 6x + 40", 6, 40)} ${b("x³ = 12x + 16", 12, 16)}</div>`;
+}
+viewof k1 = Inputs.radio(new Map([["u₀ (principal)", 0], ["u₁ = u₀ω", 1], ["u₂ = u₀ω²", 2]]), {label: "Cube root", value: 0})
+```
+
+```{ojs}
+//| echo: false
+sol1 = {
+  const D = (q1 / 2) ** 2 - (p1 / 3) ** 3;
+  const w = D >= 0 ? C(Math.sqrt(D), 0) : C(0, Math.sqrt(-D));
+  let U = cadd(C(q1 / 2, 0), w);
+  // if q/2 + w = 0, take the other sign of w
+  if (cabs(U) < 1e-12) U = csub(C(q1 / 2, 0), w);
+  const zero = cabs(U) < 1e-12;
+  const u0 = zero ? C(0, 0) : cpolar(Math.cbrt(cabs(U)), carg(U) / 3);
+  const roots = [0, 1, 2].map(k => {
+    const u = cmul(u0, cpolar(1, 2 * Math.PI * k / 3));
+    const v = zero ? C(0, 0) : cdiv(C(p1 / 3, 0), u);
+    return {k, u, v, x: cadd(u, v)};
+  });
+  return {D, w, U, roots};
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const W = 320, H = 260, pad = 22;
+  const f = x => x ** 3 - p1 * x - q1;
+  const reals = sol1.roots.filter(r => Math.abs(r.x.im) < 1e-7).map(r => r.x.re);
+  const R = Math.max(2, 1.3 * Math.max(...sol1.roots.map(r => Math.abs(r.x.re))));
+  const xs = d3.range(-R, R + 1e-9, R / 200);
+  const Y = Math.max(5, 1.1 * Math.max(...xs.map(x => Math.abs(f(x)))));
+  const sx = d3.scaleLinear([-R, R], [pad, W - 8]), sy = d3.scaleLinear([-Y, Y], [H - pad, 8]);
+  const g1 = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).style("width", "100%").style("max-width", W + "px");
+  g1.append("g").attr("transform", `translate(0,${sy(0)})`).call(d3.axisBottom(sx).ticks(5)).call(s => s.selectAll("text").attr("font-size", 9));
+  g1.append("g").attr("transform", `translate(${sx(0)},0)`).call(d3.axisLeft(sy).ticks(4)).call(s => s.selectAll("text").attr("font-size", 9));
+  g1.append("path").attr("d", d3.line().x(x => sx(x)).y(x => sy(f(x)))(xs))
+    .attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 2);
+  const sel = sol1.roots[k1], selReal = Math.abs(sel.x.im) < 1e-7;
+  reals.forEach(r => g1.append("circle").attr("cx", sx(r)).attr("cy", sy(0)).attr("r", selReal && Math.abs(r - sel.x.re) < 1e-7 ? 6.5 : 4.5)
+    .attr("fill", selReal && Math.abs(r - sel.x.re) < 1e-7 ? "#59a14f" : "#fff").attr("stroke", "#59a14f").attr("stroke-width", 2));
+
+  // complex plane, equal scales
+  const S = 260, c = S / 2;
+  const M = 1.2 * Math.max(1, ...sol1.roots.flatMap(r => [cabs(r.u), cabs(r.v), cabs(r.x)]));
+  const sc = (c - 10) / M, X = z => c + sc * z.re, Yc = z => c - sc * z.im;
+  const g2 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g2.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#bbb");
+  g2.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#bbb");
+  g2.append("text").attr("x", S - 4).attr("y", c - 4).attr("text-anchor", "end").attr("font-size", 10).attr("fill", "#777").text("Re");
+  g2.append("text").attr("x", c + 4).attr("y", 11).attr("font-size", 10).attr("fill", "#777").text("Im");
+  g2.append("circle").attr("cx", c).attr("cy", c).attr("r", sc * cabs(sol1.roots[0].u)).attr("fill", "none").attr("stroke", "#9ecae1").attr("stroke-dasharray", "3,3");
+  // parallelogram for the selected root
+  const o = C(0, 0);
+  [[o, sel.u], [o, sel.v], [sel.u, sel.x], [sel.v, sel.x]].forEach(([a, b]) =>
+    g2.append("line").attr("x1", X(a)).attr("y1", Yc(a)).attr("x2", X(b)).attr("y2", Yc(b)).attr("stroke", "#888").attr("stroke-dasharray", "2,2"));
+  sol1.roots.forEach(r => {
+    const on = r.k === k1, rad = on ? 6 : 4;
+    g2.append("circle").attr("cx", X(r.u)).attr("cy", Yc(r.u)).attr("r", rad).attr("fill", "#4e79a7").attr("opacity", on ? 1 : 0.45);
+    g2.append("circle").attr("cx", X(r.v)).attr("cy", Yc(r.v)).attr("r", rad).attr("fill", "#f28e2b").attr("opacity", on ? 1 : 0.45);
+    g2.append("circle").attr("cx", X(r.x)).attr("cy", Yc(r.x)).attr("r", rad).attr("fill", "#59a14f").attr("opacity", on ? 1 : 0.45);
+  });
+
+  const n = (x, d = 3) => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const D = sol1.D;
+  const msg = Math.abs(D) < 1e-9
+    ? "The quantity under the square root is 0: the equation has a double root and all roots are real."
+    : D < 0
+    ? `The quantity under the square root is negative, so w = ${cfmt(sol1.w)} is imaginary. And yet all three sums u + v land on the real axis: three real roots.`
+    : `The quantity under the square root is positive: one real root (where the curve crosses the axis). The other two roots are complex conjugates.`;
+  return html`<div class="ix-row"><div>${g1.node()}<div class="ix-note" style="text-align:center">Graph of x³ − px − q</div></div>
+    <div>${g2.node()}<div class="ix-note" style="text-align:center">Complex plane: <b style="color:#4e79a7">● u</b> &nbsp;<b style="color:#d9761b">● v</b> &nbsp;<b style="color:#3d8a35">● u + v</b></div></div></div>
+    <table class="ix-tbl">
+      <tr><td>(q/2)² − (p/3)³</td><td><b>${n(D)}</b></td></tr>
+      <tr><td>u³ = q/2 + w</td><td><b>${cfmt(sol1.U)}</b></td></tr>
+      <tr><td>u (${["principal", "u₀ω", "u₀ω²"][k1]})</td><td><b style="color:#4e79a7">${cfmt(sel.u)}</b></td></tr>
+      <tr><td>v = p / (3u)</td><td><b style="color:#d9761b">${cfmt(sel.v)}</b></td></tr>
+      <tr><td>x = u + v</td><td><b style="color:#3d8a35">${cfmt(sel.x)}</b></td></tr>
+      <tr><td>Check: x³ − px − q</td><td><b>${cfmt(csub(csub(cmul(sel.x, cmul(sel.x, sel.x)), C(p1 * sel.x.re, p1 * sel.x.im)), C(q1, 0)), 6)}</b></td></tr>
+    </table>
+    <div class="ix-note">${msg}</div>`;
+}
+```
+:::
+
+With Bombelli's example, select the three cube roots in turn. The blue $u$ and orange $v$ are always conjugate pairs, mirror images in the real axis, which is why their sum is real: $4$, $-2 - \sqrt{3}$ and $-2 + \sqrt{3}$. Then press "x³ = 6x + 40": now $w$ is real, the curve crosses the axis once, and two of the green points leave the real axis.
+
+## Summary
+
+- Square roots of negative numbers were not forced on mathematicians by $x^2 = -1$, which simply has no real solution, but by cubic equations.
+- Cardano's formula writes the solution of $x^3 = px + q$ as $u + v$, where $u^3, v^3$ are the roots of $t^2 - qt + (p/3)^3 = 0$.
+- When the equation has three distinct real roots, the formula necessarily passes through the square root of a negative number (*casus irreducibilis*).
+- Bombelli showed that if we treat $\sqrt{-1}$ as a number, the computation ends at the correct real root: $(2 + i) + (2 - i) = 4$.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz1 = [
+  {q: "Why could Cardano ignore the \"solutions\" 5 ± √−15 of the problem \"sum 10, product 40\"?",
+   opts: ["Because no pair of real numbers has sum 10 and product 40", "Because the equation is cubic", "Because he made an arithmetic mistake", "Because the solutions are negative numbers"], ans: 0,
+   why: "If x + y = 10, then xy = x(10 − x) ≤ 25. The problem has no real solution, so nothing forced him to accept √−15."},
+  {q: "For x³ = 15x + 4, what is (q/2)² − (p/3)³?",
+   opts: ["121", "−121", "−11", "0"], ans: 1,
+   why: "(4/2)² − (15/3)³ = 4 − 125 = −121, so w = √−121 = 11i."},
+  {q: "What is (2 + i)³?",
+   opts: ["8 + i", "2 − 11i", "2 + 11i", "14 + 11i"], ans: 2,
+   why: "(2 + i)³ = (2³ − 3·2·1²) + (3·2²·1 − 1³)i = 2 + 11i."},
+  {q: "When must Cardano's formula pass through the square root of a negative number?",
+   opts: ["When the equation has one real root", "When q < 0", "When the equation has three distinct real roots", "Never"], ans: 2,
+   why: "This is the casus irreducibilis. Try it in the interactive: with three crossings of the axis, the quantity under the square root is negative."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  quiz1.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${o}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz1.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${item.q}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Solve $x^3 = 6x + 40$ with Cardano's formula and show that $\sqrt[3]{20 + 14\sqrt{2}} = 2 + \sqrt{2}$.
+
+**3.** For $x^3 = 15x + 4$, with $\omega = -\tfrac{1}{2} + \tfrac{\sqrt{3}}{2}i$, show that $u = (2 + i)\,\omega$ and $v = (2 - i)\,\bar\omega$ satisfy $uv = 5$ and that $u + v = -2 - \sqrt{3}$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. Here $(q/2)^2 - (p/3)^3 = 400 - 8 = 392$, so $w = \sqrt{392} = 14\sqrt{2}$ and $x = \sqrt[3]{20 + 14\sqrt{2}} + \sqrt[3]{20 - 14\sqrt{2}}$. Since $(2 + \sqrt{2})^3 = 8 + 12\sqrt{2} + 12 + 2\sqrt{2} = 20 + 14\sqrt{2}$, and likewise $(2 - \sqrt{2})^3 = 20 - 14\sqrt{2}$, we get $x = 4$. In R: `round(cardano(6, 40), 10)`.
+3. Since $\omega\bar\omega = |\omega|^2 = 1$, we have $uv = (2 + i)(2 - i) = 5$. Also $v = \bar u$, so $u + v = 2\operatorname{Re}(u)$. With $(2 + i)\omega = (-1 - \tfrac{\sqrt{3}}{2}) + (\sqrt{3} - \tfrac{1}{2})i$, we get $u + v = -2 - \sqrt{3}$.
+:::
+
+Further reading: [A Short History of Complex Numbers](https://www.math.uri.edu/~merino/spring06/mth562/ShortHistoryComplexNumbers2006.pdf) (O. Merino, University of Rhode Island).
+
+---
+
+**Next post:** *From Descartes to Hamilton: how the "imaginary" acquired a geometry.*
+
+```{ojs}
+//| echo: false
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re ** 2 + b.im ** 2; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+carg = a => Math.atan2(a.im, a.re)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

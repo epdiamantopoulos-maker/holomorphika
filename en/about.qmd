@@ -1,0 +1,35 @@
+---
+title: "About"
+toc: false
+---
+
+**Holomorphika** is a blog about Complex Analysis, written for students, engineers and anyone who wants to understand what complex numbers and complex functions actually *do*, rather than just apply formulas.
+
+## Why "Holomorphika"?
+
+The word **holomorphic** comes from the Greek *holos* ("whole") and *morphē* ("form"). A function is holomorphic when it has a derivative at every point of an open set in the complex plane. This seemingly modest requirement has striking consequences: a holomorphic function has derivatives of every order, expands into a power series, and is completely determined inside a closed curve by its values on that curve. All of Complex Analysis is built around this idea.
+
+## How it is organised
+
+The posts follow the structure of a university course in complex functions: from the history of $i$ and arithmetic in $\mathbb{C}$, through the elementary complex functions, the derivative and the Cauchy–Riemann equations, contour integrals, Laurent series and residues, to the Fourier and Laplace transforms. Each post combines:
+
+- intuition and rigorous definitions,
+- **interactive** elements to *see* complex functions and experiment with them,
+- **R** examples with code you can run,
+- review questions.
+
+## Who writes it
+
+The content is based on the teaching material of **Epameinondas Diamantopoulos**, who teaches Complex Functions at the Department of Electrical and Computer Engineering, Democritus University of Thrace, Greece.
+
+AI assistance is used to draft the posts, code and interactive elements. Every post is reviewed and approved by the author before publication.
+
+For Probability and Statistics, see the sister blog [Stochastika](https://www.stochastika.com/en/).
+
+## Follow new posts
+
+New posts appear every Tuesday and Thursday. To follow them, add the [RSS feed](index.xml) (`https://www.holomorphika.com/en/index.xml`) to a feed reader such as Feedly or Inoreader, or see the [Subscribe via RSS](subscribe.qmd) page, also linked from the <i class="bi bi-rss"></i> icon at the top right.
+
+## Contact
+
+For comments, corrections or topic suggestions: [info@holomorphika.com](mailto:info@holomorphika.com)

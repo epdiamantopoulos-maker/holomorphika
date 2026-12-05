@@ -1,0 +1,42 @@
+---
+title: "Holomorphika"
+lang: el
+toc: false
+page-layout: article
+title-block-banner: false
+include-in-header: assets/lang-detect.html
+listing:
+  - id: latest-el
+    contents: el/posts
+    sort: "date desc"
+    type: grid
+    max-items: 3
+    fields: [title, date, description]
+  - id: latest-en
+    contents: en/posts
+    sort: "date desc"
+    type: grid
+    max-items: 3
+    fields: [title, date, description]
+---
+
+::: {.st-hero}
+<img src="assets/logo.svg" alt="" width="72" height="72">
+
+**Ολόμορφος:** από το «όλος» και τη «μορφή». Έτσι λέγονται οι συναρτήσεις που έχουν παράγωγο στο μιγαδικό επίπεδο.
+Μιγαδική Ανάλυση με διαδραστικά παραδείγματα και R.
+
+*Complex Analysis with interactive examples and R.*
+
+[Ελληνικά](el/index.qmd){.btn .btn-primary .btn-lg} [English](en/index.qmd){.btn .btn-outline-primary .btn-lg}
+:::
+
+## Νέα άρθρα
+
+::: {#latest-el}
+:::
+
+## Latest posts
+
+::: {#latest-en}
+:::

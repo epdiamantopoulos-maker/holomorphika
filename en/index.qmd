@@ -1,0 +1,18 @@
+---
+title: "Holomorphika"
+subtitle: "Complex Analysis, step by step, with interactive examples and R"
+listing:
+  contents: posts
+  sort: "date desc"
+  type: default
+  fields: [date, title, categories, description, image]
+  categories: true
+  sort-ui: false
+  filter-ui: true
+  # μόνο τίτλος, περιγραφή και εικόνα: για Facebook/LinkedIn και προγράμματα RSS
+  feed:
+    type: metadata
+page-layout: full
+title-block-banner: false
+toc: false
+---
