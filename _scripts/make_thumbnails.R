@@ -62,6 +62,16 @@ thumbs[["complex-arithmetic"]] <- function() {
   points(c(-2.4, 0.7, 2.6), c(0, 0, 0), pch = 19, cex = 3.2, col = col["green"])
 }
 
+thumbs[["complex-plane"]] <- function() {
+  plane(c(-4.2, 4.2), c(-2.5, 2.5))
+  t <- seq(0, 2 * pi, length.out = 300)
+  polygon(3 * cos(t), sqrt(5) * sin(t), col = a(col["teal"], 0.18), border = col["blue"], lwd = 5)
+  points(c(-2, 2), c(0, 0), pch = 19, cex = 3, col = col["orange"])
+  p <- complex(real = 3 * cos(1.1), imaginary = sqrt(5) * sin(1.1))
+  segments(c(-2, 2), 0, Re(p), Im(p), col = col["orange"], lwd = 4, lty = 2)
+  points(Re(p), Im(p), pch = 19, cex = 3.2, col = col["green"])
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))
