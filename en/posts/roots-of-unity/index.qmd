@@ -1,0 +1,278 @@
+---
+title: "Roots of unity and n-th roots: regular polygons on the circle"
+description: "In ℂ every non-zero number has exactly n n-th roots, and they form a regular polygon. Square roots via a system of equations, roots of unity and the general formula, with an interactive where you drag z₀ and see its roots."
+date: 2027-01-07
+image: thumbnail.png
+categories: [Complex numbers, Algebra, R, Interactive]
+keywords: [roots of unity, n-th roots of a complex number, square root of a complex number, regular polygon, primitive roots, de Moivre's formula, z^n = 1, z^4 = -1]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d), fixed = TRUE)
+```
+
+In the [previous post](../polar-form-euler/index.qmd) we saw that raising to a power multiplies arguments. Now we go the other way: we look for numbers $w$ with $w^n = z$. In $\mathbb{R}$ the equation $x^n = a$ has at most two solutions. In $\mathbb{C}$ it **always has exactly $n$**, and they are the vertices of a regular polygon.
+
+## Square roots via a system
+
+Recall from the post on [arithmetic in ℂ](../complex-arithmetic/index.qmd) that the square root is a **set**: $\sqrt{z} = \{\, w \in \mathbb{C} : w^2 = z \,\}$. One way to compute it is to set $w = \alpha + \beta i$ and equate real and imaginary parts.
+
+*Example:* $\sqrt{9 + 40i}$. From $(\alpha + \beta i)^2 = 9 + 40i$ we get
+
+$$
+\alpha^2 - \beta^2 = 9, \qquad 2\alpha\beta = 40 .
+$$
+
+A trick that speeds things up: moduli also give $\alpha^2 + \beta^2 = |9 + 40i| = \sqrt{81 + 1600} = 41$. Adding and subtracting, $\alpha^2 = 25$ and $\beta^2 = 16$. Since $2\alpha\beta = 40 > 0$, $\alpha$ and $\beta$ have the same sign:
+
+$$
+\sqrt{9 + 40i} = \{\, 5 + 4i,\ -5 - 4i \,\} = \pm(5 + 4i).
+$$
+
+In the same way $\sqrt{1} = \pm 1$, as expected. For $\sqrt{i}$, though, and even more so for cube roots, the polar form is much faster.
+
+## n-th roots
+
+**Definition.** For $z \in \mathbb{C}$ and $n \in \mathbb{N}$:
+
+$$
+\sqrt[n]{z} = \{\, w \in \mathbb{C} : w^n = z \,\}.
+$$
+
+Let $z_0 = r_0 e^{i\theta}$ with $r_0 > 0$ and $\theta = \operatorname{Arg} z_0$, and let $w = \rho\, e^{i\varphi}$. The equation $w^n = z_0$ reads $\rho^n e^{in\varphi} = r_0 e^{i\theta}$. By equality in polar form:
+
+- **moduli:** $\rho^n = r_0$, so $\rho = \sqrt[n]{r_0}$ (the positive real root),
+- **arguments:** $n\varphi = \theta + 2\kappa\pi$, so $\varphi = \dfrac{\theta + 2\kappa\pi}{n}$, $\kappa \in \mathbb{Z}$.
+
+For $\kappa = 0, 1, \dots, n - 1$ the angles are different. For $\kappa = n$ we get back the angle of $\kappa = 0$, increased by $2\pi$. Hence:
+
+$$
+\boxed{\ \sqrt[n]{z_0} = \left\{ \sqrt[n]{r_0}\; e^{\,i\,\frac{\theta + 2\kappa\pi}{n}} \ :\ \kappa = 0, 1, \dots, n - 1 \right\}\ }
+$$
+
+Every $z_0 \ne 0$ has **exactly $n$** distinct $n$-th roots. They all have the same modulus, so they lie on a circle of radius $\sqrt[n]{r_0}$. Their angles are $2\pi/n$ apart, so **they form a regular $n$-gon**. This agrees with the [Fundamental Theorem of Algebra](../complex-arithmetic/index.qmd): the polynomial $w^n - z_0$ has degree $n$.
+
+*Example:* $z^4 = -1$. Here $-1 = e^{i\pi}$, so $r_0 = 1$, $\theta = \pi$ and
+
+$$
+z_\kappa = e^{\,i\,\frac{\pi + 2\kappa\pi}{4}}, \quad \kappa = 0, 1, 2, 3 \quad\Longrightarrow\quad z = \frac{\sqrt{2}}{2}(\pm 1 \pm i).
+$$
+
+The four roots are the vertices of a square, rotated by $45°$.
+
+## Roots of unity
+
+**Definition.** $z$ is a **root of unity** if $z^n = 1$ for some $n \in \mathbb{N}$.
+
+Since $|z|^n = |z^n| = 1$, a root of unity necessarily has modulus 1, i.e. it lies on the unit circle. From the general formula with $z_0 = 1$ ($r_0 = 1$, $\theta = 0$), the set of $n$-th roots of unity is
+
+$$
+U_n = \left\{ e^{2\kappa\pi i/n} : \kappa = 0, 1, \dots, n - 1 \right\} = \left\{ \cos\tfrac{2\kappa\pi}{n} + i\sin\tfrac{2\kappa\pi}{n} \right\}.
+$$
+
+Writing $\omega = e^{2\pi i/n}$, we have $U_n = \{1, \omega, \omega^2, \dots, \omega^{n-1}\}$: each root is obtained from the previous one by a rotation of $2\pi/n$. For example, $U_4 = \{1, i, -1, -i\}$ and $U_3 = \left\{1,\ -\tfrac12 + \tfrac{\sqrt3}{2}i,\ -\tfrac12 - \tfrac{\sqrt3}{2}i\right\}$. We had already met $U_3$, without this name, in the [post on Cardano](../cardano-bombelli/index.qmd).
+
+Two useful observations:
+
+- **The roots of a number are one of its roots times the roots of unity.** If $w_0$ is one $n$-th root of $z_0$, then all of them are $w_0, w_0\omega, \dots, w_0\omega^{n-1}$. In the formula, $\sqrt[n]{z_0} = w_0 \cdot U_n$.
+- **The $n$-th roots of unity sum to $0$** for $n \ge 2$. By the geometric series formula, $1 + \omega + \dots + \omega^{n-1} = \dfrac{\omega^n - 1}{\omega - 1} = 0$. Geometrically: the centre of mass of a regular polygon is its centre.
+
+When is an $n$-th root of unity also an $m$-th root? If $z = e^{2\kappa\pi i/n}$, then $z^m = e^{2\kappa m\pi i/n} = 1$ if and only if $n$ divides $\kappa m$. In particular, **every** element of $U_n$ belongs to $U_m$ if and only if $n$ divides $m$. For example $U_4 \subset U_8$, since 4 divides 8. The roots that do **not** belong to any smaller $U_d$, namely those with $\gcd(\kappa, n) = 1$, are called **primitive**. The powers of a primitive root run through all of $U_n$.
+
+## Try it
+
+Drag $z_0$ (orange) and change $n$. The blue points are the $n$-th roots of $z_0$. With the "z₀ = 1" button you see the roots of unity: the primitive ones have a green outline.
+
+::: {.ix-panel}
+::: {.ix-title}
+The n-th roots of z₀
+:::
+
+```{ojs}
+//| echo: false
+viewof n6 = Inputs.range([2, 12], {step: 1, value: 5, label: "n"})
+```
+
+```{ojs}
+//| echo: false
+state6 = ({z0: C(1.2, 0.9)})
+```
+
+```{ojs}
+//| echo: false
+{
+  const S = 330, c = S / 2, R = 2.2, sc = (c - 8) / R, X = z => c + sc * z.re, Y = z => c - sc * z.im;
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px").style("touch-action", "none");
+  svg.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#bbb");
+  svg.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#bbb");
+  svg.append("circle").attr("cx", c).attr("cy", c).attr("r", sc).attr("fill", "none").attr("stroke", "#ddd");
+  const layer = svg.append("g"), info = html`<div></div>`;
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const n = v => v.toLocaleString("en-GB", {maximumFractionDigits: 3}).replace("-", "−");
+  function draw() {
+    layer.selectAll("*").remove();
+    const z0 = state6.z0, r0 = cabs(z0), th = carg(z0), rho = Math.pow(r0, 1 / n6);
+    const roots = d3.range(n6).map(k => cpolar(rho, (th + 2 * Math.PI * k) / n6));
+    const unity = Math.abs(z0.re - 1) < 1e-9 && Math.abs(z0.im) < 1e-9;
+    layer.append("circle").attr("cx", c).attr("cy", c).attr("r", rho * sc).attr("fill", "none").attr("stroke", "#9ecae1").attr("stroke-dasharray", "3,3");
+    layer.append("polygon").attr("points", roots.map(p => `${X(p)},${Y(p)}`).join(" ")).attr("fill", "#4e79a7").attr("fill-opacity", 0.08).attr("stroke", "#4e79a7").attr("stroke-width", 1.5);
+    roots.forEach((p, k) => {
+      const prim = unity && gcd(k, n6) === 1;
+      layer.append("circle").attr("cx", X(p)).attr("cy", Y(p)).attr("r", prim ? 8 : 6).attr("fill", "#4e79a7").attr("stroke", prim ? "#59a14f" : "none").attr("stroke-width", 3);
+      layer.append("text").attr("x", X(p) + (p.re >= 0 ? 9 : -9)).attr("y", Y(p) + (p.im >= 0 ? -6 : 14)).attr("text-anchor", p.re >= 0 ? "start" : "end").attr("font-size", 10).attr("fill", "#2c5a8a").text("w" + String(k).split("").map(d => "₀₁₂₃₄₅₆₇₈₉"[+d]).join(""));
+    });
+    layer.append("circle").attr("cx", X(z0)).attr("cy", Y(z0)).attr("r", 9).attr("fill", "#f28e2b").attr("stroke", "#fff").attr("stroke-width", 2).attr("data-key", "z0").style("cursor", "grab")
+      .call(d3.drag().on("drag", ev => { let q = C((ev.x - c) / sc, (c - ev.y) / sc); const m = cabs(q); if (m > 2) q = C(2 * q.re / m, 2 * q.im / m); if (m < 0.05) return; state6.z0 = q; draw(); }));
+    layer.append("text").attr("x", X(z0) + 11).attr("y", Y(z0) - 8).attr("font-size", 13).attr("font-weight", 600).attr("fill", "#c0702a").text("z₀");
+    const sum = roots.reduce((s, p) => cadd(s, p), C(0, 0));
+    const nprim = d3.range(n6).filter(k => gcd(k, n6) === 1).length;
+    info.innerHTML = `<table class="ix-tbl">
+      <tr><td>z₀</td><td><b style="color:#c0702a">${cfmt(z0, 2)}</b></td></tr>
+      <tr><td>|z₀|, Arg z₀</td><td>${n(r0)}, ${n(th)}</td></tr>
+      <tr><td>radius ⁿ√|z₀|</td><td>${n(rho)}</td></tr>
+      <tr><td>angle between roots</td><td>2π/${n6} = ${n(360 / n6)}°</td></tr>
+      <tr><td>w₀ = principal root</td><td><b style="color:#2c5a8a">${cfmt(roots[0], 3)}</b></td></tr>
+      <tr><td>sum of roots</td><td>${cfmt(sum, 3)}</td></tr></table>
+      <div class="ix-note">${unity ? `Roots of unity U<sub>${n6}</sub>: the ${nprim} primitive ones (green outline) are those with gcd(k, ${n6}) = 1.` : `Each root is obtained from the previous one by a rotation of 2π/${n6}. Move z₀ around 0 and watch the roots turn ${n6} times more slowly.`}</div>`;
+  }
+  draw();
+  const one = html`<button>z₀ = 1</button>`; one.onclick = () => { state6.z0 = C(1, 0); draw(); };
+  const m1 = html`<button>z₀ = −1</button>`; m1.onclick = () => { state6.z0 = C(-1, 0); draw(); };
+  const ii = html`<button>z₀ = i</button>`; ii.onclick = () => { state6.z0 = C(0, 1); draw(); };
+  return html`<div class="ix-row"><div style="flex:0 1 340px">${svg.node()}</div><div>${info}<div style="margin-top:6px">${one} ${m1} ${ii}</div></div></div>`;
+}
+```
+:::
+
+With "z₀ = −1" and $n = 4$ you see the square of the example. With "z₀ = 1" and $n = 6$ only two roots are primitive, $e^{\pm i\pi/3}$. The others already belong to $U_2$ or $U_3$. Notice also that the roots always sum to $0$, whatever $z_0$ is.
+
+## Careful with the rules for roots
+
+Because the root is a set, the familiar rules from $\mathbb{R}$ need care. If by $\sqrt{\ }$ we mean one specific value, the **principal** one (with argument $\operatorname{Arg} z / 2$, as R computes it), then the rule $\sqrt{zw} = \sqrt{z}\sqrt{w}$ does **not** hold in general. We have already seen this with $z = w = -1$: the principal $\sqrt{-1}$ is $i$, so $\sqrt{-1}\sqrt{-1} = -1$, while $\sqrt{(-1)(-1)} = \sqrt{1} = 1$. For principal values the equality holds when $\operatorname{Arg} z + \operatorname{Arg} w \in (-\pi, \pi]$, e.g. when one of the two is a positive real number. If, however, we read roots as **sets** of two values, the equality $\sqrt{zw} = \sqrt{z}\,\sqrt{w}$ always holds: both sides are $\{w_0, -w_0\}$ for any value $w_0$.
+
+## Checking in R
+
+The sixth roots of unity from the formula and from `polyroot()`, and their sum:
+
+```{r}
+#| label: unity
+n <- 6
+U <- exp(2i * pi * (0:(n - 1)) / n)
+round(U, 4)
+p <- polyroot(c(-1, 0, 0, 0, 0, 0, 1))
+# sort by angle in [0, 2π)
+round(p[order(round(Arg(p), 10) %% (2 * pi))], 4)
+round(sum(U), 12)
+```
+
+A function for all $n$-th roots, and the check for $z^4 = -1$:
+
+```{r}
+#| label: nth-roots
+nth_roots <- function(z0, n) {
+  Mod(z0)^(1 / n) * exp(1i * (Arg(z0) + 2 * pi * (0:(n - 1))) / n)
+}
+w <- nth_roots(-1, 4)
+round(w, 4)
+round(w^4, 10)
+```
+
+R's `sqrt()` gives the principal square root, and here is the counterexample to the product rule:
+
+```{r}
+#| label: principal
+sqrt(9 + 40i)
+sqrt(as.complex(-1)) * sqrt(as.complex(-1))
+sqrt(as.complex((-1) * (-1)))
+```
+
+## Summary
+
+- For $z_0 = r_0 e^{i\theta} \ne 0$, the $n$-th roots are $\sqrt[n]{r_0}\, e^{i(\theta + 2\kappa\pi)/n}$, $\kappa = 0, \dots, n - 1$: exactly $n$ numbers, the vertices of a regular $n$-gon.
+- The roots of unity are $U_n = \{1, \omega, \dots, \omega^{n-1}\}$ with $\omega = e^{2\pi i/n}$, and they sum to $0$.
+- All roots of $z_0$ are one of its roots times the elements of $U_n$. $U_n \subseteq U_m$ if and only if $n$ divides $m$.
+- Rules such as $\sqrt{zw} = \sqrt{z}\sqrt{w}$ hold for sets of roots, but not in general for principal values.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz6 = [
+  {q: "How many distinct solutions does z⁵ = 3 + 4i have in ℂ?",
+   opts: ["1", "2", "5", "Infinitely many"], ans: 2,
+   why: "Every non-zero complex number has exactly n n-th roots: here 5, at the vertices of a regular pentagon."},
+  {q: "On which circle do the cube roots of 8i lie?",
+   opts: ["|z| = 8", "|z| = 2", "|z| = 8/3", "|z| = 1"], ans: 1,
+   why: "They all have modulus ∛|8i| = ∛8 = 2."},
+  {q: "Which of these is NOT a root of z⁴ = −1?",
+   opts: ["(1 + i)/√2", "(−1 + i)/√2", "i", "(1 − i)/√2"], ans: 2,
+   why: "i⁴ = 1, not −1. The roots of z⁴ = −1 are (±1 ± i)/√2."},
+  {q: "What is the correct relation between U₃ and U₆?",
+   opts: ["U₆ ⊂ U₃", "U₃ ⊂ U₆", "U₃ ∩ U₆ = {1}", "None of these"], ans: 1,
+   why: "3 divides 6, so every cube root of unity is also a sixth root: if z³ = 1, then z⁶ = (z³)² = 1."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  quiz6.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${o}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz6.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${item.q}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Compute $\sqrt{i}$ in two ways: with the system for $\alpha, \beta$ and with the polar form.
+
+**3.** Find $\sqrt[3]{1}$ and $\sqrt[3]{i}$.
+
+**4.** Show that every 4th root of unity is also an 8th root. Does the converse hold?
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. With the system: $\alpha^2 - \beta^2 = 0$, $2\alpha\beta = 1$ and $\alpha^2 + \beta^2 = |i| = 1$, so $\alpha^2 = \beta^2 = 1/2$, with $\alpha, \beta$ of the same sign. With the polar form: $i = e^{i\pi/2}$, so the roots are $e^{i\pi/4}$ and $e^{i5\pi/4}$. Both ways give $\sqrt{i} = \pm\frac{\sqrt{2}}{2}(1 + i)$.
+3. $\sqrt[3]{1} = U_3 = \{1,\ -\tfrac12 \pm \tfrac{\sqrt3}{2}i\}$. For $\sqrt[3]{i}$, with $i = e^{i\pi/2}$: $e^{i\pi/6}$, $e^{i5\pi/6}$ and $e^{i3\pi/2}$, i.e. $\tfrac{\sqrt3}{2} + \tfrac12 i$, $-\tfrac{\sqrt3}{2} + \tfrac12 i$ and $-i$. Check it in the interactive with "z₀ = i" and $n = 3$.
+4. If $z^4 = 1$, then $z^8 = (z^4)^2 = 1$, so $U_4 \subset U_8$. The converse fails: $e^{i\pi/4}$ is an 8th root of unity, but $(e^{i\pi/4})^4 = e^{i\pi} = -1 \ne 1$.
+:::
+
+---
+
+**Next post:** *The complex logarithm: infinitely many values, the principal branch and i^i.*
+
+```{ojs}
+//| echo: false
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+cabs = a => Math.hypot(a.re, a.im)
+carg = a => Math.atan2(a.im, a.re)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

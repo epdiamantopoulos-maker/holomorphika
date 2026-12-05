@@ -83,6 +83,16 @@ thumbs[["polar-form-euler"]] <- function() {
   points(-1, 0, pch = 19, cex = 3, col = col["green"])
 }
 
+thumbs[["roots-of-unity"]] <- function() {
+  plane(c(-2.1, 2.1), c(-1.4, 1.4))
+  circ(0, 1, col = a(col["blue"], 0.4), lwd = 3, lty = 2)
+  for (n in c(3, 5, 8)) {
+    w <- exp(2i * pi * (0:(n - 1)) / n) * c(0.45, 0.75, 1)[match(n, c(3, 5, 8))]
+    polygon(Re(w), Im(w), border = c(col["orange"], col["green"], col["blue"])[match(n, c(3, 5, 8))], lwd = 4, col = NA)
+    points(Re(w), Im(w), pch = 19, cex = 2.2, col = c(col["orange"], col["green"], col["blue"])[match(n, c(3, 5, 8))])
+  }
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))
