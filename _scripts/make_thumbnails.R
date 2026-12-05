@@ -72,6 +72,17 @@ thumbs[["complex-plane"]] <- function() {
   points(Re(p), Im(p), pch = 19, cex = 3.2, col = col["green"])
 }
 
+thumbs[["polar-form-euler"]] <- function() {
+  plane(c(-2.6, 2.6), c(-1.6, 1.6))
+  circ(0, 1, col = a(col["blue"], 0.5), lwd = 3, lty = 2)
+  z <- 1.08 * exp(1i * pi / 6); p <- z^(0:11)
+  t <- seq(0, 11 * pi / 6, length.out = 200); lines(1.08^(t / (pi / 6)) * cos(t), 1.08^(t / (pi / 6)) * sin(t), col = a(col["purple"], 0.6), lwd = 3)
+  points(Re(p[-1]), Im(p[-1]), pch = 19, cex = 2.4, col = col["orange"])
+  t <- seq(0, pi / 6, length.out = 30); lines(0.35 * cos(t), 0.35 * sin(t), col = col["blue"], lwd = 5)
+  arrows(0, 0, Re(z), Im(z), col = col["blue"], lwd = 7, length = 0.16)
+  points(-1, 0, pch = 19, cex = 3, col = col["green"])
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))
