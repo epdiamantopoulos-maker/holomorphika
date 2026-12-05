@@ -28,7 +28,7 @@ For Probability and Statistics, see the sister blog [Stochastika](https://www.st
 
 ## Follow new posts
 
-New posts appear every Tuesday and Thursday. To follow them, add the [RSS feed](index.xml) (`https://www.holomorphika.com/en/index.xml`) to a feed reader such as Feedly or Inoreader, or see the [Subscribe via RSS](subscribe.qmd) page, also linked from the <i class="bi bi-rss"></i> icon at the top right.
+New posts appear every Tuesday and Thursday. To follow them, add the [RSS feed](index.xml) (`https://www.holomorphika.com/en/index.xml`) to a feed reader such as Feedly or Inoreader, or see the [Subscribe via RSS](subscribe.qmd) page, also linked from the <i class="bi bi-rss"></i> icon at the top right. New posts are also shared on our [Facebook page](https://www.facebook.com/Holomorphika/).
 
 ## Contact
 
