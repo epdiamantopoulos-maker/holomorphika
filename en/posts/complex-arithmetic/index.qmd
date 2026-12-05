@@ -1,0 +1,355 @@
+---
+title: "Arithmetic in ℂ: operations, the conjugate and the Fundamental Theorem of Algebra"
+description: "The definition of the imaginary unit, powers of i, operations and the conjugate, and why in ℂ every polynomial splits into linear factors. With an interactive where the roots of a polynomial move around the plane."
+date: 2026-12-15
+image: thumbnail.png
+categories: [Complex numbers, Algebra, R, Interactive]
+keywords: [imaginary unit, powers of i, complex numbers, complex arithmetic, dividing complex numbers, complex conjugate, square root of a complex number, Fundamental Theorem of Algebra, conjugate roots, polyroot]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d), fixed = TRUE)
+```
+
+In the two [previous](../cardano-bombelli/index.qmd) [posts](../from-descartes-to-hamilton/index.qmd) we saw how complex numbers were born and how they acquired a geometry. Now we set up their arithmetic: what exactly $i$ is, how we compute, and why $\mathbb{C}$ is the "right" set in which to solve polynomial equations.
+
+## The imaginary unit
+
+**Definition.** The **imaginary unit** is the number $i$ for which
+
+$$
+i^2 = -1 .
+$$
+
+Every number of the form $\beta i$, with $\beta \in \mathbb{R}$, is called **imaginary**. Since $(-i)^2 = i^2 = -1$, the equation $x^2 = -1$ has two roots: $x = \pm i$.
+
+**Careful: we do not define $i = \sqrt{-1}$.** If we do, and apply the rule $\sqrt{a}\sqrt{b} = \sqrt{ab}$, which holds for $a, b \ge 0$, we reach a contradiction:
+
+$$
+-1 = i \cdot i = \sqrt{-1}\,\sqrt{-1} \overset{?}{=} \sqrt{(-1)(-1)} = \sqrt{1} = 1 .
+$$
+
+The error is at $\overset{?}{=}$. In $\mathbb{C}$ the square root has **two** values (as we will see below), and the product rule no longer holds.
+
+### Powers of i
+
+From $i^2 = -1$ we get $i^3 = -i$ and $i^4 = 1$, after which the powers repeat with period 4. For every $\kappa \in \mathbb{Z}$:
+
+$$
+i^{4\kappa} = 1, \qquad i^{4\kappa + 1} = i, \qquad i^{4\kappa + 2} = -1, \qquad i^{4\kappa + 3} = -i .
+$$
+
+So all we need is the remainder of the exponent divided by 4. For example, $i^{10} = i^{8 + 2} = -1$ and $i^{-1} = 1/i = -i$, because $-1 = 4 \cdot (-1) + 3$. Geometrically, as we saw in the previous post, every multiplication by $i$ is a rotation by $90°$.
+
+::: {.ix-panel}
+::: {.ix-title}
+Powers of i calculator
+:::
+
+```{ojs}
+//| echo: false
+viewof n3 = Inputs.number([-100000, 100000], {step: 1, value: 10, label: "Exponent n"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const r = ((n3 % 4) + 4) % 4, vals = ["1", "i", "−1", "−i"], pts = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  const S = 160, c = S / 2, R = 46;
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "160px");
+  svg.append("line").attr("x1", 5).attr("x2", S - 5).attr("y1", c).attr("y2", c).attr("stroke", "#bbb");
+  svg.append("line").attr("y1", 5).attr("y2", S - 5).attr("x1", c).attr("x2", c).attr("stroke", "#bbb");
+  svg.append("circle").attr("cx", c).attr("cy", c).attr("r", R).attr("fill", "none").attr("stroke", "#9ecae1").attr("stroke-dasharray", "3,3");
+  pts.forEach(([x, y], k) => {
+    svg.append("circle").attr("cx", c + R * x).attr("cy", c - R * y).attr("r", k === r ? 8 : 4).attr("fill", k === r ? "#59a14f" : "#bbb");
+    svg.append("text").attr("x", c + (R + 14) * x).attr("y", c - (R + 14) * y + 4).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", k === r ? "#3d8a35" : "#888").text(vals[k]);
+  });
+  const q = (n3 - r) / 4;
+  return html`<div class="ix-row" style="align-items:center"><div style="flex:0 0 170px">${svg.node()}</div><div>
+    <div>n = ${String(n3).replace("-", "−")} = 4 · (${String(q).replace("-", "−")}) + <b>${r}</b></div>
+    <div style="font-size:1.3em;margin-top:6px">i<sup>${String(n3).replace("-", "−")}</sup> = i<sup>${r}</sup> = <b style="color:#3d8a35">${vals[r]}</b></div></div></div>`;
+}
+```
+:::
+
+## The set of complex numbers
+
+**Definition.** Every number of the form $z = \alpha + \beta i$, with $\alpha, \beta \in \mathbb{R}$, is called a **complex number**. $\alpha = \operatorname{Re}(z)$ is the **real part** and $\beta = \operatorname{Im}(z)$ the **imaginary part**. The set of complex numbers is written $\mathbb{C}$.
+
+Every real $\alpha$ can be written $\alpha + 0i$, so $\mathbb{R} \subset \mathbb{C}$. There is one important difference, though: $\mathbb{C}$ **has no order**. It makes no sense to write $\alpha + \beta i < \gamma + \delta i$ when $\beta$ or $\delta$ is non-zero. In particular, $i$ is neither positive nor negative. If $i > 0$, then $i \cdot i > 0$, that is $-1 > 0$. If $i < 0$, then $(-i) > 0$ and again $(-i)(-i) = -1 > 0$.
+
+**Equality.** Two complex numbers are equal if and only if their real parts are equal and their imaginary parts are equal:
+
+$$
+\alpha + \beta i = \gamma + \delta i \iff \alpha = \gamma \ \text{ and } \ \beta = \delta .
+$$
+
+## Operations
+
+$i$ is a number, so the commutative, associative and distributive laws hold. We compute as with polynomials in $i$ and replace $i^2 = -1$:
+
+$$
+(\alpha + \beta i) \pm (\gamma + \delta i) = (\alpha \pm \gamma) + (\beta \pm \delta) i,
+$$
+
+$$
+(\alpha + \beta i)(\gamma + \delta i) = (\alpha\gamma - \beta\delta) + (\alpha\delta + \beta\gamma) i .
+$$
+
+For **division** we multiply numerator and denominator by the **conjugate** of the denominator, which makes the denominator real:
+
+$$
+\frac{\alpha + \beta i}{\gamma + \delta i} = \frac{(\alpha + \beta i)(\gamma - \delta i)}{(\gamma + \delta i)(\gamma - \delta i)} = \frac{\alpha\gamma + \beta\delta}{\gamma^2 + \delta^2} + \frac{\beta\gamma - \alpha\delta}{\gamma^2 + \delta^2}\, i .
+$$
+
+For example,
+
+$$
+\frac{3 + i}{1 + 2i} = \frac{(3 + i)(1 - 2i)}{1 + 4} = \frac{5 - 5i}{5} = 1 - i .
+$$
+
+## The conjugate
+
+**Definition.** The **conjugate** of $z = \alpha + \beta i$ is $\bar z = \alpha - \beta i$ (also written $z^*$). Geometrically it is the mirror image of $z$ in the real axis. We have $\bar z = z$ if and only if $z \in \mathbb{R}$, and for all $z, w \in \mathbb{C}$:
+
+$$
+\overline{z \pm w} = \bar z \pm \bar w, \qquad \overline{z\,w} = \bar z\,\bar w, \qquad \overline{\left(\frac{z}{w}\right)} = \frac{\bar z}{\bar w}, \qquad \overline{\bar z} = z, \qquad \overline{z^n} = \bar z^{\,n}.
+$$
+
+The conjugate also gives both parts: $\operatorname{Re}(z) = \dfrac{z + \bar z}{2}$ and $\operatorname{Im}(z) = \dfrac{z - \bar z}{2i}$.
+
+## Square roots and the quadratic equation
+
+In $\mathbb{C}$ we define the square root as a **set**: $\sqrt{z} = \{\, w \in \mathbb{C} : w^2 = z \,\}$. There is no longer a non-negativity restriction, so every $z \ne 0$ has two roots, negatives of each other. For $x \in \mathbb{R}$:
+
+$$
+\sqrt{x^2} = \pm x, \qquad \sqrt{-x^2} = \pm i x .
+$$
+
+For example, $\sqrt{-16} = \pm 4i$ and $\sqrt{-1} = \pm i$. This is exactly why the "definition" $i = \sqrt{-1}$ is ambiguous.
+
+For the quadratic equation $\alpha z^2 + \beta z + \gamma = 0$ the consequence is that the familiar formula **always works**, even when the discriminant $\Delta = \beta^2 - 4\alpha\gamma$ is negative. For $z^2 + z + 1 = 0$, $\Delta = -3$ and
+
+$$
+z = \frac{-1 \pm \sqrt{-3}}{2} = -\frac{1}{2} \pm \frac{\sqrt{3}}{2}\, i .
+$$
+
+## Polynomials in ℂ
+
+The familiar factorisation techniques (common factor, grouping, synthetic division) work for complex coefficients too, without the obstacle of a negative discriminant. For example:
+
+$$
+z^3 - 2z^2 + z - 2 = z^2(z - 2) + (z - 2) = (z - 2)(z^2 + 1) = (z - 2)(z - i)(z + i).
+$$
+
+In $\mathbb{R}$ the factorisation stops at $z^2 + 1$. In $\mathbb{C}$ it goes all the way, and that is no accident:
+
+**Fundamental Theorem of Algebra.** Every polynomial of degree $n \ge 1$ with complex coefficients has, counting multiplicities, **exactly $n$** roots in $\mathbb{C}$. It therefore factors into linear factors:
+
+$$
+P(z) = \alpha_n (z - \rho_1)(z - \rho_2) \cdots (z - \rho_n).
+$$
+
+The theorem has many proofs, none of them elementary. Some of the most elegant use tools from complex analysis itself.
+
+**Theorem (conjugate roots).** If $P$ has **real** coefficients and $P(z) = 0$, then also $P(\bar z) = 0$.
+
+*Proof.* The coefficients are real, so $\bar\alpha_k = \alpha_k$. By the properties of the conjugate, $P(\bar z) = \overline{P(z)} = \bar 0 = 0$. $\square$
+
+So the non-real roots of a polynomial with real coefficients **always come in conjugate pairs**. You can see this in the interactive below.
+
+## Try it
+
+The polynomial is $P(z) = z^3 + a z^2 + b z + c$. Change the coefficients and watch where its three roots sit in the complex plane. Two real roots that approach each other meet and then "leave" the axis as a conjugate pair. Then try giving $c$ an imaginary part with $\operatorname{Im}(c)$.
+
+::: {.ix-panel}
+::: {.ix-title}
+The roots of a polynomial in the complex plane
+:::
+
+```{ojs}
+//| echo: false
+viewof a3 = Inputs.range([-4, 4], {step: 0.1, value: 0, label: "a"})
+viewof b3 = Inputs.range([-6, 6], {step: 0.1, value: -3, label: "b"})
+viewof c3 = Inputs.range([-6, 6], {step: 0.1, value: 1, label: "Re(c)"})
+viewof d3c = Inputs.range([-4, 4], {step: 0.1, value: 0, label: "Im(c)"})
+```
+
+```{ojs}
+//| echo: false
+roots3 = {
+  // Durand–Kerner for z³ + a z² + b z + c, with complex c
+  const coef = [C(1, 0), C(a3, 0), C(b3, 0), C(c3, d3c)];
+  const P = z => coef.reduce((s, k) => cadd(cmul(s, z), k), C(0, 0));
+  let r = [0, 1, 2].map(k => cmul(C(0.4, 0.9), cpow(C(0.4, 0.9), k)));
+  for (let it = 0; it < 300; it++) {
+    r = r.map((z, j) => {
+      let d = C(1, 0);
+      r.forEach((w, k) => { if (k !== j) d = cmul(d, csub(z, w)); });
+      return csub(z, cdiv(P(z), d));
+    });
+  }
+  return r;
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const S = 320, c = S / 2, R = Math.max(3, 1.2 * Math.max(...roots3.map(cabs))), sc = (c - 10) / R;
+  const X = z => c + sc * z.re, Y = z => c - sc * z.im;
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  svg.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#999");
+  svg.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#bbb");
+  svg.append("text").attr("x", S - 4).attr("y", c - 5).attr("text-anchor", "end").attr("font-size", 10).attr("fill", "#777").text("Re");
+  svg.append("text").attr("x", c + 4).attr("y", 11).attr("font-size", 10).attr("fill", "#777").text("Im");
+  const real = d3c === 0;
+  roots3.forEach(z => {
+    const isReal = Math.abs(z.im) < 1e-6;
+    if (real && !isReal) svg.append("circle").attr("cx", X(z)).attr("cy", Y(C(z.re, -z.im))).attr("r", 11).attr("fill", "none").attr("stroke", "#b07aa1").attr("stroke-dasharray", "3,2");
+    svg.append("circle").attr("cx", X(z)).attr("cy", Y(z)).attr("r", 6.5).attr("fill", isReal ? "#59a14f" : "#4e79a7");
+  });
+  const nReal = roots3.filter(z => Math.abs(z.im) < 1e-6).length;
+  const prod = roots3.reduce((s, z) => cmul(s, z), C(1, 0)), sum = roots3.reduce((s, z) => cadd(s, z), C(0, 0));
+  const msg = real
+    ? (nReal === 3 ? "All three roots are real (green)." : "One real root (green) and a conjugate pair (blue): each is the mirror image of the other in the real axis.")
+    : "c is not real, so the coefficients are not all real: the roots no longer need to be symmetric about the axis.";
+  return html`<div class="ix-row"><div style="flex:0 1 330px">${svg.node()}</div><div>
+    <table class="ix-tbl">${roots3.map((z, k) => html`<tr><td>ρ<sub>${k + 1}</sub></td><td><b>${cfmt(z, 3)}</b></td></tr>`)}
+      <tr><td>ρ₁ + ρ₂ + ρ₃</td><td>${cfmt(sum, 3)} = −a</td></tr>
+      <tr><td>ρ₁ ρ₂ ρ₃</td><td>${cfmt(prod, 3)} = −c</td></tr></table>
+    <div class="ix-note">${msg}</div></div></div>`;
+}
+```
+:::
+
+Start with $b = -3$, $c = 1$ (three real roots) and slowly increase $c$. Around $c = 2$ two green roots meet and, right after, become a conjugate pair, symmetric about the axis. As long as the coefficients are real, this symmetry never breaks. As soon as $c$ gets an imaginary part, it does. The sum and product of the roots in the table confirm Vieta's formulas: $\rho_1 + \rho_2 + \rho_3 = -a$ and $\rho_1\rho_2\rho_3 = -c$.
+
+## Checking in R
+
+Operations, the conjugate and the parts of a complex number:
+
+```{r}
+#| label: arithmetic
+z <- 3 + 1i
+w <- 1 + 2i
+c(z + w, z * w, z / w)
+c(Re(z), Im(z), Conj(z))
+Conj(z * w) == Conj(z) * Conj(w)
+```
+
+`sqrt()` returns only one of the two square roots (the "principal" one). The other is its negative:
+
+```{r}
+#| label: sqrt
+s <- sqrt(as.complex(-16))
+c(s, -s)
+c(s^2, (-s)^2)
+```
+
+The roots of $z^3 - 7z^2 + 41z - 87$ with `polyroot()` (coefficients from the constant term up):
+
+```{r}
+#| label: polyroot
+r <- polyroot(c(-87, 41, -7, 1))
+round(r, 10)
+```
+
+We get one real root, `r fmt(Re(r[abs(Im(r)) < 1e-8][1]), 0)`, and a conjugate pair, as the theorem predicts. With these roots the factorisation is
+
+$$
+z^3 - 7z^2 + 41z - 87 = (z - 3)(z - 2 - 5i)(z - 2 + 5i).
+$$
+
+## Summary
+
+- The imaginary unit is defined by $i^2 = -1$, not as $\sqrt{-1}$. Its powers repeat with period 4.
+- Operations in $\mathbb{C}$ work as with polynomials in $i$. To divide, multiply by the conjugate of the denominator.
+- $\mathbb{C}$ has no order, and every $z \neq 0$ has two square roots.
+- Fundamental Theorem of Algebra: every polynomial of degree $n$ has exactly $n$ roots in $\mathbb{C}$. With real coefficients, the non-real roots come in conjugate pairs.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz3 = [
+  {q: "What is i²⁰²⁷?",
+   opts: ["1", "i", "−1", "−i"], ans: 3,
+   why: "2027 = 4 · 506 + 3, so i²⁰²⁷ = i³ = −i."},
+  {q: "What is (2 + i)(1 + i)?",
+   opts: ["2 + i", "1 + 3i", "3 + 3i", "2 + 2i"], ans: 1,
+   why: "(2 · 1 − 1 · 1) + (2 · 1 + 1 · 1)i = 1 + 3i."},
+  {q: "Which of these holds for every z ∈ ℂ?",
+   opts: ["z · z̄ = |Re z|²", "z + z̄ = 2 Re(z)", "z − z̄ = 2 Im(z)", "z̄ = −z"], ans: 1,
+   why: "If z = α + βi, then z + z̄ = 2α. By contrast, z − z̄ = 2βi = 2i·Im(z), not 2Im(z)."},
+  {q: "A degree-5 polynomial with real coefficients has roots 1 + i and 2i. At least how many real roots does it have?",
+   opts: ["None", "One", "Two", "Three"], ans: 1,
+   why: "The conjugates 1 − i and −2i are roots too: four non-real roots. The fifth root has no partner, so it is real."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  quiz3.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${o}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz3.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${item.q}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Compute $(1 - i)^3$ and $\dfrac{3 + i}{1 + 2i}$.
+
+**3.** Factor $z^3 + iz^2 - z - i$ over $\mathbb{C}$. *Hint:* find an obvious root or group terms.
+
+**4.** Show that $z \cdot \bar z$ is always real and non-negative.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. $(1 - i)^2 = 1 - 2i + i^2 = -2i$, so $(1 - i)^3 = -2i(1 - i) = -2i + 2i^2 = -2 - 2i$. The quotient was computed in the text: $1 - i$. In R: `(1 - 1i)^3` and `(3 + 1i) / (1 + 2i)`.
+3. Grouping, $z^2(z + i) - (z + i) = (z + i)(z^2 - 1) = (z + i)(z - 1)(z + 1)$. The roots are $-i, 1, -1$. Here the coefficients are not all real, and indeed $-i$ appears without its conjugate $i$.
+4. If $z = \alpha + \beta i$, then $z\bar z = (\alpha + \beta i)(\alpha - \beta i) = \alpha^2 - \beta^2 i^2 = \alpha^2 + \beta^2 \ge 0$. In the next post we will see that this is the square of the **modulus** of $z$.
+:::
+
+---
+
+**Next post:** *The complex plane: vectors, modulus, distance and conic sections.*
+
+```{ojs}
+//| echo: false
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re ** 2 + b.im ** 2; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cpow = (a, k) => { let r = C(1, 0); for (let j = 0; j < k; j++) r = cmul(r, a); return r; }
+cabs = a => Math.hypot(a.re, a.im)
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

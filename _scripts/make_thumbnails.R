@@ -50,6 +50,18 @@ thumbs[["from-descartes-to-hamilton"]] <- function() {
   points(0, 1, pch = 19, cex = 2.6, col = col["purple"]); points(-1, 0, pch = 19, cex = 2.6, col = col["purple"])
 }
 
+thumbs[["complex-arithmetic"]] <- function() {
+  plane(c(-3.4, 3.4), c(-2.3, 2.3))
+  # ρίζες πολυωνύμων με πραγματικούς συντελεστές: ζεύγη συζυγών
+  set.seed(3)
+  for (k in 1:6) {
+    z <- complex(real = runif(1, -3, 3), imaginary = runif(1, 0.4, 2))
+    segments(Re(z), Im(z), Re(z), -Im(z), col = a(col["purple"], 0.35), lwd = 3, lty = 3)
+    points(rep(Re(z), 2), c(Im(z), -Im(z)), pch = 19, cex = 3, col = col["blue"])
+  }
+  points(c(-2.4, 0.7, 2.6), c(0, 0, 0), pch = 19, cex = 3.2, col = col["green"])
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))
