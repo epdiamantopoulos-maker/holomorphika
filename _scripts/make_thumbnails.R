@@ -104,6 +104,17 @@ thumbs[["complex-logarithm"]] <- function() {
   points(rep(x, 4), ys, pch = 19, cex = 3, col = ifelse(abs(ys) <= pi, col["green"], col["blue"]))
 }
 
+thumbs[["branch-cuts"]] <- function() {
+  plane(c(-2.1, 2.1), c(-1.4, 1.4))
+  segments(-2.3, 0, 0, 0, col = col["red"], lwd = 6, lty = 2)
+  points(0, 0, pch = 19, cex = 2.4, col = col["red"])
+  t <- seq(0.02, 2 * pi - 0.02, length.out = 300)
+  r <- 0.55 + 0.5 * t / (2 * pi)
+  lines(r * cos(t + pi), r * sin(t + pi), col = col["blue"], lwd = 5)
+  n <- length(t); arrows(r[n - 3] * cos(t[n - 3] + pi), r[n - 3] * sin(t[n - 3] + pi), r[n] * cos(t[n] + pi), r[n] * sin(t[n] + pi), col = col["blue"], lwd = 5, length = 0.2)
+  points(c(1, -1) * 0, c(1.05, -1.05), pch = 19, cex = 2.6, col = col["orange"])
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))

@@ -1,0 +1,291 @@
+---
+title: "Τομές διακλάδωσης: γιατί το √z και το Log z «σπάνε»"
+description: "Οι πλειότιμες αντιστοιχίες √z, log z και zʷ γίνονται συναρτήσεις μόνο αν «κόψουμε» το επίπεδο. Σημεία διακλάδωσης, τομές διακλάδωσης και κλάδοι, με ένα διαδραστικό όπου κάνετε έναν γύρο γύρω από το 0 και βλέπετε την τιμή να αλλάζει."
+date: 2027-01-14
+image: thumbnail.png
+categories: [Μιγαδικές συναρτήσεις, Στοιχειώδεις συναρτήσεις, R, Διαδραστικό]
+keywords: [τομή διακλάδωσης, branch cut, σημείο διακλάδωσης, κλάδος συνάρτησης, πλειότιμη συνάρτηση, μιγαδική τετραγωνική ρίζα, μιγαδικός λογάριθμος, κύριος κλάδος, αναλυτική συνέχιση]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+```
+
+Στο [προηγούμενο άρθρο](../complex-logarithm/index.qmd) είδαμε ότι ο κύριος κλάδος $\operatorname{Log} z$ «πηδάει» κατά $2\pi i$ όταν το $z$ περνά πάνω από τον αρνητικό πραγματικό ημιάξονα. Αυτό δεν είναι ατύχημα της επιλογής μας. Είναι συνέπεια του ότι το όρισμα αλλάζει κατά $2\pi$ σε κάθε πλήρη γύρο γύρω από το $0$. Σε αυτό το άρθρο βλέπουμε πώς φτιάχνουμε από τέτοιες πλειότιμες αντιστοιχίες κανονικές, **συνεχείς** συναρτήσεις.
+
+## Συναρτήσεις και πλειότιμες αντιστοιχίες
+
+Μια **μιγαδική συνάρτηση** $f: A \to \mathbb{C}$, με $A \subseteq \mathbb{C}$, αντιστοιχίζει σε **κάθε** $z \in A$ **ακριβώς ένα** $w = f(z)$. Επειδή οι τέσσερις πράξεις δίνουν πάντα μοναδικό αποτέλεσμα, πολλές συναρτήσεις ορίζονται αμέσως:
+
+- τα πολυώνυμα $P(z)$ σε όλο το $\mathbb{C}$, και οι ρητές $P(z)/Q(z)$ εκτός από τις ρίζες του $Q$, π.χ. η $1/z$ στο $\mathbb{C}^* = \mathbb{C} \setminus \{0\}$,
+- οι $\operatorname{Re} z$, $\operatorname{Im} z$, $\bar z$, $|z|$ και η $\operatorname{Arg} z$ στο $\mathbb{C}^*$,
+- η εκθετική $e^z$ σε όλο το $\mathbb{C}$, και οι ακέραιες δυνάμεις $z^m$, $m \in \mathbb{Z}$.
+
+Αντίθετα, οι $\arg z$, $\log z$, $\sqrt{z}$ και $z^w$ δίνουν **πολλές** τιμές σε κάθε $z$. Στη Μιγαδική Ανάλυση τις λέμε **πλειότιμες** (ή πλειονότιμες) συναρτήσεις, αλλά δεν είναι συναρτήσεις με τη συνηθισμένη έννοια. Για να φτιάξουμε από αυτές συναρτήσεις πρέπει να διαλέξουμε **μία** τιμή σε κάθε σημείο, και θέλουμε η επιλογή να γίνεται **συνεχώς**.
+
+## Γιατί δεν αρκεί να διαλέξουμε τον κύριο κλάδο
+
+Η πρώτη ιδέα είναι να κρατήσουμε τον κύριο κλάδο, $\operatorname{Log} z = \ln|z| + i\operatorname{Arg} z$, σε όλο το $\mathbb{C}^*$. Παίρνουμε όντως συνάρτηση, αλλά **ασυνεχή** στον αρνητικό ημιάξονα. Αν $a_n \to -1$ από το πάνω ημιεπίπεδο, τότε $\operatorname{Log} a_n \to i\pi$. Αν $b_n \to -1$ από το κάτω ημιεπίπεδο, τότε $\operatorname{Log} b_n \to -i\pi$. Τα δύο όρια διαφέρουν.
+
+Το πρόβλημα δεν διορθώνεται με άλλη επιλογή διαστήματος για το όρισμα: όπου κι αν «κλείσει» το διάστημα, εκεί θα εμφανιστεί το άλμα. Η αιτία είναι γεωμετρική. Αν το $z$ κάνει έναν πλήρη γύρο γύρω από το $0$ και αφήσουμε το όρισμα να αλλάζει **συνεχώς**, το όρισμα επιστρέφει αυξημένο κατά $2\pi$, και ο λογάριθμος κατά $2\pi i$. Μια συνεχής επιλογή του λογαρίθμου σε μια περιοχή που περιέχει τέτοιο γύρο είναι αδύνατη.
+
+## Τομή διακλάδωσης
+
+Η λύση είναι να **απαγορεύσουμε** τους γύρους γύρω από το $0$. Χαράσσουμε μια γραμμή από το $0$ ως το $\infty$ και κρατάμε μόνο το υπόλοιπο επίπεδο. Η γραμμή αυτή λέγεται **τομή διακλάδωσης** (*branch cut*). Σχεδόν πάντα διαλέγουμε τον αρνητικό πραγματικό ημιάξονα $(-\infty, 0]$, και τότε:
+
+$$
+\operatorname{Log} z = \ln|z| + i\operatorname{Arg} z, \qquad z \in \mathbb{C} \setminus (-\infty, 0],
+$$
+
+είναι μια καλώς ορισμένη **συνεχής** συνάρτηση. Το σημείο $0$, από το οποίο ξεκινά κάθε τομή, λέγεται **σημείο διακλάδωσης** (*branch point*). Μια μικρή κλειστή καμπύλη γύρω από αυτό αρκεί για να αλλάξει η τιμή.
+
+Η τομή **δεν** είναι υποχρεωτικά ο αρνητικός ημιάξονας. Οποιαδήποτε ημιευθεία από το $0$, ή ακόμα και μια καμπύλη, π.χ. μια σπείρα, κάνει την ίδια δουλειά. Η μόνη προϋπόθεση είναι να μην επιτρέπει πλήρη γύρο γύρω από το $0$. Κάθε επιλογή τομής, μαζί με την επιλογή του ποια τιμή κρατάμε, δίνει έναν **κλάδο** του λογαρίθμου. Για παράδειγμα, με τομή τον θετικό ημιάξονα και όρισμα στο $(0, 2\pi)$ παίρνουμε έναν άλλο, εξίσου συνεχή, κλάδο.
+
+## Η τετραγωνική ρίζα ως συνάρτηση
+
+Το ίδιο φαινόμενο εμφανίζεται στο $\sqrt{z}$, με μια διαφορά στο πόσο αλλάζει η τιμή. Ας ξεκινήσουμε από το $z = 1$ με την τιμή $w = 1$, και ας κινηθούμε στον μοναδιαίο κύκλο, $z = e^{i t}$, ακολουθώντας συνεχώς την τιμή $w = e^{i t/2}$. Όταν το $t$ φτάσει στο $2\pi$, το $z$ έχει γυρίσει στο $1$, αλλά το $w$ έχει φτάσει στο $e^{i\pi} = -1$. **Ένας γύρος γύρω από το 0 αλλάζει το πρόσημο της ρίζας.** Χρειάζονται δύο γύροι για να ξαναβρεθούμε στο $+1$.
+
+Με τομή τον αρνητικό ημιάξονα, η
+
+$$
+\sqrt{z} = |z|^{1/2}\, e^{\,i \operatorname{Arg}(z)/2} = e^{\frac12 \operatorname{Log} z}, \qquad z \in \mathbb{C} \setminus (-\infty, 0],
+$$
+
+είναι συνεχής συνάρτηση, ο **κύριος κλάδος** της τετραγωνικής ρίζας. Αν θέλουμε να ορίζεται και στο $0$, θέτουμε $\sqrt{0} = 0$. Ο τύπος με τον λογάριθμο είναι ισοδύναμος με τον ορισμό ως σύνολο: για τον πλειότιμο $\log z = \operatorname{Log} z + 2\kappa\pi i$,
+
+$$
+e^{\frac12 \log z} = e^{\frac12 \operatorname{Log} z}\, e^{\kappa\pi i} = \pm\, e^{\frac12 \operatorname{Log} z},
+$$
+
+δηλαδή ξαναβρίσκουμε τις δύο τιμές $\pm w$.
+
+## Δοκιμάστε το: ένας γύρος γύρω από το σημείο διακλάδωσης
+
+Το $z$ κινείται σε έναν κύκλο. Με τον ρυθμιστή «πορεία» το προχωράτε από την αφετηρία ως έναν πλήρη γύρο. Δεξιά βλέπετε δύο τρόπους να διαλέγουμε την τιμή της συνάρτησης:
+
+- **μπλε:** ακολουθούμε την τιμή **συνεχώς**, χωρίς τομή,
+- **πορτοκαλί:** χρησιμοποιούμε τον **κλάδο** που ορίζει η κόκκινη τομή.
+
+Μετακινήστε τον κύκλο ώστε να μην περικλείει το $0$ και δείτε τη διαφορά. Στρέψτε και την τομή: το άλμα του πορτοκαλί μετακινείται, αλλά δεν εξαφανίζεται.
+
+::: {.ix-panel}
+::: {.ix-title}
+Γύρος γύρω από το 0: συνεχής πορεία έναντι κλάδου
+:::
+
+```{ojs}
+//| echo: false
+viewof f8 = Inputs.radio(new Map([["√z", 2], ["∛z", 3], ["log z", 0]]), {label: "Συνάρτηση", value: 2})
+viewof t8 = Inputs.range([0, 1], {step: 0.005, value: 1, label: "πορεία (γύροι)"})
+viewof c8 = Inputs.range([-1.65, 1.65], {step: 0.15, value: 0, label: "κέντρο κύκλου"})
+viewof a8 = Inputs.range([-180, 180], {step: 5, value: 180, label: "γωνία τομής (°)"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const r = 1, cut = a8 * Math.PI / 180, N = 400;
+  // αν η αφετηρία πέφτει πάνω στην τομή, την μετακινούμε λίγο
+  const onCut = Math.abs(Math.sin(Math.atan2(0, c8 + r) - cut)) < 1e-9 && Math.cos(Math.atan2(0, c8 + r) - cut) > 0;
+  const th0 = onCut ? 0.05 : 0;
+  const zAt = t => C(c8 + r * Math.cos(2 * Math.PI * t + th0), r * Math.sin(2 * Math.PI * t + th0)), z0 = zAt(0);
+  // όρισμα στο (cut − 2π, cut]: ο κλάδος που ορίζει η τομή
+  const argCut = z => { let a = Math.atan2(z.im, z.re); while (a > cut + 1e-12) a -= 2 * Math.PI; while (a <= cut - 2 * Math.PI) a += 2 * Math.PI; return a; };
+  const branch = z => f8 === 0 ? C(Math.log(cabs(z)), argCut(z)) : cpolar(Math.pow(cabs(z), 1 / f8), argCut(z) / f8);
+  // όλες οι τιμές κοντά σε ένα σημείο, για τη συνεχή πορεία
+  const allVals = z => f8 === 0 ? [-2, -1, 0, 1, 2].map(k => C(Math.log(cabs(z)), Math.atan2(z.im, z.re) + 2 * Math.PI * k))
+                                : d3.range(f8).map(k => cpolar(Math.pow(cabs(z), 1 / f8), (Math.atan2(z.im, z.re) + 2 * Math.PI * k) / f8));
+  const steps = Math.max(1, Math.round(N * t8));
+  const zs = d3.range(steps + 1).map(k => zAt(t8 * k / steps));
+  const cont = [branch(zs[0])];
+  for (let k = 1; k < zs.length; k++) {
+    const prev = cont[k - 1];
+    cont.push(allVals(zs[k]).reduce((b, v) => cabs(csub(v, prev)) < cabs(csub(b, prev)) ? v : b));
+  }
+  const br = zs.map(branch);
+  // επίπεδο του z
+  const S = 300, c = S / 2, R = 3, sz = (c - 8) / R, Xz = z => c + sz * z.re, Yz = z => c - sz * z.im;
+  const g1 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g1.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#ddd");
+  g1.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#ddd");
+  g1.append("line").attr("x1", c).attr("y1", c).attr("x2", Xz(cpolar(5, cut))).attr("y2", Yz(cpolar(5, cut))).attr("stroke", "#c62828").attr("stroke-width", 2.5).attr("stroke-dasharray", "6,4");
+  g1.append("circle").attr("cx", c).attr("cy", c).attr("r", 4).attr("fill", "#c62828");
+  g1.append("circle").attr("cx", Xz(C(c8, 0))).attr("cy", c).attr("r", r * sz).attr("fill", "none").attr("stroke", "#ccc").attr("stroke-dasharray", "3,3");
+  g1.append("path").attr("d", d3.line().x(Xz).y(Yz)(zs)).attr("fill", "none").attr("stroke", "#888").attr("stroke-width", 2);
+  g1.append("circle").attr("cx", Xz(z0)).attr("cy", Yz(z0)).attr("r", 5).attr("fill", "#fff").attr("stroke", "#333").attr("stroke-width", 2);
+  const zt = zs[zs.length - 1];
+  g1.append("circle").attr("cx", Xz(zt)).attr("cy", Yz(zt)).attr("r", 7).attr("fill", "#333");
+  g1.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("επίπεδο z");
+  // επίπεδο του w
+  const all = cont.concat(br), Rw = Math.max(2, 1.15 * Math.max(...all.map(v => Math.max(Math.abs(v.re), Math.abs(v.im)))));
+  const sw = (c - 8) / Rw, Xw = w => c + sw * w.re, Yw = w => c - sw * w.im;
+  const g2 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g2.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#ddd");
+  g2.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#ddd");
+  // ο κλάδος σχεδιάζεται σε κομμάτια, ώστε το άλμα να φαίνεται ως κενό
+  const isJump = k => cabs(csub(br[k], br[k - 1])) > (f8 === 0 ? 3 : 0.8 * cabs(br[k]));
+  let seg = [br[0]];
+  const segs = [];
+  for (let k = 1; k < br.length; k++) { if (isJump(k)) { segs.push(seg); seg = []; } seg.push(br[k]); }
+  segs.push(seg);
+  segs.forEach(s => g2.append("path").attr("d", d3.line().x(Xw).y(Yw)(s)).attr("fill", "none").attr("stroke", "#f28e2b").attr("stroke-width", 5).attr("opacity", 0.55));
+  g2.append("path").attr("d", d3.line().x(Xw).y(Yw)(cont)).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 2);
+  g2.append("circle").attr("cx", Xw(cont[0])).attr("cy", Yw(cont[0])).attr("r", 5).attr("fill", "#fff").attr("stroke", "#333").attr("stroke-width", 2);
+  g2.append("circle").attr("cx", Xw(cont[cont.length - 1])).attr("cy", Yw(cont[cont.length - 1])).attr("r", 7).attr("fill", "#4e79a7");
+  g2.append("circle").attr("cx", Xw(br[br.length - 1])).attr("cy", Yw(br[br.length - 1])).attr("r", 6).attr("fill", "#f28e2b");
+  g2.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("επίπεδο w = f(z)");
+  const encl = Math.abs(c8) < r, full = t8 > 0.999;
+  const name = f8 === 0 ? "log z" : f8 === 2 ? "√z" : "∛z";
+  const msg = !full ? "Προχωρήστε την πορεία ως τον πλήρη γύρο (1)."
+    : encl ? `Ο κύκλος περικλείει το 0: μετά από έναν γύρο το z ξαναβρίσκεται στην αφετηρία, αλλά η συνεχής τιμή (μπλε) ${f8 === 0 ? "έχει αυξηθεί κατά 2πi" : f8 === 2 ? "έχει αλλάξει πρόσημο" : "έχει στραφεί κατά 120°"}. Ο κλάδος (πορτοκαλί) επιστρέφει στην αρχική τιμή, αλλά μόνο επειδή κάνει άλμα πάνω στην τομή.`
+    : segs.length > 1 ? "Ο κύκλος δεν περικλείει το 0: η συνεχής τιμή επιστρέφει εκεί που ξεκίνησε. Ο κλάδος όμως κάνει δύο άλματα, γιατί ο κύκλος κόβει την τομή. Στρέψτε την τομή ώστε να μην τέμνει τον κύκλο."
+    : "Ο κύκλος δεν περικλείει το 0 ούτε τέμνει την τομή: συνεχής τιμή και κλάδος συμπίπτουν σε όλη την πορεία.";
+  return html`<div class="ix-row"><div style="flex:0 1 300px">${g1.node()}</div><div style="flex:0 1 300px">${g2.node()}</div></div>
+    <table class="ix-tbl"><tr><th></th><th>αρχή</th><th>τώρα</th></tr>
+      <tr><td>z</td><td>${cfmt(zs[0], 3)}</td><td>${cfmt(zt, 3)}</td></tr>
+      <tr><td style="color:#2c5a8a">${name}, συνεχής πορεία</td><td>${cfmt(cont[0], 3)}</td><td><b style="color:#2c5a8a">${cfmt(cont[cont.length - 1], 3)}</b></td></tr>
+      <tr><td style="color:#c0702a">${name}, κλάδος της τομής</td><td>${cfmt(br[0], 3)}</td><td><b style="color:#c0702a">${cfmt(br[br.length - 1], 3)}</b></td></tr></table>
+    <div class="ix-note">${msg}</div>`;
+}
+```
+:::
+
+## Δυνάμεις και το παράδοξο του $e^z$
+
+Όλες οι αντιστοιχίες που ορίζονται μέσω του λογαρίθμου κληρονομούν την ίδια δυσκολία:
+
+$$
+z^{\mu/\nu} = e^{\frac{\mu}{\nu}\log z}, \qquad z^w = e^{\,w \log z} .
+$$
+
+Για μη ακέραιο εκθέτη είναι πλειότιμες, και γίνονται συνεχείς συναρτήσεις στο $\mathbb{C} \setminus (-\infty, 0]$ αν χρησιμοποιήσουμε τον $\operatorname{Log}$. Για **ακέραιο** εκθέτη $m$ το πρόβλημα εξαφανίζεται: $e^{m(\operatorname{Log} z + 2\kappa\pi i)} = e^{m \operatorname{Log} z}\, e^{2\kappa m\pi i} = e^{m\operatorname{Log} z}$. Γι' αυτό η $z^m$ είναι συνάρτηση σε όλο το $\mathbb{C}$ (ή στο $\mathbb{C}^*$ για $m < 0$), χωρίς τομή.
+
+Στις δυνάμεις με **σταθερή βάση** $a \neq 0$, π.χ. $2^z = e^{z \log 2}$, η πολυτιμία βρίσκεται στη σταθερά $\log 2 = \ln 2 + 2\kappa\pi i$, όχι στη μεταβλητή $z$. Κάθε επιλογή του $\kappa$ δίνει μια συνάρτηση $e^{z(\ln 2 + 2\kappa\pi i)}$ ορισμένη σε **όλο** το $\mathbb{C}$. Η «κύρια» επιλογή $\kappa = 0$ δίνει τη γνωστή $2^z = e^{z\ln 2}$. Εδώ δεν χρειάζεται τομή στο επίπεδο του $z$.
+
+Ένα λεπτό σημείο προκύπτει για $a = e$. Αν διαβάσουμε το $e^z$ ως «δύναμη με βάση $e$», δηλαδή $e^{z \log e}$ με $\log e = 1 + 2\kappa\pi i$, παίρνουμε άπειρες τιμές, π.χ. $e^{1/2} = \pm\sqrt{e}$. Η **εκθετική συνάρτηση** $e^z$ όμως ορίζεται αλλιώς, από τη σειρά $\sum_{n \ge 0} z^n/n!$ (όπως τη χρησιμοποίησε ο Euler), και δίνει μία τιμή σε κάθε $z$. Το σύμβολο είναι το ίδιο, το νόημα διαφορετικό. Στη Μιγαδική Ανάλυση το $e^z$ σημαίνει πάντα την εκθετική συνάρτηση.
+
+## Επαλήθευση σε R
+
+Οι `log()` και `sqrt()` της R χρησιμοποιούν την τομή $(-\infty, 0]$. Γύρω από το $-1$ φαίνεται το άλμα:
+
+```{r}
+#| label: jump
+eps <- 1e-6
+c(log(complex(real = -1, imaginary = eps)), log(complex(real = -1, imaginary = -eps)))
+c(sqrt(complex(real = -1, imaginary = eps)), sqrt(complex(real = -1, imaginary = -eps)))
+```
+
+Ακολουθούμε τη ρίζα συνεχώς πάνω στον μοναδιαίο κύκλο. Σε κάθε βήμα κρατάμε από τις δύο τιμές $\pm\sqrt{z}$ εκείνη που βρίσκεται πιο κοντά στην προηγούμενη:
+
+```{r}
+#| label: continuation
+t <- seq(0, 2 * pi, length.out = 1001)
+z <- exp(1i * t)
+w <- numeric(length(z)) + 0i
+w[1] <- sqrt(z[1])
+for (k in 2:length(z)) {
+  s <- sqrt(z[k])
+  w[k] <- if (Mod(s - w[k - 1]) < Mod(-s - w[k - 1])) s else -s
+}
+round(c(z[1], z[length(z)]), 10)
+round(c(w[1], w[length(w)]), 10)
+```
+
+Το $z$ επέστρεψε στο $1$, αλλά η ρίζα κατέληξε στο $-1$. Τέλος, ένας κλάδος του λογαρίθμου με διαφορετική τομή, π.χ. τον θετικό ημιάξονα, με όρισμα στο $[0, 2\pi)$:
+
+```{r}
+#| label: other-cut
+log_pos_cut <- function(z) log(Mod(z)) + 1i * (Arg(z) %% (2 * pi))
+c(log_pos_cut(complex(real = -1, imaginary = eps)), log_pos_cut(complex(real = -1, imaginary = -eps)))
+```
+
+Με αυτόν τον κλάδο, γύρω από το $-1$ δεν υπάρχει άλμα. Το άλμα έχει μεταφερθεί στον θετικό ημιάξονα.
+
+## Σύνοψη
+
+- Οι $\log z$, $\sqrt{z}$, $z^w$ είναι πλειότιμες. Για να γίνουν συνεχείς συναρτήσεις πρέπει να απαγορεύσουμε τους γύρους γύρω από το **σημείο διακλάδωσης** $0$.
+- Αυτό γίνεται με μια **τομή διακλάδωσης** από το $0$ ως το $\infty$, συνήθως τον $(-\infty, 0]$. Στο $\mathbb{C} \setminus (-\infty, 0]$ οι $\operatorname{Log} z$ και $\sqrt{z} = e^{\frac12\operatorname{Log} z}$ είναι συνεχείς.
+- Ένας γύρος γύρω από το $0$ προσθέτει $2\pi i$ στον λογάριθμο και αλλάζει το πρόσημο της τετραγωνικής ρίζας.
+- Για ακέραιους εκθέτες και για την εκθετική συνάρτηση $e^z$ δεν χρειάζεται τομή.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz8 = [
+  {q: "Πού είναι ασυνεχής ο κύριος κλάδος Log z;",
+   opts: ["Στο 0 μόνο", "Στον αρνητικό πραγματικό ημιάξονα", "Στον θετικό πραγματικό ημιάξονα", "Πουθενά"], ans: 1,
+   why: "Εκεί το Arg z πηδάει από π (από πάνω) σε −π (από κάτω), άρα ο Log z αλλάζει κατά 2πi."},
+  {q: "Ακολουθούμε συνεχώς τη √z ξεκινώντας από √1 = 1 και κάνουμε δύο πλήρεις γύρους γύρω από το 0. Πού καταλήγουμε;",
+   opts: ["−1", "1", "i", "Εξαρτάται από την ακτίνα"], ans: 1,
+   why: "Κάθε γύρος αλλάζει το πρόσημο: 1 → −1 → 1. Ο λογάριθμος, αντίθετα, δεν επιστρέφει ποτέ: κερδίζει 2πi σε κάθε γύρο."},
+  {q: "Ποια από τις παρακάτω χρειάζεται τομή διακλάδωσης για να γίνει συνεχής συνάρτηση;",
+   opts: ["z³", "1/z", "e<sup>z</sup>", "z<sup>1/3</sup>"], ans: 3,
+   why: "Οι ακέραιες δυνάμεις και η εκθετική είναι συναρτήσεις χωρίς τομή. Η z<sup>1/3</sup> = e<sup>(1/3) log z</sup> έχει τρεις τιμές, και ένας γύρος γύρω από το 0 τις μεταθέτει."},
+  {q: "Είναι υποχρεωτικό η τομή του λογαρίθμου να είναι ο αρνητικός ημιάξονας;",
+   opts: ["Ναι, αλλιώς ο λογάριθμος δεν ορίζεται", "Όχι, αρκεί μια γραμμή από το 0 ως το ∞", "Όχι, αρκεί ένα σημείο", "Ναι, για να ισχύει Log 1 = 0"], ans: 1,
+   why: "Οποιαδήποτε γραμμή από το 0 ως το ∞ που εμποδίζει τους γύρους γύρω από το 0 δίνει έναν συνεχή κλάδο. Ο αρνητικός ημιάξονας είναι απλώς η συνηθισμένη επιλογή."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup> (εκθέτες) στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz8.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz8.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Δείξτε ότι, αν $a_n \to -1$ με $\operatorname{Im} a_n > 0$ και $b_n \to -1$ με $\operatorname{Im} b_n < 0$, τότε $\sqrt{a_n} \to i$ και $\sqrt{b_n} \to -i$ (κύριος κλάδος).
+
+**3.** Ορίστε έναν συνεχή κλάδο του λογαρίθμου με τομή τον θετικό φανταστικό ημιάξονα $\{iy : y \ge 0\}$. Σε ποιο διάστημα πρέπει να ανήκει το όρισμα; Πόσο κάνει ο κλάδος σας στο $-1$;
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. Για $\operatorname{Im} a_n > 0$ είναι $\operatorname{Arg} a_n \to \pi$, άρα $\sqrt{a_n} = |a_n|^{1/2} e^{i\operatorname{Arg}(a_n)/2} \to e^{i\pi/2} = i$. Για $\operatorname{Im} b_n < 0$ είναι $\operatorname{Arg} b_n \to -\pi$, άρα $\sqrt{b_n} \to e^{-i\pi/2} = -i$. Δοκιμάστε το στην R με τον κώδικα της ενότητας «Επαλήθευση».
+3. Η τομή είναι στη γωνία $\pi/2$, οπότε το όρισμα πρέπει να ανήκει σε ένα διάστημα μήκους $2\pi$ με άκρο το $\pi/2$, π.χ. $(-3\pi/2, \pi/2)$. Ο κλάδος είναι $\ln|z| + i\theta(z)$, όπου $\theta(z)$ είναι το μοναδικό όρισμα του $z$ σε αυτό το διάστημα. Στο $-1$ το όρισμα είναι $-\pi$, άρα ο κλάδος δίνει $-i\pi$, όχι $i\pi$ όπως ο $\operatorname{Log}$. Στο διαδραστικό, με γωνία τομής $90°$, ο πορτοκαλί κλάδος συμπεριφέρεται ακριβώς έτσι.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Τριγωνομετρικές και υπερβολικές συναρτήσεις: το sin z δεν είναι φραγμένο.*
+
+```{ojs}
+//| echo: false
+// πράξεις με μιγαδικούς ως αντικείμενα {re, im}
+C = (re, im) => ({re, im})
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

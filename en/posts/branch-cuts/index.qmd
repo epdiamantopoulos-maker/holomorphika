@@ -1,0 +1,291 @@
+---
+title: "Branch cuts: why √z and Log z “break”"
+description: "The multivalued maps √z, log z and zʷ become functions only once we “cut” the plane. Branch points, branch cuts and branches, with an interactive where you take a loop around 0 and watch the value change."
+date: 2027-01-14
+image: thumbnail.png
+categories: [Complex functions, Elementary functions, R, Interactive]
+keywords: [branch cut, branch point, branch of a function, multivalued function, complex square root, complex logarithm, principal branch, analytic continuation]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d), fixed = TRUE)
+```
+
+In the [previous post](../complex-logarithm/index.qmd) we saw that the principal branch $\operatorname{Log} z$ “jumps” by $2\pi i$ when $z$ crosses the negative real half-axis. This is not an accident of our choice. It happens because the argument changes by $2\pi$ on every full loop around $0$. In this post we see how to turn such multivalued maps into proper, **continuous** functions.
+
+## Functions and multivalued maps
+
+A **complex function** $f: A \to \mathbb{C}$, with $A \subseteq \mathbb{C}$, assigns to **every** $z \in A$ **exactly one** $w = f(z)$. Since the four arithmetic operations always give a unique result, many functions are defined at once:
+
+- polynomials $P(z)$ on all of $\mathbb{C}$, and rational functions $P(z)/Q(z)$ away from the roots of $Q$, e.g. $1/z$ on $\mathbb{C}^* = \mathbb{C} \setminus \{0\}$,
+- $\operatorname{Re} z$, $\operatorname{Im} z$, $\bar z$, $|z|$, and $\operatorname{Arg} z$ on $\mathbb{C}^*$,
+- the exponential $e^z$ on all of $\mathbb{C}$, and the integer powers $z^m$, $m \in \mathbb{Z}$.
+
+By contrast, $\arg z$, $\log z$, $\sqrt{z}$ and $z^w$ give **many** values at each $z$. In complex analysis we call them **multivalued** functions, but they are not functions in the usual sense. To build functions out of them we must pick **one** value at each point, and we want the choice to be **continuous**.
+
+## Why the principal branch is not enough
+
+The first idea is to keep the principal branch, $\operatorname{Log} z = \ln|z| + i\operatorname{Arg} z$, on all of $\mathbb{C}^*$. We do get a function, but it is **discontinuous** on the negative half-axis. If $a_n \to -1$ from the upper half-plane, then $\operatorname{Log} a_n \to i\pi$. If $b_n \to -1$ from the lower half-plane, then $\operatorname{Log} b_n \to -i\pi$. The two limits differ.
+
+Choosing a different interval for the argument does not fix this: wherever the interval “closes”, the jump appears there. The cause is geometric. If $z$ makes a full loop around $0$ and we let the argument change **continuously**, the argument comes back increased by $2\pi$, and the logarithm by $2\pi i$. A continuous choice of logarithm on a region that contains such a loop is impossible.
+
+## The branch cut
+
+The fix is to **forbid** loops around $0$. We draw a line from $0$ to $\infty$ and keep only the rest of the plane. This line is called a **branch cut**. We almost always choose the negative real half-axis $(-\infty, 0]$, and then
+
+$$
+\operatorname{Log} z = \ln|z| + i\operatorname{Arg} z, \qquad z \in \mathbb{C} \setminus (-\infty, 0],
+$$
+
+is a well-defined **continuous** function. The point $0$, where every cut starts, is called a **branch point**. A small closed curve around it is enough to change the value.
+
+The cut does **not** have to be the negative half-axis. Any ray from $0$, or even a curve such as a spiral, does the same job. The only requirement is that no full loop around $0$ is left possible. Each choice of cut, together with the choice of which value we keep, gives a **branch** of the logarithm. For example, cutting along the positive half-axis with the argument in $(0, 2\pi)$ gives another, equally continuous, branch.
+
+## The square root as a function
+
+The same phenomenon appears for $\sqrt{z}$, with a difference in how much the value changes. Start at $z = 1$ with value $w = 1$ and move along the unit circle, $z = e^{i t}$, following the value $w = e^{i t/2}$ continuously. When $t$ reaches $2\pi$, $z$ is back at $1$, but $w$ has reached $e^{i\pi} = -1$. **One loop around 0 flips the sign of the root.** It takes two loops to get back to $+1$.
+
+With the cut on the negative half-axis,
+
+$$
+\sqrt{z} = |z|^{1/2}\, e^{\,i \operatorname{Arg}(z)/2} = e^{\frac12 \operatorname{Log} z}, \qquad z \in \mathbb{C} \setminus (-\infty, 0],
+$$
+
+is a continuous function, the **principal branch** of the square root. If we want it defined at $0$ too, we set $\sqrt{0} = 0$. The logarithmic formula agrees with the set definition: for the multivalued $\log z = \operatorname{Log} z + 2k\pi i$,
+
+$$
+e^{\frac12 \log z} = e^{\frac12 \operatorname{Log} z}\, e^{k\pi i} = \pm\, e^{\frac12 \operatorname{Log} z},
+$$
+
+so we recover the two values $\pm w$.
+
+## Try it: a loop around the branch point
+
+$z$ moves on a circle. The “progress” slider takes it from the starting point to one full loop. On the right you see two ways of choosing the value of the function:
+
+- **blue:** we follow the value **continuously**, with no cut,
+- **orange:** we use the **branch** defined by the red cut.
+
+Move the circle so that it no longer encloses $0$ and see the difference. Rotate the cut as well: the orange jump moves, but it does not go away.
+
+::: {.ix-panel}
+::: {.ix-title}
+A loop around 0: continuous path versus branch
+:::
+
+```{ojs}
+//| echo: false
+viewof f8 = Inputs.radio(new Map([["√z", 2], ["∛z", 3], ["log z", 0]]), {label: "Function", value: 2})
+viewof t8 = Inputs.range([0, 1], {step: 0.005, value: 1, label: "progress (loops)"})
+viewof c8 = Inputs.range([-1.65, 1.65], {step: 0.15, value: 0, label: "circle centre"})
+viewof a8 = Inputs.range([-180, 180], {step: 5, value: 180, label: "cut angle (°)"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const r = 1, cut = a8 * Math.PI / 180, N = 400;
+  // if the starting point lies on the cut, nudge it a little
+  const onCut = Math.abs(Math.sin(Math.atan2(0, c8 + r) - cut)) < 1e-9 && Math.cos(Math.atan2(0, c8 + r) - cut) > 0;
+  const th0 = onCut ? 0.05 : 0;
+  const zAt = t => C(c8 + r * Math.cos(2 * Math.PI * t + th0), r * Math.sin(2 * Math.PI * t + th0)), z0 = zAt(0);
+  // argument in (cut − 2π, cut]: the branch defined by the cut
+  const argCut = z => { let a = Math.atan2(z.im, z.re); while (a > cut + 1e-12) a -= 2 * Math.PI; while (a <= cut - 2 * Math.PI) a += 2 * Math.PI; return a; };
+  const branch = z => f8 === 0 ? C(Math.log(cabs(z)), argCut(z)) : cpolar(Math.pow(cabs(z), 1 / f8), argCut(z) / f8);
+  // all values at a point, for the continuous path
+  const allVals = z => f8 === 0 ? [-2, -1, 0, 1, 2].map(k => C(Math.log(cabs(z)), Math.atan2(z.im, z.re) + 2 * Math.PI * k))
+                                : d3.range(f8).map(k => cpolar(Math.pow(cabs(z), 1 / f8), (Math.atan2(z.im, z.re) + 2 * Math.PI * k) / f8));
+  const steps = Math.max(1, Math.round(N * t8));
+  const zs = d3.range(steps + 1).map(k => zAt(t8 * k / steps));
+  const cont = [branch(zs[0])];
+  for (let k = 1; k < zs.length; k++) {
+    const prev = cont[k - 1];
+    cont.push(allVals(zs[k]).reduce((b, v) => cabs(csub(v, prev)) < cabs(csub(b, prev)) ? v : b));
+  }
+  const br = zs.map(branch);
+  // the z-plane
+  const S = 300, c = S / 2, R = 3, sz = (c - 8) / R, Xz = z => c + sz * z.re, Yz = z => c - sz * z.im;
+  const g1 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g1.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#ddd");
+  g1.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#ddd");
+  g1.append("line").attr("x1", c).attr("y1", c).attr("x2", Xz(cpolar(5, cut))).attr("y2", Yz(cpolar(5, cut))).attr("stroke", "#c62828").attr("stroke-width", 2.5).attr("stroke-dasharray", "6,4");
+  g1.append("circle").attr("cx", c).attr("cy", c).attr("r", 4).attr("fill", "#c62828");
+  g1.append("circle").attr("cx", Xz(C(c8, 0))).attr("cy", c).attr("r", r * sz).attr("fill", "none").attr("stroke", "#ccc").attr("stroke-dasharray", "3,3");
+  g1.append("path").attr("d", d3.line().x(Xz).y(Yz)(zs)).attr("fill", "none").attr("stroke", "#888").attr("stroke-width", 2);
+  g1.append("circle").attr("cx", Xz(z0)).attr("cy", Yz(z0)).attr("r", 5).attr("fill", "#fff").attr("stroke", "#333").attr("stroke-width", 2);
+  const zt = zs[zs.length - 1];
+  g1.append("circle").attr("cx", Xz(zt)).attr("cy", Yz(zt)).attr("r", 7).attr("fill", "#333");
+  g1.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("z-plane");
+  // the w-plane
+  const all = cont.concat(br), Rw = Math.max(2, 1.15 * Math.max(...all.map(v => Math.max(Math.abs(v.re), Math.abs(v.im)))));
+  const sw = (c - 8) / Rw, Xw = w => c + sw * w.re, Yw = w => c - sw * w.im;
+  const g2 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g2.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#ddd");
+  g2.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#ddd");
+  // the branch is drawn in pieces, so the jump shows as a gap
+  const isJump = k => cabs(csub(br[k], br[k - 1])) > (f8 === 0 ? 3 : 0.8 * cabs(br[k]));
+  let seg = [br[0]];
+  const segs = [];
+  for (let k = 1; k < br.length; k++) { if (isJump(k)) { segs.push(seg); seg = []; } seg.push(br[k]); }
+  segs.push(seg);
+  segs.forEach(s => g2.append("path").attr("d", d3.line().x(Xw).y(Yw)(s)).attr("fill", "none").attr("stroke", "#f28e2b").attr("stroke-width", 5).attr("opacity", 0.55));
+  g2.append("path").attr("d", d3.line().x(Xw).y(Yw)(cont)).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 2);
+  g2.append("circle").attr("cx", Xw(cont[0])).attr("cy", Yw(cont[0])).attr("r", 5).attr("fill", "#fff").attr("stroke", "#333").attr("stroke-width", 2);
+  g2.append("circle").attr("cx", Xw(cont[cont.length - 1])).attr("cy", Yw(cont[cont.length - 1])).attr("r", 7).attr("fill", "#4e79a7");
+  g2.append("circle").attr("cx", Xw(br[br.length - 1])).attr("cy", Yw(br[br.length - 1])).attr("r", 6).attr("fill", "#f28e2b");
+  g2.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("w = f(z) plane");
+  const encl = Math.abs(c8) < r, full = t8 > 0.999;
+  const name = f8 === 0 ? "log z" : f8 === 2 ? "√z" : "∛z";
+  const msg = !full ? "Move the progress slider to a full loop (1)."
+    : encl ? `The circle encloses 0: after one loop z is back at the start, but the continuous value (blue) ${f8 === 0 ? "has increased by 2πi" : f8 === 2 ? "has changed sign" : "has rotated by 120°"}. The branch (orange) returns to its starting value, but only because it jumps on the cut.`
+    : segs.length > 1 ? "The circle does not enclose 0: the continuous value returns to where it started. The branch, however, jumps twice, because the circle crosses the cut. Rotate the cut so that it misses the circle."
+    : "The circle neither encloses 0 nor crosses the cut: the continuous value and the branch agree all the way.";
+  return html`<div class="ix-row"><div style="flex:0 1 300px">${g1.node()}</div><div style="flex:0 1 300px">${g2.node()}</div></div>
+    <table class="ix-tbl"><tr><th></th><th>start</th><th>now</th></tr>
+      <tr><td>z</td><td>${cfmt(zs[0], 3)}</td><td>${cfmt(zt, 3)}</td></tr>
+      <tr><td style="color:#2c5a8a">${name}, continuous path</td><td>${cfmt(cont[0], 3)}</td><td><b style="color:#2c5a8a">${cfmt(cont[cont.length - 1], 3)}</b></td></tr>
+      <tr><td style="color:#c0702a">${name}, branch of the cut</td><td>${cfmt(br[0], 3)}</td><td><b style="color:#c0702a">${cfmt(br[br.length - 1], 3)}</b></td></tr></table>
+    <div class="ix-note">${msg}</div>`;
+}
+```
+:::
+
+## Powers and the $e^z$ paradox
+
+Every map defined through the logarithm inherits the same difficulty:
+
+$$
+z^{\mu/\nu} = e^{\frac{\mu}{\nu}\log z}, \qquad z^w = e^{\,w \log z} .
+$$
+
+For a non-integer exponent they are multivalued, and they become continuous functions on $\mathbb{C} \setminus (-\infty, 0]$ if we use $\operatorname{Log}$. For an **integer** exponent $m$ the problem disappears: $e^{m(\operatorname{Log} z + 2k\pi i)} = e^{m \operatorname{Log} z}\, e^{2km\pi i} = e^{m\operatorname{Log} z}$. That is why $z^m$ is a function on all of $\mathbb{C}$ (or on $\mathbb{C}^*$ for $m < 0$), with no cut.
+
+For powers with a **fixed base** $a \neq 0$, e.g. $2^z = e^{z \log 2}$, the multivaluedness sits in the constant $\log 2 = \ln 2 + 2k\pi i$, not in the variable $z$. Each choice of $k$ gives a function $e^{z(\ln 2 + 2k\pi i)}$ defined on **all** of $\mathbb{C}$. The “principal” choice $k = 0$ gives the familiar $2^z = e^{z\ln 2}$. No cut in the $z$-plane is needed here.
+
+A subtle point arises for $a = e$. If we read $e^z$ as “a power with base $e$”, i.e. $e^{z \log e}$ with $\log e = 1 + 2k\pi i$, we get infinitely many values, e.g. $e^{1/2} = \pm\sqrt{e}$. The **exponential function** $e^z$, however, is defined differently, by the series $\sum_{n \ge 0} z^n/n!$ (as Euler used it), and it gives one value at each $z$. Same symbol, different meaning. In complex analysis $e^z$ always means the exponential function.
+
+## Checking in R
+
+R's `log()` and `sqrt()` use the cut $(-\infty, 0]$. Around $-1$ the jump is visible:
+
+```{r}
+#| label: jump
+eps <- 1e-6
+c(log(complex(real = -1, imaginary = eps)), log(complex(real = -1, imaginary = -eps)))
+c(sqrt(complex(real = -1, imaginary = eps)), sqrt(complex(real = -1, imaginary = -eps)))
+```
+
+We follow the root continuously along the unit circle. At each step we keep whichever of the two values $\pm\sqrt{z}$ is closer to the previous one:
+
+```{r}
+#| label: continuation
+t <- seq(0, 2 * pi, length.out = 1001)
+z <- exp(1i * t)
+w <- numeric(length(z)) + 0i
+w[1] <- sqrt(z[1])
+for (k in 2:length(z)) {
+  s <- sqrt(z[k])
+  w[k] <- if (Mod(s - w[k - 1]) < Mod(-s - w[k - 1])) s else -s
+}
+round(c(z[1], z[length(z)]), 10)
+round(c(w[1], w[length(w)]), 10)
+```
+
+$z$ is back at $1$, but the root has ended up at $-1$. Finally, a branch of the logarithm with a different cut, e.g. the positive half-axis, with the argument in $[0, 2\pi)$:
+
+```{r}
+#| label: other-cut
+log_pos_cut <- function(z) log(Mod(z)) + 1i * (Arg(z) %% (2 * pi))
+c(log_pos_cut(complex(real = -1, imaginary = eps)), log_pos_cut(complex(real = -1, imaginary = -eps)))
+```
+
+With this branch there is no jump around $-1$. The jump has moved to the positive half-axis.
+
+## Summary
+
+- $\log z$, $\sqrt{z}$, $z^w$ are multivalued. To make them continuous functions we must forbid loops around the **branch point** $0$.
+- We do this with a **branch cut** from $0$ to $\infty$, usually $(-\infty, 0]$. On $\mathbb{C} \setminus (-\infty, 0]$, $\operatorname{Log} z$ and $\sqrt{z} = e^{\frac12\operatorname{Log} z}$ are continuous.
+- One loop around $0$ adds $2\pi i$ to the logarithm and flips the sign of the square root.
+- Integer powers and the exponential function $e^z$ need no cut.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz8 = [
+  {q: "Where is the principal branch Log z discontinuous?",
+   opts: ["Only at 0", "On the negative real half-axis", "On the positive real half-axis", "Nowhere"], ans: 1,
+   why: "There Arg z jumps from π (above) to −π (below), so Log z changes by 2πi."},
+  {q: "We follow √z continuously starting from √1 = 1 and make two full loops around 0. Where do we end up?",
+   opts: ["−1", "1", "i", "It depends on the radius"], ans: 1,
+   why: "Each loop flips the sign: 1 → −1 → 1. The logarithm, by contrast, never returns: it gains 2πi on every loop."},
+  {q: "Which of these needs a branch cut to become a continuous function?",
+   opts: ["z³", "1/z", "e<sup>z</sup>", "z<sup>1/3</sup>"], ans: 3,
+   why: "Integer powers and the exponential are functions with no cut. z<sup>1/3</sup> = e<sup>(1/3) log z</sup> has three values, and a loop around 0 permutes them."},
+  {q: "Must the cut of the logarithm be the negative half-axis?",
+   opts: ["Yes, otherwise the logarithm is undefined", "No, any line from 0 to ∞ will do", "No, a single point is enough", "Yes, so that Log 1 = 0"], ans: 1,
+   why: "Any line from 0 to ∞ that blocks loops around 0 gives a continuous branch. The negative half-axis is just the usual choice."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup> (exponents) in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz8.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz8.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Show that if $a_n \to -1$ with $\operatorname{Im} a_n > 0$ and $b_n \to -1$ with $\operatorname{Im} b_n < 0$, then $\sqrt{a_n} \to i$ and $\sqrt{b_n} \to -i$ (principal branch).
+
+**3.** Define a continuous branch of the logarithm whose cut is the positive imaginary half-axis $\{iy : y \ge 0\}$. Which interval must the argument lie in? What is your branch at $-1$?
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. For $\operatorname{Im} a_n > 0$ we have $\operatorname{Arg} a_n \to \pi$, so $\sqrt{a_n} = |a_n|^{1/2} e^{i\operatorname{Arg}(a_n)/2} \to e^{i\pi/2} = i$. For $\operatorname{Im} b_n < 0$ we have $\operatorname{Arg} b_n \to -\pi$, so $\sqrt{b_n} \to e^{-i\pi/2} = -i$. Try it in R with the code from the “Checking” section.
+3. The cut is at angle $\pi/2$, so the argument must lie in an interval of length $2\pi$ with endpoint $\pi/2$, e.g. $(-3\pi/2, \pi/2)$. The branch is $\ln|z| + i\theta(z)$, where $\theta(z)$ is the unique argument of $z$ in that interval. At $-1$ the argument is $-\pi$, so the branch gives $-i\pi$, not $i\pi$ as $\operatorname{Log}$ does. In the interactive, with the cut angle at $90°$, the orange branch behaves exactly like this.
+:::
+
+---
+
+**Next post:** *Trigonometric and hyperbolic functions: sin z is not bounded.*
+
+```{ojs}
+//| echo: false
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
