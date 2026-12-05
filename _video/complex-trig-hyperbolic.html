@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:300px;font-size:120px">sin <span class="m">z</span> = 2</div>
+  <div class="mid" style="top:500px;white-space:nowrap">Στο ℝ: αδύνατο (|sin <span class="m">x</span>| ≤ 1).</div>
+  <div class="mid" id="q1" style="top:650px">Στο ℂ:</div>
+  <div class="big hl" id="q2" style="top:740px;font-size:84px;white-space:nowrap"><span class="m">z</span> = π/2 − <span class="m">i</span> ln(2 + √3)</div>
+  <div class="small" id="q3" style="top:900px">και άπειρες ακόμα, με περίοδο 2π.</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" style="top:250px">Η ευθεία Im <span class="m">z</span> = <span class="m">y</span> μέσω του sin γίνεται <span class="green">έλλειψη</span>:</div>
+  <svg id="pl" width="1080" height="820" style="position:absolute;left:0;top:440px"></svg>
+  <div class="mid" id="yv" style="top:1290px;font-size:50px;white-space:nowrap">&nbsp;</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:300px">Από τον τύπο</div>
+  <div class="big" style="top:400px;font-size:76px;white-space:nowrap">|sin <span class="m">z</span>|² = sin²<span class="m">x</span> + sinh²<span class="m">y</span></div>
+  <div class="mid" id="u1" style="top:620px">το sin <span class="m">z</span> <span class="red">δεν είναι φραγμένο</span>:</div>
+  <div class="big" id="u2" style="top:740px;font-size:84px">|sin(10<span class="m">i</span>)| ≈ <span class="hl">11.013</span></div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Τριγωνομετρικές και υπερβολικές, με διαδραστικό:");
+const s = 60, P = plane($("pl"), 540, 410, s, 7.5, 6.5, false), pl = $("pl");
+svgEl(pl, "circle", {cx: P.X(0), cy: P.Y(0), r: s, fill: "none", stroke: "#9ecae1", "stroke-width": 4, "stroke-dasharray": "8,6"});
+const seg = svgEl(pl, "line", {x1: P.X(-1), x2: P.X(1), y1: P.Y(0), y2: P.Y(0), stroke: "#3b8f3b", "stroke-width": 8});
+const ell = svgEl(pl, "ellipse", {cx: P.X(0), cy: P.Y(0), fill: "none", stroke: "#3b8f3b", "stroke-width": 7});
+const two = svgEl(pl, "circle", {cx: P.X(2), cy: P.Y(0), r: 12, fill: "#f28e2b"});
+const scenes = [["s1", 0, 7], ["s2", 7, 20], ["s3", 20, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 6.6 || (t > 20 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.6); $("q2").style.opacity = fadeIn(t, 3.2); $("q3").style.opacity = fadeIn(t, 4.6);
+  // y από 0 έως 3
+  const y = 2.3 * ease((t - 8.5) / 9);
+  ell.setAttribute("rx", s * Math.cosh(y)); ell.setAttribute("ry", s * Math.sinh(y)); ell.setAttribute("opacity", y > 0.01 ? 1 : 0);
+  seg.setAttribute("opacity", y > 0.01 ? 0 : 1);
+  const f = v => v.toFixed(2).replace(".", ",");
+  $("yv").innerHTML = `<span class="m">y</span> = ${f(y)} → ημιάξονες <span class="green">${f(Math.cosh(y))}</span> και <span class="green">${f(Math.sinh(y))}</span>`;
+  $("u1").style.opacity = fadeIn(t, 22); $("u2").style.opacity = fadeIn(t, 23);
+};
+render(0);
+</script>
+</body></html>

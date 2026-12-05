@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:300px;white-space:nowrap">√1 = <span class="blue">1</span>.</div>
+  <div class="big" style="top:460px">Κάνεις έναν γύρο γύρω από το 0…</div>
+  <div class="big red" id="q1" style="top:760px">…και η ρίζα καταλήγει στο −1.</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" id="h2" style="top:250px">&nbsp;</div>
+  <svg id="pz" width="1080" height="520" style="position:absolute;left:0;top:380px"></svg>
+  <svg id="pw" width="1080" height="520" style="position:absolute;left:0;top:930px"></svg>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:300px">Η λύση: απαγορεύουμε τους γύρους.</div>
+  <div class="mid" style="top:440px">«Κόβουμε» το επίπεδο κατά μήκος μιας γραμμής από το 0 ως το ∞: την <span class="red">τομή διακλάδωσης</span>.</div>
+  <div class="mid" id="c2" style="top:760px">Τότε το √<span class="m">z</span> και το Log <span class="m">z</span> γίνονται <span class="hl">συνεχείς</span> συναρτήσεις.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Τομές διακλάδωσης, με διαδραστικό γύρο γύρω από το 0:");
+// πάνω: το z στον μοναδιαίο κύκλο· κάτω: η τιμή του √z που ακολουθούμε συνεχώς
+const R = 200;
+function panel(id, title) {
+  const P = plane($(id), 540, 260, R, 1.5, 1.2, false), g = $(id);
+  svgEl(g, "circle", {cx: P.X(0), cy: P.Y(0), r: R, fill: "none", stroke: "#e0dcea", "stroke-width": 4});
+  const tx = svgEl(g, "text", {x: 80, y: 50, "font-size": 40, fill: "#8f8aa6", "font-weight": 600}); tx.textContent = title;
+  const path = svgEl(g, "path", {fill: "none", "stroke-width": 8, "stroke-linecap": "round"});
+  const d0 = svgEl(g, "circle", {cx: P.X(1), cy: P.Y(0), r: 16, fill: "#fff", stroke: "#241f35", "stroke-width": 5});
+  const d = svgEl(g, "circle", {r: 20});
+  return {P, path, d};
+}
+const Z = panel("pz", "z"), W = panel("pw", "√z");
+Z.path.setAttribute("stroke", "#8f8aa6"); Z.d.setAttribute("fill", "#241f35");
+W.path.setAttribute("stroke", "#4e79a7"); W.d.setAttribute("fill", "#4e79a7");
+const arcD = (P, a) => { const n = Math.max(2, Math.ceil(a / 0.03)); let s = ""; for (let k = 0; k <= n; k++) { const u = a * k / n; s += (k ? "L" : "M") + P.X(Math.cos(u)).toFixed(1) + "," + P.Y(Math.sin(u)).toFixed(1); } return s; };
+const scenes = [["s1", 0, 5.5], ["s2", 5.5, 21], ["s3", 21, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.1 || (t > 21 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.8);
+  // δύο γύροι: 6,5–12,5 και 13,5–19,5
+  const turns = Math.min(1, ease((t - 6.5) / 6)) + Math.min(1, ease((t - 13.5) / 6)), a = 2 * Math.PI * turns;
+  Z.path.setAttribute("d", turns < 0.003 ? "" : arcD(Z.P, Math.min(a, 2 * Math.PI)));
+  W.path.setAttribute("d", turns < 0.003 ? "" : arcD(W.P, a / 2));
+  Z.d.setAttribute("cx", Z.P.X(Math.cos(a))); Z.d.setAttribute("cy", Z.P.Y(Math.sin(a)));
+  W.d.setAttribute("cx", W.P.X(Math.cos(a / 2))); W.d.setAttribute("cy", W.P.Y(Math.sin(a / 2)));
+  $("h2").innerHTML = turns < 0.01 ? "Γύρος 1: √<span class='m'>z</span> = <span class='blue'>1</span>"
+    : turns < 1 ? "Γύρος 1…" : turns < 1.01 ? "Μετά από 1 γύρο: √<span class='m'>z</span> = <span class='red'>−1</span>"
+    : turns < 2 ? "Γύρος 2…" : "Μετά από 2 γύρους: ξανά <span class='blue'>+1</span>";
+};
+render(0);
+</script>
+</body></html>

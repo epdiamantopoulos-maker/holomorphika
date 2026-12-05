@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+<style>
+  .yr { position: absolute; left: 80px; right: 100px; font-size: 48px; font-weight: 600; white-space: nowrap; }
+  .yr b { display: inline-block; width: 170px; color: #5b4b8a; }
+</style></head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:300px;font-size:84px">Πώς ένας «φανταστικός» αριθμός έγινε <span class="hl">σημείο</span> του επιπέδου;</div>
+  <div class="yr" id="y1" style="top:860px"><b>1637</b>Descartes: ο όρος «φανταστικός»</div>
+  <div class="yr" id="y2" style="top:960px"><b>1797</b>Wessel: στο επίπεδο</div>
+  <div class="yr" id="y3" style="top:1060px"><b>1806</b>Argand: ανεξάρτητα</div>
+  <div class="yr" id="y4" style="top:1160px"><b>1830s</b>Hamilton: ζεύγη (α, β)</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" style="top:270px">Η ιδέα του Wessel: πολλαπλασιάζω με <span class="purple m" style="font-weight:700">i</span> = στρέφω κατά <span class="hl">90°</span></div>
+  <svg id="pl" width="1080" height="820" style="position:absolute;left:0;top:470px"></svg>
+  <div class="mid" id="lab" style="top:1310px">&nbsp;</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:330px">Δύο στροφές των 90° είναι μισή στροφή:</div>
+  <div class="big" style="top:500px;font-size:120px"><span class="m">i</span> · <span class="m">i</span> = <span class="hl">−1</span></div>
+  <div class="mid" style="top:780px">Τίποτα «φανταστικό»: το <span class="m">i</span> είναι απλώς το σημείο (0, 1).</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Από τον Descartes στον Hamilton, με δύο διαδραστικά:");
+const P = plane($("pl"), 540, 410, 150, 3, 2.6);
+const pl = $("pl");
+const arc = svgEl(pl, "path", {fill: "none", stroke: "#f28e2b", "stroke-width": 5, "stroke-dasharray": "10,8"});
+const vec = svgEl(pl, "line", {x1: P.X(0), y1: P.Y(0), stroke: "#4e79a7", "stroke-width": 8, "stroke-linecap": "round"});
+const dot = svgEl(pl, "circle", {r: 16, fill: "#4e79a7"});
+const ghosts = [0, 1, 2, 3].map(k => svgEl(pl, "circle", {r: 11, fill: "#5b4b8a", opacity: 0}));
+const z0 = [2, 1], names = ["2 + i", "−1 + 2i", "−2 − i", "1 − 2i", "2 + i"];
+const scenes = [["s1", 0, 7], ["s2", 7, 21], ["s3", 21, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 6.6 || (t > 21.2 && t < 26.6)) ? 1 : 0;
+  ["y1", "y2", "y3", "y4"].forEach((id, i) => $(id).style.opacity = fadeIn(t, 2 + i * 1.1));
+  // τέσσερις διαδοχικοί πολλαπλασιασμοί με i, ο καθένας σε 2,6 s
+  const u = Math.max(0, t - 8.2), k = Math.min(4, Math.floor(u / 2.6)), fr = k >= 4 ? 0 : ease((u - k * 2.6) / 1.6);
+  const a0 = Math.atan2(z0[1], z0[0]) + k * Math.PI / 2, a = a0 + fr * Math.PI / 2, r = Math.hypot(...z0);
+  const x = r * Math.cos(a), y = r * Math.sin(a);
+  vec.setAttribute("x2", P.X(x)); vec.setAttribute("y2", P.Y(y)); dot.setAttribute("cx", P.X(x)); dot.setAttribute("cy", P.Y(y));
+  ghosts.forEach((gh, j) => { const b = Math.atan2(1, 2) + j * Math.PI / 2; gh.setAttribute("cx", P.X(r * Math.cos(b))); gh.setAttribute("cy", P.Y(r * Math.sin(b))); gh.setAttribute("opacity", j <= k ? 0.35 : 0); });
+  const a1 = Math.atan2(1, 2), a2 = a, big = a2 - a1 > Math.PI ? 1 : 0;
+  arc.setAttribute("d", a2 - a1 < 0.01 ? "" : `M${P.X(r * Math.cos(a1))},${P.Y(r * Math.sin(a1))} A${150 * r},${150 * r} 0 ${big} 0 ${P.X(r * Math.cos(a2))},${P.Y(r * Math.sin(a2))}`);
+  if (a2 - a1 > 2 * Math.PI - 0.02) arc.setAttribute("d", `M${P.X(r * Math.cos(a1))},${P.Y(r * Math.sin(a1))} A${150 * r},${150 * r} 0 1 0 ${P.X(-r * Math.cos(a1))},${P.Y(-r * Math.sin(a1))} A${150 * r},${150 * r} 0 1 0 ${P.X(r * Math.cos(a1))},${P.Y(r * Math.sin(a1))}`);
+  $("lab").innerHTML = t < 8 ? "&nbsp;" : `<span class="blue" style="font-weight:800">${k === 0 && fr < 0.5 ? "z = 2 + i" : (k >= 4 ? "i⁴ · z = z" : `i${["", "²", "³", "⁴"][Math.min(3, fr > 0.5 ? k : k - 1)]} · z = ${names[fr > 0.5 ? k + 1 : k]}`)}</span>`;
+};
+render(0);
+</script>
+</body></html>

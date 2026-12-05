@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:320px"><span class="m">i</span>² = −1.</div>
+  <div class="big" style="top:470px">Πόσο κάνει <span class="hl"><span class="m">i</span>¹⁰⁰</span>;</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" style="top:270px">Οι δυνάμεις του <span class="m">i</span> κάνουν κύκλο κάθε 4:</div>
+  <svg id="pl" width="1080" height="760" style="position:absolute;left:0;top:420px"></svg>
+  <div class="big" id="pw" style="top:1200px;font-size:84px">&nbsp;</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:300px">Το 100 διαιρείται με το 4:</div>
+  <div class="big" style="top:420px;font-size:110px"><span class="m">i</span>¹⁰⁰ = (<span class="m">i</span>⁴)²⁵ = <span class="hl">1</span></div>
+  <div class="mid" id="q1" style="top:700px">και <span class="m">i</span>¹⁰¹ = <span class="m">i</span>, <span class="m">i</span>¹⁰² = −1, …</div>
+</div>
+<div class="scene" id="s4">
+  <div class="mid" style="top:270px"><span class="m">z</span>⁴ = 1: στο ℝ δύο λύσεις, στο ℂ <span class="hl">τέσσερις</span>.</div>
+  <div class="mid" id="q2" style="top:470px">Θεμελιώδες Θεώρημα της Άλγεβρας: κάθε πολυώνυμο βαθμού <span class="m">n</span> έχει στο ℂ ακριβώς <span class="m">n</span> ρίζες.</div>
+  <div class="small" id="q3" style="top:880px">(μετρώντας και τις πολλαπλότητες)</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s5", "Πράξεις, συζυγής και ρίζες πολυωνύμων, με διαδραστικό:");
+const P = plane($("pl"), 540, 380, 260, 1.5, 1.4, false), pl = $("pl");
+svgEl(pl, "circle", {cx: P.X(0), cy: P.Y(0), r: 260, fill: "none", stroke: "#9ecae1", "stroke-width": 4, "stroke-dasharray": "12,10"});
+const labs = ["1", "i", "−1", "−i"], pts = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const dots = pts.map(([x, y], k) => svgEl(pl, "circle", {cx: P.X(x), cy: P.Y(y), r: 22, fill: "#5b4b8a", opacity: 0}));
+pts.forEach(([x, y], k) => { const t = svgEl(pl, "text", {x: P.X(x) + (x > 0 ? 34 : x < 0 ? -34 : 34), y: P.Y(y) + (y > 0 ? -26 : y < 0 ? 58 : 14), "text-anchor": x < 0 ? "end" : "start", "font-size": 50, "font-weight": 700, fill: "#5b4b8a"}); t.textContent = labs[k]; t.id = "l" + k; t.style.opacity = 0; });
+const mover = svgEl(pl, "circle", {r: 28, fill: "#f28e2b"});
+const sup = ["⁰", "¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸"];
+const scenes = [["s1", 0, 5], ["s2", 5, 17], ["s3", 17, 22.5], ["s4", 22.5, 27.5], ["s5", 27.5, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 4.6 || (t > 17 && t < 27)) ? 1 : 0;
+  // i⁰ … i⁸, μία δύναμη ανά 1,25 s
+  const u = Math.max(0, t - 6), k = Math.min(8, Math.floor(u / 1.25)), fr = k >= 8 ? 0 : ease((u - k * 1.25) / 0.7);
+  const a = (k + fr) * Math.PI / 2;
+  mover.setAttribute("cx", P.X(Math.cos(a))); mover.setAttribute("cy", P.Y(Math.sin(a)));
+  const kk = fr > 0.5 ? Math.min(8, k + 1) : k;
+  dots.forEach((d, j) => d.setAttribute("opacity", kk >= j ? 1 : 0));
+  [0, 1, 2, 3].forEach(j => $("l" + j).style.opacity = kk >= j ? 1 : 0);
+  $("pw").innerHTML = `<span class="m">i</span>${sup[kk]} = <span class="hl">${labs[kk % 4]}</span>`;
+  $("q1").style.opacity = fadeIn(t, 19.5);
+  $("q2").style.opacity = fadeIn(t, 24); $("q3").style.opacity = fadeIn(t, 25);
+};
+render(0);
+</script>
+</body></html>
