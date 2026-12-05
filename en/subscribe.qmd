@@ -30,3 +30,6 @@ Copy the feed address and paste it into the reader of your choice, usually under
 
 The Greek posts have their own feed: <https://www.holomorphika.com/el/index.xml>.
 
+## Via Facebook
+
+Every new post is also shared on our [Facebook page](https://www.facebook.com/Holomorphika/). Like or follow the page to see it in your feed.

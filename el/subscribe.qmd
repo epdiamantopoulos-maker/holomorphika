@@ -30,3 +30,6 @@ toc: false
 
 Τα άρθρα στα αγγλικά έχουν δική τους ροή: <https://www.holomorphika.com/en/index.xml>.
 
+## Μέσω Facebook
+
+Κάθε νέο άρθρο αναρτάται και στη σελίδα μας στο [Facebook](https://www.facebook.com/Holomorphika/). Πατήστε «Μου αρέσει» ή «Ακολουθήστε» για να το βλέπετε στη ροή σας.
