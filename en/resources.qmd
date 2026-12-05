@@ -25,7 +25,7 @@ A short, curated list of free resources that complement the Holomorphika posts. 
 
 ## Sister blog
 
-- [**Stochastika**](https://www.stochastika.com/en/): Probability and Statistics with R and interactive examples.
+- [**Stochastika**](https://www.stochastika.com/en/){target="_blank" rel="noopener"}: Probability and Statistics with R and interactive examples.
 
 ---
 

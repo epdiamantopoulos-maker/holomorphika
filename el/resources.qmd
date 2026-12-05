@@ -25,7 +25,7 @@ toc: false
 
 ## Αδελφό blog
 
-- [**Stochastika**](https://www.stochastika.com/el/): Πιθανότητες και Στατιστική με R και διαδραστικά παραδείγματα.
+- [**Stochastika**](https://www.stochastika.com/el/){target="_blank" rel="noopener"}: Πιθανότητες και Στατιστική με R και διαδραστικά παραδείγματα.
 
 ---
 
