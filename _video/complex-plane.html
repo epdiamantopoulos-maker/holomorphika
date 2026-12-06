@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="mid" style="top:300px">Ποιο σχήμα φτιάχνουν τα σημεία <span class="m">z</span> με</div>
+  <div class="big" style="top:480px;font-size:84px;white-space:nowrap">|<span class="m">z</span> − 1| + |<span class="m">z</span> + 1| = 4 ;</div>
+  <div class="small" id="h1" style="top:680px">|<span class="m">z</span> − <span class="m">w</span>| είναι η απόσταση των σημείων <span class="m">z</span> και <span class="m">w</span>.</div>
+</div>
+<div class="scene" id="s2">
+  <svg id="pl" width="1080" height="760" style="position:absolute;left:0;top:300px"></svg>
+  <div class="mid" style="top:1100px"><span class="blue">|<span class="m">z</span> − 1|</span> + <span class="green">|<span class="m">z</span> + 1|</span> = <span id="sum" class="hl" style="font-weight:800">4,00</span></div>
+  <div class="big" id="ans" style="top:1230px">Έλλειψη!</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:300px">Το ίδιο εύκολα:</div>
+  <div class="mid" style="top:440px;white-space:nowrap">|<span class="m">z</span>| = 1</div><div class="mid purple" style="top:520px">→ κύκλος</div>
+  <div class="mid" id="c2" style="top:660px;white-space:nowrap">|<span class="m">z</span>| &lt; 1<div class="purple">→ ανοιχτός δίσκος</div></div>
+  <div class="mid" id="c3" style="top:880px;white-space:nowrap">|<span class="m">z</span> − 1| = |<span class="m">z</span> + 1|<div class="purple">→ ο φανταστικός άξονας</div></div>
+  <div class="mid" id="c4" style="top:1100px;white-space:nowrap">||<span class="m">z</span> − 1| − |<span class="m">z</span> + 1|| = 1<div class="purple">→ υπερβολή</div></div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Μέτρο, απόσταση και κωνικές τομές, με δύο διαδραστικά:");
+// έλλειψη με εστίες ±1 και 2a = 4: a = 2, b = √3
+const s = 190, P = plane($("pl"), 540, 380, s, 2.6, 1.9), pl = $("pl");
+const a = 2, b = Math.sqrt(3);
+const path = svgEl(pl, "path", {fill: "none", stroke: "#f28e2b", "stroke-width": 7});
+[-1, 1].forEach(x => svgEl(pl, "circle", {cx: P.X(x), cy: P.Y(0), r: 14, fill: "#5b4b8a"}));
+const l1 = svgEl(pl, "line", {x1: P.X(1), y1: P.Y(0), stroke: "#4e79a7", "stroke-width": 6});
+const l2 = svgEl(pl, "line", {x1: P.X(-1), y1: P.Y(0), stroke: "#3b8f3b", "stroke-width": 6});
+const dz = svgEl(pl, "circle", {r: 18, fill: "#241f35"});
+const scenes = [["s1", 0, 6], ["s2", 6, 20], ["s3", 20, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.6 || (t > 20 && t < 26.6)) ? 1 : 0;
+  $("h1").style.opacity = fadeIn(t, 2.5);
+  const th = 2 * Math.PI * ease((t - 7) / 10) + 0.0001, ths = [];
+  for (let u = 0; u <= th; u += 0.02) ths.push(u);
+  ths.push(th);
+  path.setAttribute("d", "M" + ths.map(u => `${P.X(a * Math.cos(u)).toFixed(1)},${P.Y(b * Math.sin(u)).toFixed(1)}`).join("L"));
+  const x = a * Math.cos(th), y = b * Math.sin(th);
+  [l1, l2].forEach(l => { l.setAttribute("x2", P.X(x)); l.setAttribute("y2", P.Y(y)); });
+  dz.setAttribute("cx", P.X(x)); dz.setAttribute("cy", P.Y(y));
+  $("sum").textContent = (Math.hypot(x - 1, y) + Math.hypot(x + 1, y)).toFixed(2).replace(".", ",");
+  $("ans").style.opacity = fadeIn(t, 17.3);
+  ["c2", "c3", "c4"].forEach((id, i) => $(id).style.opacity = fadeIn(t, 21.5 + i * 1.4));
+};
+render(0);
+</script>
+</body></html>

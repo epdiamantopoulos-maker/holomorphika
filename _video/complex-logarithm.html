@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:320px">Πόσο κάνει</div>
+  <div class="big" style="top:440px;font-size:200px"><span class="m">i<sup>i</sup></span> ;</div>
+  <div class="mid" id="q1" style="top:800px">Πραγματικός αριθμός!</div>
+  <div class="big hl" id="q2" style="top:900px;font-size:110px"><span class="m">e</span><sup>−π/2</sup> ≈ 0,2079</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" style="top:270px">Γιατί; Επειδή <span class="m">i<sup>i</sup></span> = <span class="m">e</span><sup><span class="m">i</span> log <span class="m">i</span></sup>, και ο log <span class="m">i</span> έχει <span class="hl">άπειρες</span> τιμές:</div>
+  <svg id="pl" width="1080" height="820" style="position:absolute;left:0;top:520px"></svg>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:290px">Κάθε τιμή του log <span class="m">i</span> δίνει άλλη τιμή του <span class="m">i<sup>i</sup></span>:</div>
+  <div class="mid" id="t1" style="top:500px"><span class="m">e</span><sup>3π/2</sup> ≈ 111,3</div>
+  <div class="mid hl" id="t2" style="top:610px;font-weight:800"><span class="m">e</span><sup>−π/2</sup> ≈ 0,2079 &nbsp;(κύρια τιμή)</div>
+  <div class="mid" id="t3" style="top:720px"><span class="m">e</span><sup>−5π/2</sup> ≈ 0,000388</div>
+  <div class="mid" id="t4" style="top:900px">Όλες πραγματικές!</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Ο μιγαδικός λογάριθμος, με δύο διαδραστικά:");
+// w-επίπεδο: οι τιμές log i = i(π/2 + 2κπ), κ = −1, 0, 1, και η λωρίδα −π < Im ≤ π
+const s = 47, P = plane($("pl"), 540, 410, s, 5.5, 8.5, false), pl = $("pl");
+svgEl(pl, "rect", {x: P.X(-5.5), y: P.Y(Math.PI), width: 11 * s, height: 2 * Math.PI * s, fill: "rgba(91,75,138,0.10)"});
+const strip = svgEl(pl, "text", {x: P.X(1.4), y: P.Y(-2.3), "font-size": 36, fill: "#5b4b8a"}); strip.textContent = "κύριος κλάδος";
+const vals = [-1, 0, 1].map(k => {
+  const y = Math.PI / 2 + 2 * k * Math.PI, c = svgEl(pl, "circle", {cx: P.X(0), cy: P.Y(y), r: 20, fill: k === 0 ? "#f28e2b" : "#4e79a7"});
+  const tx = svgEl(pl, "text", {x: P.X(0) + 40, y: P.Y(y) + 15, "font-size": 42, "font-weight": 700, fill: k === 0 ? "#f28e2b" : "#4e79a7"});
+  tx.textContent = ["−3iπ/2", "iπ/2", "5iπ/2"][k + 1];
+  return [c, tx];
+});
+const scenes = [["s1", 0, 7.5], ["s2", 7.5, 17], ["s3", 17, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 7.1 || (t > 17 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 3); $("q2").style.opacity = fadeIn(t, 4);
+  vals.forEach(([c, tx], j) => { const o = fadeIn(t, 9.5 + [1, 0, 2][j] * 1.3); c.setAttribute("opacity", o); tx.setAttribute("opacity", o); });
+  strip.setAttribute("opacity", fadeIn(t, 13.5));
+  ["t1", "t2", "t3", "t4"].forEach((id, i) => $(id).style.opacity = fadeIn(t, [19.5, 18.5, 20.5, 22.5][i]));
+};
+render(0);
+</script>
+</body></html>

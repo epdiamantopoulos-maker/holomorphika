@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:300px;white-space:nowrap"><span class="m">z</span>⁶ = 1</div>
+  <div class="mid" style="top:470px">Στο ℝ: δύο λύσεις, ±1.</div>
+  <div class="mid" id="q1" style="top:580px">Στο ℂ: <span class="hl" style="font-weight:800">έξι</span>.</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" id="h2" style="top:260px">&nbsp;</div>
+  <svg id="pl" width="1080" height="840" style="position:absolute;left:0;top:420px"></svg>
+  <div class="mid" id="f2" style="top:1290px;font-size:52px">κορυφές κανονικού πολυγώνου στον μοναδιαίο κύκλο</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:300px">Οι <span class="m">n</span> ρίζες της μονάδας:</div>
+  <div class="big" style="top:420px;font-size:96px;white-space:nowrap"><span class="m">e</span><sup class="m">2κπi/n</sup></div>
+  <div class="mid" style="top:570px">κ = 0, 1, …, <span class="m">n</span> − 1</div>
+  <div class="mid" id="r2" style="top:780px">Το άθροισμά τους είναι πάντα <span class="hl">0</span>: τα «βάρη» στις κορυφές ισορροπούν στο κέντρο.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "n-οστές ρίζες, με διαδραστικό όπου σέρνετε το z₀:");
+const R = 320, P = plane($("pl"), 540, 420, R, 1.4, 1.3, false), pl = $("pl");
+svgEl(pl, "circle", {cx: P.X(0), cy: P.Y(0), r: R, fill: "none", stroke: "#9ecae1", "stroke-width": 4, "stroke-dasharray": "12,10"});
+const poly = svgEl(pl, "polygon", {fill: "rgba(242,142,43,0.12)", stroke: "#f28e2b", "stroke-width": 6});
+const dots = Array.from({length: 12}, () => svgEl(pl, "circle", {r: 20, fill: "#5b4b8a"}));
+// n = 6 για 6 s, μετά 3, 4, 5, 7, 8, 12
+const seq = [[6, 6.5, 12.5], [3, 12.5, 14], [4, 14, 15.5], [5, 15.5, 17], [8, 17, 18.5], [12, 18.5, 21]];
+const scenes = [["s1", 0, 5.5], ["s2", 5.5, 21], ["s3", 21, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.1 || (t > 21 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.5);
+  const cur = seq.find(([n, a, b]) => t < b) || seq[seq.length - 1], n = cur[0];
+  // στο n = 6 οι ρίζες εμφανίζονται μία-μία
+  const shown = n === 6 ? Math.min(6, Math.floor((t - 6.5) / 0.7) + 1) : n;
+  const pts = Array.from({length: n}, (_, k) => [Math.cos(2 * Math.PI * k / n), Math.sin(2 * Math.PI * k / n)]);
+  dots.forEach((d, k) => { d.setAttribute("opacity", k < Math.max(0, shown) ? 1 : 0); if (k < n) { d.setAttribute("cx", P.X(pts[k][0])); d.setAttribute("cy", P.Y(pts[k][1])); } });
+  poly.setAttribute("points", shown >= n ? pts.map(([x, y]) => `${P.X(x)},${P.Y(y)}`).join(" ") : "");
+  $("h2").innerHTML = `Οι λύσεις της <span class="m">z</span><sup>${n}</sup> = 1: <span class="hl" style="font-weight:800">${n}</span>`;
+  $("f2").style.opacity = fadeIn(t, 11);
+  $("r2").style.opacity = fadeIn(t, 23.5);
+};
+render(0);
+</script>
+</body></html>

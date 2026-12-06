@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:320px">Ένα σημείο στον μοναδιαίο κύκλο, σε γωνία <span class="hl m">θ</span>:</div>
+  <div class="mid" id="lab" style="top:670px;font-size:44px;white-space:nowrap;right:60px">&nbsp;</div>
+  <svg id="pl" width="1080" height="640" style="position:absolute;left:0;top:780px"></svg>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" style="top:300px">Ο τύπος του Euler:</div>
+  <div class="big" style="top:410px;font-size:100px;white-space:nowrap"><span class="m">e<sup>iθ</sup></span> = cos <span class="m">θ</span> + <span class="m">i</span> sin <span class="m">θ</span></div>
+  <div class="mid" id="e2" style="top:700px">Για <span class="m">θ</span> = π:</div>
+  <div class="big" id="e3" style="top:810px;font-size:120px"><span class="m">e<sup>iπ</sup></span> + 1 = 0</div>
+  <div class="small" id="e4" style="top:1030px">Οι πέντε πιο σημαντικοί αριθμοί σε μία ισότητα.</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:300px">Γι' αυτό ο πολλαπλασιασμός είναι απλός:</div>
+  <div class="big" style="top:500px;font-size:84px;white-space:nowrap"><span class="m">r</span><span class="m">e<sup>iα</sup></span> · <span class="m">s</span><span class="m">e<sup>iβ</sup></span> = <span class="m">rs</span> <span class="m">e<sup>i(α+β)</sup></span></div>
+  <div class="mid" id="m2" style="top:720px">τα μέτρα <span class="hl">πολλαπλασιάζονται</span>,<br>οι γωνίες <span class="blue">προστίθενται</span>.</div>
+  <div class="mid" id="m3" style="top:1000px">Πολλαπλασιασμός με <span class="m">i</span> = <span class="m">e<sup>iπ/2</sup></span>: στροφή κατά 90°.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Πολική μορφή, Euler και de Moivre, με δύο διαδραστικά:");
+const R = 250, P = plane($("pl"), 540, 320, R, 1.6, 1.25, false), pl = $("pl");
+svgEl(pl, "circle", {cx: P.X(0), cy: P.Y(0), r: R, fill: "none", stroke: "#9ecae1", "stroke-width": 4});
+const arc = svgEl(pl, "path", {fill: "none", stroke: "#f28e2b", "stroke-width": 7});
+const cx = svgEl(pl, "line", {stroke: "#4e79a7", "stroke-width": 6, "stroke-dasharray": "10,8"});
+const sy = svgEl(pl, "line", {stroke: "#3b8f3b", "stroke-width": 6, "stroke-dasharray": "10,8"});
+const rad = svgEl(pl, "line", {x1: P.X(0), y1: P.Y(0), stroke: "#5b4b8a", "stroke-width": 6});
+const dot = svgEl(pl, "circle", {r: 20, fill: "#5b4b8a"});
+const scenes = [["s1", 0, 8], ["s2", 8, 17], ["s3", 17, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t > 8 && t < 26.6) ? 1 : 0;
+  const th = Math.PI * ease((t - 1.5) / 5.5), x = Math.cos(th), y = Math.sin(th);
+  arc.setAttribute("d", th < 0.01 ? "" : `M${P.X(0.35)},${P.Y(0)} A${0.35 * R},${0.35 * R} 0 0 0 ${P.X(0.35 * x)},${P.Y(0.35 * y)}`);
+  rad.setAttribute("x2", P.X(x)); rad.setAttribute("y2", P.Y(y)); dot.setAttribute("cx", P.X(x)); dot.setAttribute("cy", P.Y(y));
+  cx.setAttribute("x1", P.X(0)); cx.setAttribute("y1", P.Y(0)); cx.setAttribute("x2", P.X(x)); cx.setAttribute("y2", P.Y(0));
+  sy.setAttribute("x1", P.X(x)); sy.setAttribute("y1", P.Y(0)); sy.setAttribute("x2", P.X(x)); sy.setAttribute("y2", P.Y(y));
+  const deg = Math.round(th * 180 / Math.PI);
+  $("lab").innerHTML = `θ = ${deg}° &nbsp; <span class="blue">cos θ = ${x.toFixed(2).replace(".", ",").replace("-", "−")}</span> &nbsp; <span class="green">sin θ = ${Math.abs(y) < 0.005 ? "0,00" : y.toFixed(2).replace(".", ",")}</span>`;
+  $("e2").style.opacity = fadeIn(t, 11); $("e3").style.opacity = fadeIn(t, 11.8); $("e4").style.opacity = fadeIn(t, 13.5);
+  $("m2").style.opacity = fadeIn(t, 19.5); $("m3").style.opacity = fadeIn(t, 22.5);
+};
+render(0);
+</script>
+</body></html>

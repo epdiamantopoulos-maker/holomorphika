@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+<style>
+  .step { position: absolute; left: 80px; right: 120px; font-size: 58px; font-weight: 600; }
+</style></head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="mid" style="top:300px">Η εξίσωση</div>
+  <div class="big" style="top:390px;font-size:110px"><span class="m">x</span>³ = 15<span class="m">x</span> + 4</div>
+  <div class="mid" style="top:560px">έχει λύση το <span class="hl" style="font-weight:800">x = 4</span>:</div>
+  <svg id="g1" width="1080" height="640" style="position:absolute;left:0;top:680px"></svg>
+  <div class="mid" id="chk" style="top:1330px">4³ = 64 = 15·4 + 4 <span class="green">✓</span></div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" style="top:300px">Ο τύπος του Cardano (1545) όμως δίνει:</div>
+  <div class="big" style="top:470px;font-size:80px"><span class="m">x</span> = ∛(2 + √<span class="red">−121</span>)<br>&nbsp;&nbsp;&nbsp;+ ∛(2 − √<span class="red">−121</span>)</div>
+  <div class="big red" id="q2" style="top:860px">Τετραγωνική ρίζα αρνητικού;!</div>
+  <div class="small" id="q3" style="top:1100px">Για τον Cardano ήταν «άχρηστο» αποτέλεσμα.</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:270px">Ο <b>Bombelli</b> (1572) τόλμησε να κάνει πράξεις με το √−1:</div>
+  <div class="step" id="b1" style="top:500px">(2 + √−1)³ = 2 + 11√−1</div>
+  <div class="step" id="b2" style="top:610px">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="blue">2 + √−121</span></div>
+  <div class="step" id="b3" style="top:800px">άρα ∛(2 + √−121) = 2 + √−1</div>
+  <div class="step" id="b4" style="top:910px">και ∛(2 − √−121) = 2 − √−1</div>
+  <div class="big" id="b5" style="top:1110px">Άθροισμα: <span class="hl">4</span> <span class="green">✓</span></div>
+</div>
+<div class="scene" id="s4">
+  <div class="big" style="top:420px">Το <span class="purple">i</span> δεν γεννήθηκε για τη <span class="m">x</span>² = −1.</div>
+  <div class="mid" style="top:860px">Γεννήθηκε για να βρεθεί μια <span class="hl">πραγματική</span> ρίζα.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s5", "Η ιστορία, με R και διαδραστικό μιγαδικό επίπεδο:");
+// γράφημα του x³ − 15x − 4: τρεις πραγματικές ρίζες, 4 και −2 ± √3
+const g = $("g1"), X = x => 540 + 80 * x, Y = y => 320 - y * 4.2;
+let h = `<line x1="${X(-5.2)}" x2="${X(5.2)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#a8a3bd" stroke-width="3"/>`;
+for (const k of [-2, 2]) h += `<text x="${X(k)}" y="${Y(0) + 50}" text-anchor="middle" font-size="34" fill="#8f8aa6">${k < 0 ? "−" + -k : k}</text>`;
+h += `<path id="curve" fill="none" stroke="#5b4b8a" stroke-width="7"/>`;
+h += `<circle id="r4" cx="${X(4)}" cy="${Y(0)}" r="16" fill="#f28e2b"/>`;
+g.innerHTML = h;
+const f = x => x ** 3 - 15 * x - 4, xs = []; for (let x = -4.6; x <= 4.85; x += 0.02) xs.push(x);
+const scenes = [["s1", 0, 6.5], ["s2", 6.5, 13], ["s3", 13, 23], ["s4", 23, 27], ["s5", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t > 6.6 && t < 26.6) ? 1 : 0;
+  const n = Math.max(2, Math.round(xs.length * ease((t - 1.2) / 2.5)));
+  $("curve").setAttribute("d", "M" + xs.slice(0, n).map(x => `${X(x).toFixed(1)},${Y(f(x)).toFixed(1)}`).join("L"));
+  $("r4").style.opacity = fadeIn(t, 3.6); $("chk").style.opacity = fadeIn(t, 4.2);
+  $("q2").style.opacity = fadeIn(t, 9); $("q3").style.opacity = fadeIn(t, 10.5);
+  ["b1", "b2", "b3", "b4", "b5"].forEach((id, i) => $(id).style.opacity = fadeIn(t, 14.6 + [0, 1.8, 3.8, 5, 6.6][i]));
+};
+render(0);
+</script>
+</body></html>
