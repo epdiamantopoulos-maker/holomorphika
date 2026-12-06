@@ -1,0 +1,5 @@
+# Κεφαλίδες για το Cloudflare Pages.
+# Η σελίδα https://www.stochastika.com/tiktok διαβάζει την ελληνική ροή RSS
+# του Holomorphika από τον browser, οπότε η ροή χρειάζεται CORS.
+/el/index.xml
+  Access-Control-Allow-Origin: https://www.stochastika.com

@@ -39,8 +39,11 @@ function endCard(id, line) {
       <circle cx="32" cy="34" r="15" fill="none" stroke="#fff" stroke-width="2.5"/>
       <path d="M 47 34 A 15 15 0 0 0 32 19" fill="none" stroke="#f28e2b" stroke-width="3.5" stroke-linecap="round"/>
       <circle cx="47" cy="34" r="3.2" fill="#fff"/><circle cx="32" cy="19" r="4.2" fill="#f28e2b"/></svg>
-    <div class="big" style="top:700px">Holomorphika</div>
-    <div class="mid" style="top:860px">${line}</div>
-    <div class="mid hl" style="top:1080px;font-weight:800">holomorphika.com</div>`;
+    <div style="position:absolute;left:80px;right:160px;top:700px;display:flex;flex-direction:column;gap:36px">
+      <div class="big" style="position:static">Holomorphika</div>
+      <div class="mid" style="position:static">${line}</div>
+      <div class="mid hl" style="position:static;font-weight:800">holomorphika.com</div>
+      <div class="mid" style="position:static;color:#5b4b8a">🔗 Σύνδεσμος στο προφίλ</div>
+    </div>`;
   document.body.appendChild(d);
 }

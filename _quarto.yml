@@ -9,6 +9,9 @@ project:
     - "!README.md"
     - "!CLAUDE.md"
     - "!PLAN.md"
+  # κεφαλίδες Cloudflare Pages: η ελληνική ροή RSS διαβάζεται και από τη σελίδα stochastika.com/tiktok
+  resources:
+    - _headers
 
 website:
   title: "Holomorphika"
