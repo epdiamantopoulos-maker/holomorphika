@@ -126,6 +126,16 @@ thumbs[["complex-trig-hyperbolic"]] <- function() {
   points((-1:1) * pi, rep(0, 3), pch = 19, cex = 2.4, col = col["orange"])
 }
 
+thumbs[["inverse-trig-as-logs"]] <- function() {
+  plane(c(-7.5, 7.5), c(-5, 5))
+  rect(-pi / 2, -6, pi / 2, 6, col = a(col["purple"], 0.15), border = NA)
+  w0 <- asin(complex(real = 2, imaginary = 0.6))
+  k <- -2:2
+  points(Re(w0) + 2 * k * pi, rep(Im(w0), 5), pch = 19, cex = 2.6, col = col["blue"])
+  points(pi - Re(w0) + 2 * k * pi, rep(-Im(w0), 5), pch = 19, cex = 2.6, col = col["blue"])
+  points(Re(w0), Im(w0), pch = 19, cex = 3.6, col = col["orange"])
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))

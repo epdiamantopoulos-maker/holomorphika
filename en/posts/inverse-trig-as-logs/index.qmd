@@ -1,0 +1,337 @@
+---
+title: "The inverse trigonometric functions as logarithms"
+description: "In ℝ, arcsin x has no closed form. In ℂ it does: arcsin z = −i Log(iz + √(1 − z²)). How the formulas for arcsin, arccos, arctan and the hyperbolic inverses arise, where their branch cuts lie, and why arccos 2 is an imaginary number."
+date: 2027-01-21
+image: thumbnail.png
+categories: [Complex functions, Elementary functions, R, Interactive]
+keywords: [inverse sine, arcsin z, arccos z, arctan z, inverse hyperbolic functions, complex logarithm, branch cut, cos z = 2, principal branch]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d), fixed = TRUE)
+```
+
+In ℝ the inverse trigonometric functions have no closed-form formula. We usually write them as integrals, e.g.
+
+$$
+\arcsin x = \int_0^x \frac{dt}{\sqrt{1 - t^2}},
+$$
+
+$$
+\arctan x = \int_0^x \frac{dt}{1 + t^2}.
+$$
+
+In ℂ the picture changes. In the [previous post](../complex-trig-hyperbolic/index.qmd) we saw that $\sin z$ and $\cos z$ are simple expressions in $e^{iz}$. So inverting them means solving a quadratic equation and taking a [logarithm](../complex-logarithm/index.qmd). The result is closed formulas, with all the branch issues we met in [branch cuts](../branch-cuts/index.qmd).
+
+## Inverting the sine
+
+We want all $w$ with $\sin w = z$. From the definition of the sine:
+
+$$
+\sin w = z \iff \frac{e^{iw} - e^{-iw}}{2i} = z \iff \left(e^{iw}\right)^2 - 2iz\, e^{iw} - 1 = 0 .
+$$
+
+This is a quadratic equation in $u = e^{iw}$, with discriminant $-4z^2 + 4 = 4(1 - z^2)$. Hence
+
+$$
+e^{iw} = iz \pm (1 - z^2)^{1/2}, \qquad w = -i \log\!\left[\, iz \pm (1 - z^2)^{1/2} \right].
+$$
+
+This correspondence is not a function. The values come from the $\pm$, from the two square roots and from the infinitely many values of $\log$. If $w_0$ is one solution, all solutions of $\sin w = z$ are
+
+$$
+w = w_0 + 2k\pi \quad \text{and} \quad w = \pi - w_0 + 2k\pi, \qquad k \in \mathbb{Z},
+$$
+
+exactly as in ℝ.
+
+To get a function, we keep the $+$ sign and the principal branches of the root and the logarithm. This defines the **principal branch** of the inverse sine:
+
+$$
+\arcsin z = \sin^{-1} z = -i \operatorname{Log}\!\left[\, iz + \sqrt{1 - z^2}\, \right].
+$$
+
+The choice of $+$ ensures agreement with ℝ. For $x \in [-1, 1]$, the number $ix + \sqrt{1 - x^2}$ has modulus $1$ and real part $\ge 0$. So it equals $e^{i\theta}$ with $\theta \in [-\pi/2, \pi/2]$ and $\sin\theta = x$, and the formula gives $-i \cdot i\theta = \theta$, the familiar $\arcsin x$.
+
+## The other inverses
+
+In the same way, solving for $e^{iw}$ or $e^{w}$, we get the principal branches of the other inverses:
+
+$$
+\begin{aligned}
+\arccos z &= -i \operatorname{Log}\!\left[\, z + i\sqrt{1 - z^2}\, \right], \\
+\arctan z &= \frac{i}{2} \operatorname{Log} \frac{i + z}{i - z}, \quad z \neq \pm i, \\
+\operatorname{arccot} z &= -\frac{i}{2} \operatorname{Log} \frac{z + i}{z - i}, \quad z \neq \pm i,
+\end{aligned}
+$$
+
+and for the hyperbolic functions:
+
+$$
+\begin{aligned}
+\operatorname{arsinh} z &= \operatorname{Log}\!\left[\, z + \sqrt{z^2 + 1}\, \right], \\
+\operatorname{arcosh} z &= \operatorname{Log}\!\left[\, z + \sqrt{z^2 - 1}\, \right], \\
+\operatorname{artanh} z &= \frac12 \operatorname{Log} \frac{1 + z}{1 - z}, \quad z \neq \pm 1, \\
+\operatorname{arcoth} z &= \frac12 \operatorname{Log} \frac{z + 1}{z - 1}, \quad z \neq \pm 1 .
+\end{aligned}
+$$
+
+The exceptions $z = \pm i$ in the $\arctan$ formula are no accident. The equation $\tan w = \pm i$ **has no solution**: $\tan w$ approaches $\pm i$ only as $\operatorname{Im} w \to \pm\infty$, without ever reaching it.
+
+## Where the cuts are
+
+The formulas inherit the cuts of the square root and the logarithm. A discontinuity appears wherever the argument of $\sqrt{\ }$ or $\operatorname{Log}$ crosses the negative half-axis $(-\infty, 0]$. For the formulas above the cuts are:
+
+| Function | Cuts |
+|---|---|
+| $\arcsin z$, $\arccos z$ | $(-\infty, -1]$ and $[1, \infty)$ on the real axis |
+| $\arctan z$, $\operatorname{arsinh} z$ | $\{iy : y \ge 1\}$ and $\{iy : y \le -1\}$ on the imaginary axis |
+
+For example, in $\arctan z$ the ratio $(i + z)/(i - z)$ is a negative real number exactly when $z = iy$ with $|y| > 1$. On the interval $[-1, 1]$, $\arcsin$ and $\arccos$ are continuous, and the whole real axis lies in the region where $\arctan$ is continuous, as in ℝ.
+
+## An example: cos w = 2
+
+In ℝ, $\cos w = 2$ is impossible. In ℂ, like $\sin z = 2$ in the [previous post](../complex-trig-hyperbolic/index.qmd), it has infinitely many solutions. With $1 - 2^2 = -3$ and $\sqrt{-3} = i\sqrt3$:
+
+$$
+2 + i\sqrt{-3} = 2 + i \cdot i\sqrt3 = 2 - \sqrt3 > 0 .
+$$
+
+The number $2 - \sqrt3$ is a positive real. Since $2 - \sqrt3 = 1/(2 + \sqrt3)$, we have
+
+$$
+\operatorname{Log}(2 - \sqrt3) = \ln(2 - \sqrt3) = -\ln(2 + \sqrt3),
+$$
+
+so
+
+$$
+\arccos 2 = -i \ln(2 - \sqrt3) = i \ln\!\left(2 + \sqrt3\right) \approx `r fmt(log(2 + sqrt(3)), 4)`\, i .
+$$
+
+All solutions of $\cos w = 2$ are $w = 2k\pi \pm i\ln(2 + \sqrt3)$. Check: $\cos(iy) = \cosh y$, and
+
+$$
+\cosh\!\big(\ln(2 + \sqrt3)\big) = \frac12\left(2 + \sqrt3 + \frac{1}{2 + \sqrt3}\right) = \frac12\left(2 + \sqrt3 + 2 - \sqrt3\right) = 2 .
+$$
+
+There is a subtlety. The point $z = 2$ lies **on the cut** $[1, \infty)$. From one side of the cut $\arccos$ approaches $+1.317i$ and from the other $-1.317i$. Which value software returns exactly on the cut is a matter of convention. We see this below in R.
+
+## Try it: all solutions of f(w) = z
+
+On the left you choose $z$, by clicking on the plane or with the sliders. The red dashed lines are the cuts of the function. On the right, in the $w$-plane, you see:
+
+- **orange:** the principal branch, given by the formula with $\operatorname{Log}$,
+- **blue:** all other solutions of the equation within the window,
+- **shaded strip:** the region where the values of the principal branch always lie.
+
+Move $z$ across a cut. The orange value will jump to another solution, while the set of solutions moves continuously.
+
+::: {.ix-panel}
+::: {.ix-title}
+Inverses: principal branch and all solutions
+:::
+
+```{ojs}
+//| echo: false
+viewof f10 = Inputs.radio(["arcsin", "arccos", "arctan", "arsinh"], {label: "Function", value: "arcsin"})
+viewof x10 = Inputs.range([-3, 3], {step: 0.05, value: 2, label: "Re z"})
+viewof y10 = Inputs.range([-3, 3], {step: 0.05, value: 0.3, label: "Im z"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const I = C(0, 1), one = C(1, 0), z = C(x10, y10);
+  // principal branches, with the formulas of the post
+  const F = {
+    arcsin: z => cmul(C(0, -1), clog(cadd(cmul(I, z), csqrt(csub(one, cmul(z, z)))))),
+    arccos: z => cmul(C(0, -1), clog(cadd(z, cmul(I, csqrt(csub(one, cmul(z, z))))))),
+    arctan: z => cmul(C(0, 0.5), clog(cdiv(cadd(I, z), csub(I, z)))),
+    arsinh: z => clog(cadd(z, csqrt(cadd(cmul(z, z), one))))
+  }[f10];
+  const fwd = {arcsin: csin, arccos: ccos, arctan: ctan, arsinh: csinh}[f10];
+  const w0 = F(z), P = Math.PI;
+  // all solutions of f(w) = z
+  const ks = d3.range(-3, 4);
+  const sols = f10 === "arcsin" ? ks.flatMap(k => [C(w0.re + 2 * k * P, w0.im), C(P - w0.re + 2 * k * P, -w0.im)])
+    : f10 === "arccos" ? ks.flatMap(k => [C(w0.re + 2 * k * P, w0.im), C(-w0.re + 2 * k * P, -w0.im)])
+    : f10 === "arctan" ? d3.range(-6, 7).map(k => C(w0.re + k * P, w0.im))
+    : ks.flatMap(k => [C(w0.re, w0.im + 2 * k * P), C(-w0.re, P - w0.im + 2 * k * P)]);
+  const S = 320, c = S / 2;
+  // the z-plane
+  const Rz = 3.2, sz = (c - 6) / Rz, Xz = x => c + sz * x, Yz = y => c - sz * y;
+  const g1 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px").style("cursor", "crosshair");
+  g1.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#ccc");
+  g1.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#ccc");
+  const realCut = f10 === "arcsin" || f10 === "arccos";
+  const cuts = realCut ? [[1, 0, 4, 0], [-1, 0, -4, 0]] : [[0, 1, 0, 4], [0, -1, 0, -4]];
+  cuts.forEach(([a, b, p, q]) => g1.append("line").attr("x1", Xz(a)).attr("y1", Yz(b)).attr("x2", Xz(p)).attr("y2", Yz(q)).attr("stroke", "#c62828").attr("stroke-width", 3).attr("stroke-dasharray", "7,4"));
+  (realCut ? [[1, 0], [-1, 0]] : [[0, 1], [0, -1]]).forEach(([a, b]) => g1.append("circle").attr("cx", Xz(a)).attr("cy", Yz(b)).attr("r", 4).attr("fill", "#c62828"));
+  (realCut ? [[1, 0, "1"], [-1, 0, "−1"]] : [[0, 1, "i"], [0, -1, "−i"]]).forEach(([a, b, t]) => g1.append("text").attr("x", Xz(a) + (realCut ? 0 : 8)).attr("y", Yz(b) + (realCut ? 16 : 4)).attr("text-anchor", realCut ? "middle" : "start").attr("font-size", 11).attr("fill", "#c62828").text(t));
+  g1.append("circle").attr("cx", Xz(x10)).attr("cy", Yz(y10)).attr("r", 7).attr("fill", "#333").attr("stroke", "#fff").attr("stroke-width", 2);
+  g1.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("z-plane");
+  g1.on("click", ev => {
+    const [px, py] = d3.pointer(ev, g1.node()), r = v => Math.max(-3, Math.min(3, Math.round(v / 0.05) * 0.05));
+    viewof x10.value = r((px - c) / sz); viewof y10.value = r((c - py) / sz);
+    viewof x10.dispatchEvent(new Event("input", {bubbles: true}));
+    viewof y10.dispatchEvent(new Event("input", {bubbles: true}));
+  });
+  // the w-plane
+  const Rw = 7, sw = (c - 6) / Rw, Xw = x => c + sw * x, Yw = y => c - sw * y;
+  const g2 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g2.append("defs").append("clipPath").attr("id", "clip10").append("rect").attr("width", S).attr("height", S);
+  const g = g2.append("g").attr("clip-path", "url(#clip10)");
+  // strip of the principal branch
+  const strip = {arcsin: [-P / 2, P / 2, "v"], arccos: [0, P, "v"], arctan: [-P / 2, P / 2, "v"], arsinh: [-P / 2, P / 2, "h"]}[f10];
+  if (strip[2] === "v") g.append("rect").attr("x", Xw(strip[0])).attr("y", 0).attr("width", sw * (strip[1] - strip[0])).attr("height", S).attr("fill", "#5b4b8a").attr("opacity", 0.1);
+  else g.append("rect").attr("x", 0).attr("y", Yw(strip[1])).attr("width", S).attr("height", sw * (strip[1] - strip[0])).attr("fill", "#5b4b8a").attr("opacity", 0.1);
+  g.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#ccc");
+  g.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#ccc");
+  const lbl = {arcsin: ["−π/2", "π/2"], arccos: ["0", "π"], arctan: ["−π/2", "π/2"], arsinh: ["−π/2", "π/2"]}[f10];
+  if (strip[2] === "v") strip.slice(0, 2).forEach((v, i) => g.append("text").attr("x", Xw(v)).attr("y", S - 6).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", "#5b4b8a").text(lbl[i]));
+  else strip.slice(0, 2).forEach((v, i) => g.append("text").attr("x", S - 6).attr("y", Yw(v) + (i ? 12 : -4)).attr("text-anchor", "end").attr("font-size", 11).attr("fill", "#5b4b8a").text("Im = " + lbl[i]));
+  const ok = isFinite(w0.re) && isFinite(w0.im);
+  if (ok) sols.filter(s => Math.abs(s.re) < Rw + 1 && Math.abs(s.im) < Rw + 1)
+    .forEach(s => g.append("circle").attr("cx", Xw(s.re)).attr("cy", Yw(s.im)).attr("r", 4.5).attr("fill", "#4e79a7"));
+  if (ok) g.append("circle").attr("cx", Xw(w0.re)).attr("cy", Yw(w0.im)).attr("r", 7).attr("fill", "#f28e2b").attr("stroke", "#fff").attr("stroke-width", 2);
+  g2.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text(`w-plane (solutions of ${{arcsin: "sin", arccos: "cos", arctan: "tan", arsinh: "sinh"}[f10]} w = z)`);
+  const back = ok ? fwd(w0) : null;
+  const onCut = realCut ? (Math.abs(y10) < 1e-9 && Math.abs(x10) > 1) : (Math.abs(x10) < 1e-9 && Math.abs(y10) > 1);
+  const pole = f10 === "arctan" && Math.abs(x10) < 1e-9 && Math.abs(Math.abs(y10) - 1) < 1e-9;
+  return html`<div class="ix-row"><div style="flex:0 1 320px">${g1.node()}</div><div style="flex:0 1 320px">${g2.node()}</div></div>
+    <table class="ix-tbl">
+      <tr><td>z</td><td>${cfmt(z, 3)}</td></tr>
+      <tr><td style="color:#c0702a">${f10} z (principal branch)</td><td><b style="color:#c0702a">${pole ? "undefined" : cfmt(w0, 4)}</b></td></tr>
+      <tr><td>check: ${{arcsin: "sin", arccos: "cos", arctan: "tan", arsinh: "sinh"}[f10]}(${f10} z)</td><td>${pole ? "−" : cfmt(back, 4)}</td></tr></table>
+    <div class="ix-note">${pole ? "arctan is undefined at ±i: tan w never takes the values ±i." : onCut ? "z lies on the cut: here the principal branch gives the value from one side. Move Im or Re slightly and watch the jump." : "All the blue dots solve the same equation. The principal branch always picks the one that falls in the shaded strip."}</div>`;
+}
+```
+:::
+
+## Checking in R
+
+R's `asin()`, `acos()`, `atan()` and `asinh()` accept complex arguments. We write the formulas of this post and compare them with R's functions at random points:
+
+```{r}
+#| label: formulas
+asin_log  <- function(z) -1i * log(1i * z + sqrt(1 - z^2))
+acos_log  <- function(z) -1i * log(z + 1i * sqrt(1 - z^2))
+atan_log  <- function(z) 1i / 2 * log((1i + z) / (1i - z))
+asinh_log <- function(z) log(z + sqrt(z^2 + 1))
+set.seed(10)
+z <- complex(real = rnorm(1000, sd = 2), imaginary = rnorm(1000, sd = 2))
+c(asin  = max(Mod(asin_log(z)  - asin(z))),
+  acos  = max(Mod(acos_log(z)  - acos(z))),
+  atan  = max(Mod(atan_log(z)  - atan(z))),
+  asinh = max(Mod(asinh_log(z) - asinh(z))))
+```
+
+The differences are at the level of rounding error: R uses the same branches. At $z = 2$, on the cut, the two sides give $\pm i\ln(2 + \sqrt3)$, and R picks one of them:
+
+```{r}
+#| label: on-the-cut
+eps <- 1e-9
+c(above = acos(complex(real = 2, imaginary = eps)),
+  below = acos(complex(real = 2, imaginary = -eps)),
+  R     = acos(2 + 0i))
+cos(acos(2 + 0i))
+```
+
+## Summary
+
+- Solving $\sin w = z$ as a quadratic in $e^{iw}$ gives $\arcsin z = -i\operatorname{Log}[\,iz + \sqrt{1 - z^2}\,]$. Similar formulas hold for $\arccos$, $\arctan$, $\operatorname{arccot}$ and the hyperbolic inverses.
+- The inverses are multivalued: all solutions of $\sin w = z$ are $w_0 + 2k\pi$ and $\pi - w_0 + 2k\pi$. The principal branch keeps one of them.
+- The cuts are at $|x| \ge 1$ on the real axis for $\arcsin$, $\arccos$, and at $|y| \ge 1$ on the imaginary axis for $\arctan$, $\operatorname{arsinh}$.
+- $\cos w = 2$ has the solutions $w = 2k\pi \pm i\ln(2 + \sqrt3)$.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz10 = [
+  {q: "What is arcsin z (principal branch)?",
+   opts: ["−i Log(iz + √(1 − z<sup>2</sup>))", "i Log(z + √(z<sup>2</sup> − 1))", "Log(iz − √(1 − z<sup>2</sup>))", "It has no closed form, as in ℝ"], ans: 0,
+   why: "From sin w = z we get (e<sup>iw</sup>)<sup>2</sup> − 2iz e<sup>iw</sup> − 1 = 0, so e<sup>iw</sup> = iz ± √(1 − z<sup>2</sup>). We keep + for agreement with ℝ."},
+  {q: "If w<sub>0</sub> solves sin w = z, which of these is also a solution?",
+   opts: ["−w<sub>0</sub>", "π − w<sub>0</sub>", "w<sub>0</sub> + π", "iw<sub>0</sub>"], ans: 1,
+   why: "sin(π − w) = sin w, as in ℝ. All solutions are w<sub>0</sub> + 2kπ and π − w<sub>0</sub> + 2kπ."},
+  {q: "Where are the cuts of arctan z?",
+   opts: ["On (−∞, −1] ∪ [1, ∞)", "On the negative real half-axis", "At iy with |y| ≥ 1", "It has no cuts"], ans: 2,
+   why: "The ratio (i + z)/(i − z) is a negative real exactly when z = iy with |y| > 1. That is where Log has its cut."},
+  {q: "How many solutions does cos w = 2 have in ℂ?",
+   opts: ["None", "Two", "Infinitely many: 2kπ ± i ln(2 + √3)", "Infinitely many, all real"], ans: 2,
+   why: "cos(iy) = cosh y = 2 for y = ±ln(2 + √3), and cos has period 2π."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz10.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz10.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Prove the formula $\arctan z = \frac{i}{2}\operatorname{Log}\frac{i + z}{i - z}$ by solving $\tan w = z$ for $e^{2iw}$.
+
+**3.** Compute the principal value $\operatorname{arsinh} i$ and find all solutions of $\sinh w = i$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. We have $\tan w = \dfrac{e^{iw} - e^{-iw}}{i(e^{iw} + e^{-iw})} = \dfrac{e^{2iw} - 1}{i(e^{2iw} + 1)}$. With $u = e^{2iw}$, $\tan w = z$ becomes $u - 1 = iz(u + 1)$, so $u = \dfrac{1 + iz}{1 - iz} = \dfrac{i - z}{i + z}$, multiplying numerator and denominator by $i$. Then $2iw = \operatorname{Log}\dfrac{i - z}{i + z} = -\operatorname{Log}\dfrac{i + z}{i - z}$ (away from the cuts), so $w = \dfrac{i}{2}\operatorname{Log}\dfrac{i + z}{i - z}$. For $z = \pm i$ we would need $u = 0$ or $u = \infty$, which is impossible for $e^{2iw}$.
+3. We have $\sqrt{i^2 + 1} = 0$, so $\operatorname{arsinh} i = \operatorname{Log} i = i\pi/2$. Check: $\sinh(i\pi/2) = i\sin(\pi/2) = i$. For all solutions, $\sinh w = -i\sin(iw)$, so the equation becomes $\sin(iw) = -1$, i.e. $iw = -\pi/2 + 2k\pi$ and $w = i(\pi/2 + 2k\pi)$, $k \in \mathbb{Z}$. The two families of solutions, $w_0 + 2k\pi i$ and $i\pi - w_0 + 2k\pi i$, coincide here, because $z = i$ is the endpoint of the cut.
+:::
+
+---
+
+**Next post:** *How we “see” a complex function: domain colouring and images of grids.*
+
+```{ojs}
+//| echo: false
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+// principal branches: Arg in (−π, π]
+clog = a => C(Math.log(cabs(a)), Math.atan2(a.im, a.re))
+csqrt = a => { const r = Math.sqrt(cabs(a)), t = Math.atan2(a.im, a.re) / 2; return C(r * Math.cos(t), r * Math.sin(t)); }
+csin = z => C(Math.sin(z.re) * Math.cosh(z.im), Math.cos(z.re) * Math.sinh(z.im))
+ccos = z => C(Math.cos(z.re) * Math.cosh(z.im), -Math.sin(z.re) * Math.sinh(z.im))
+csinh = z => C(Math.sinh(z.re) * Math.cos(z.im), Math.cosh(z.re) * Math.sin(z.im))
+ctan = z => { const d = Math.cos(2 * z.re) + Math.cosh(2 * z.im); return C(Math.sin(2 * z.re) / d, Math.sinh(2 * z.im) / d); }
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
