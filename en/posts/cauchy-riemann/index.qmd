@@ -300,7 +300,7 @@ quiz13 = [
 
 ---
 
-**Next post:** *Harmonic functions: Laplace's equation and the harmonic conjugate.*
+**Next post:** *The “unreasonable effectiveness”: oscillations and Schrödinger.*
 
 ```{ojs}
 //| echo: false

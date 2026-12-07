@@ -180,6 +180,19 @@ thumbs[["cauchy-riemann"]] <- function() {
   arrows(-1.0, 0, -0.2, 0, lwd = 6, col = a(ink, 0.5), length = 0.18)
 }
 
+thumbs[["unreasonable-effectiveness"]] <- function() {
+  # η σπείρα e^{(−γ + iω)t} (αριστερά) και η φθίνουσα ταλάντωση Re z(t) (δεξιά)
+  plot.new(); plot.window(c(-4.3, 4.3), c(-2.85, 2.85), asp = 1)
+  t <- seq(0, 14, length.out = 800); z <- exp((-0.18 + 1.6i) * t)
+  lines(-2.5 + 1.7 * Re(z), 1.7 * Im(z), col = col["purple"], lwd = 5)
+  points(-2.5 + 1.7, 0, pch = 19, cex = 2.6, col = col["orange"])
+  abline(h = 0, col = a(ink, 0.25), lwd = 2)
+  tt <- seq(0, 14, length.out = 800)
+  lines(-0.2 + 4.3 * tt / 14, 1.7 * exp(-0.18 * tt) * cos(1.6 * tt), col = col["blue"], lwd = 5)
+  lines(-0.2 + 4.3 * tt / 14, 1.7 * exp(-0.18 * tt), col = a(col["blue"], 0.4), lwd = 3, lty = 2)
+  lines(-0.2 + 4.3 * tt / 14, -1.7 * exp(-0.18 * tt), col = a(col["blue"], 0.4), lwd = 3, lty = 2)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))

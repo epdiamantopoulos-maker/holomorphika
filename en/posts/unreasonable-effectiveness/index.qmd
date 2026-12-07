@@ -1,0 +1,282 @@
+---
+title: "The “unreasonable effectiveness”: oscillations and Schrödinger"
+description: "Why do physicists and engineers solve real problems with complex numbers? Damped oscillation is solved with an exponential trial, resonance with a complex denominator, and in the Schrödinger equation the complex number is not a trick but a necessity."
+date: 2027-02-04
+image: thumbnail.png
+categories: [Applications, Differential equations, R, Interactive]
+keywords: [damped oscillation, harmonic oscillator, characteristic equation, complex roots, resonance, phasor, Schrödinger equation, wave function, Wigner, unreasonable effectiveness]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d), fixed = TRUE)
+```
+
+In 1960 the physicist **Eugene Wigner**, who received the Nobel Prize three years later, published an essay titled “The unreasonable effectiveness of mathematics in the natural sciences”. His question was why mathematical constructions, often born with no connection to nature, describe it so well.
+
+Complex numbers are perhaps the most striking example. As we saw in the [first post](../cardano-bombelli/index.qmd), they appeared as “impossible” numbers in the solution of cubic equations. Today they are the everyday tool of anyone who studies oscillations, alternating-current circuits or quantum physics. In this post we look at three examples, in increasing depth.
+
+## 1. Damped oscillation
+
+A body of mass $m$ is attached to a spring of constant $k$ and moves in a fluid that exerts friction proportional to the velocity. Newton's second law gives $m x'' = -kx - c x'$, that is
+
+$$
+x'' + 2\gamma x' + \omega_0^2 x = 0, \qquad \gamma = \frac{c}{2m}, \quad \omega_0 = \sqrt{\frac{k}{m}} .
+$$
+
+We expect an oscillation with decaying amplitude. The direct trial $x(t) = a(t)\cos(\omega t)$ leads to an equation full of sines and cosines, which is hard to solve.
+
+The complex trial $x(t) = e^{\lambda t}$ is much simpler. Since $x' = \lambda e^{\lambda t}$ and $x'' = \lambda^2 e^{\lambda t}$, the equation becomes
+
+$$
+\left(\lambda^2 + 2\gamma\lambda + \omega_0^2\right) e^{\lambda t} = 0 \iff \lambda^2 + 2\gamma\lambda + \omega_0^2 = 0 .
+$$
+
+The differential equation has become a **quadratic** equation, the **characteristic** equation. When friction is small ($\gamma < \omega_0$), its roots are complex:
+
+$$
+\lambda_\pm = -\gamma \pm i\omega_d, \qquad \omega_d = \sqrt{\omega_0^2 - \gamma^2} .
+$$
+
+The complex solution is $z(t) = e^{\lambda_+ t} = e^{-\gamma t} e^{i\omega_d t}$, which by Euler's formula reads
+
+$$
+z(t) = e^{-\gamma t}\cos(\omega_d t) + i\, e^{-\gamma t}\sin(\omega_d t) .
+$$
+
+**Why do we care about a complex solution?** The equation has real coefficients. If $z(t)$ is a solution, then so is its conjugate $\bar z(t)$, and so is every linear combination of them. So the following are solutions too:
+
+$$
+\operatorname{Re} z = \frac{z + \bar z}{2} = e^{-\gamma t}\cos(\omega_d t), \qquad \operatorname{Im} z = \frac{z - \bar z}{2i} = e^{-\gamma t}\sin(\omega_d t) .
+$$
+
+The complex solution has no physical meaning by itself. Its two parts, however, are exactly the damped oscillations we expected. Geometrically, $z(t)$ traces a **spiral** in the complex plane. The motion of the body is the “shadow” of the spiral on the real axis.
+
+The picture changes with $\gamma$:
+
+- **underdamping** ($\gamma < \omega_0$): complex roots, oscillation with decaying amplitude,
+- **critical damping** ($\gamma = \omega_0$): a double real root $-\gamma$, the fastest return without oscillation,
+- **overdamping** ($\gamma > \omega_0$): two negative real roots, slow return without oscillation.
+
+## Try it: the roots drive the body
+
+On the left you see the two roots $\lambda_\pm$ of the characteristic equation in the complex plane. On the right you see the motion $x(t)$ with $x(0) = 1$, $x'(0) = 0$. Increase the damping $\gamma$: the roots move along the circle of radius $\omega_0$, meet on the real axis at critical damping and then move apart.
+
+The imaginary part of the roots gives the **frequency** of the oscillation. Their real part gives the **decay rate**.
+
+::: {.ix-panel}
+::: {.ix-title}
+Roots of the characteristic equation and motion of the oscillator
+:::
+
+```{ojs}
+//| echo: false
+viewof g14 = Inputs.range([0, 3], {step: 0.02, value: 0.3, label: "damping γ"})
+viewof w14 = Inputs.range([0.5, 2.5], {step: 0.05, value: 1.5, label: "ω₀"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const g = g14, w0 = w14, D = g * g - w0 * w0;
+  // roots of λ² + 2γλ + ω0² = 0
+  const roots = D < 0 ? [C(-g, Math.sqrt(-D)), C(-g, -Math.sqrt(-D))] : [C(-g + Math.sqrt(D), 0), C(-g - Math.sqrt(D), 0)];
+  // solution with x(0) = 1, x'(0) = 0
+  const x = t => {
+    if (D < -1e-9) { const wd = Math.sqrt(-D); return Math.exp(-g * t) * (Math.cos(wd * t) + g / wd * Math.sin(wd * t)); }
+    if (D > 1e-9) { const l1 = roots[0].re, l2 = roots[1].re; return (l2 * Math.exp(l1 * t) - l1 * Math.exp(l2 * t)) / (l2 - l1); }
+    return (1 + g * t) * Math.exp(-g * t);
+  };
+  const S = 300, c = S / 2;
+  // the λ-plane
+  const R = 3.2, s = (c - 8) / R, X = z => c + s * z.re, Y = z => c - s * z.im;
+  const g1 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g1.append("rect").attr("x", 0).attr("y", 0).attr("width", c).attr("height", S).attr("fill", "#59a14f").attr("opacity", 0.06);
+  g1.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#ccc");
+  g1.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#ccc");
+  g1.append("circle").attr("cx", c).attr("cy", c).attr("r", s * w0).attr("fill", "none").attr("stroke", "#9ecae1").attr("stroke-dasharray", "4,3");
+  roots.forEach(z => g1.append("circle").attr("cx", X(z)).attr("cy", Y(z)).attr("r", 7).attr("fill", "#f28e2b").attr("stroke", "#fff").attr("stroke-width", 2));
+  g1.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("roots λ±");
+  g1.append("text").attr("x", 6).attr("y", S - 6).attr("font-size", 10).attr("fill", "#3b7a35").text("Re λ < 0: damping");
+  // graph of x(t)
+  const W = 320, H = 300, T = 20, sx = t => 30 + (W - 40) * t / T, sy = v => H / 2 - (H / 2 - 16) * v;
+  const g2 = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).style("width", "100%").style("max-width", W + "px");
+  g2.append("line").attr("x1", 30).attr("x2", W - 10).attr("y1", sy(0)).attr("y2", sy(0)).attr("stroke", "#ccc");
+  g2.append("line").attr("x1", 30).attr("x2", 30).attr("y1", 10).attr("y2", H - 10).attr("stroke", "#ccc");
+  const ts = d3.range(0, T + 0.001, 0.02);
+  if (D < 0) [1, -1].forEach(sg => g2.append("path").attr("d", d3.line().x(sx).y(t => sy(sg * Math.exp(-g * t) * Math.sqrt(1 + g * g / -D)))(ts)).attr("fill", "none").attr("stroke", "#9ecae1").attr("stroke-dasharray", "4,3"));
+  g2.append("path").attr("d", d3.line().x(sx).y(t => sy(x(t)))(ts)).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 2.5);
+  g2.append("text").attr("x", W - 10).attr("y", sy(0) + 14).attr("text-anchor", "end").attr("font-size", 11).attr("fill", "#777").text("t");
+  g2.append("text").attr("x", 36).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("x(t)");
+  const kind = D < -1e-9 ? `Underdamped: oscillation with frequency ω<sub>d</sub> = ${cfmt(C(Math.sqrt(-D), 0), 3)} and amplitude decaying like e<sup>−${cfmt(C(g, 0), 2)}t</sup>` : D > 1e-9 ? "Overdamped: two real roots, return without oscillation" : "Critically damped: a double root, the fastest return without oscillation";
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = g === 0 ? "Without friction (γ = 0) the roots are ±iω<sub>0</sub>, on the imaginary axis, and the oscillation never dies out." : kind + ".";
+  return html`<div class="ix-row"><div style="flex:0 1 300px">${g1.node()}</div><div style="flex:0 1 320px">${g2.node()}</div></div>
+    <table class="ix-tbl"><tr><td>λ<sub>+</sub></td><td>${cfmt(roots[0], 3)}</td></tr><tr><td>λ<sub>−</sub></td><td>${cfmt(roots[1], 3)}</td></tr></table>${note}`;
+}
+```
+:::
+
+## 2. Resonance: a complex denominator
+
+If a periodic external force also acts on the body, the equation becomes $x'' + 2\gamma x' + \omega_0^2 x = F\cos(\Omega t)$. We write the right-hand side as $\operatorname{Re}\big(F e^{i\Omega t}\big)$ and look for a complex solution of the form $z(t) = A e^{i\Omega t}$. Substitution gives
+
+$$
+\left(-\Omega^2 + 2i\gamma\Omega + \omega_0^2\right) A = F
+\quad\Longrightarrow\quad
+A = \frac{F}{\omega_0^2 - \Omega^2 + 2i\gamma\Omega} .
+$$
+
+Once again, a differential equation has become **division by a complex number**. The real solution is $x(t) = \operatorname{Re}\big(A e^{i\Omega t}\big) = |A|\cos(\Omega t + \arg A)$:
+
+- the **amplitude** is the modulus $|A| = F/\sqrt{(\omega_0^2 - \Omega^2)^2 + 4\gamma^2\Omega^2}$, which is largest near $\Omega = \omega_0$: this is **resonance**,
+- the **phase difference** between the force and the motion is the argument $\arg A$.
+
+The same method, under the name **phasor**, is the basis of alternating-current circuit analysis. The impedance of an inductor becomes $i\Omega L$ and that of a capacitor $1/(i\Omega C)$, and Ohm's law holds with complex numbers.
+
+## 3. Schrödinger: when the complex number is not a trick
+
+In the first two examples complex numbers were a convenient tool. In the end we always took the real part. In quantum mechanics things are different.
+
+The **Schrödinger equation** for a free particle of mass $m$ in one dimension is
+
+$$
+i\hbar\, \frac{\partial \Psi}{\partial t} = -\frac{\hbar^2}{2m}\, \frac{\partial^2 \Psi}{\partial x^2} .
+$$
+
+The unit $i$ appears in the equation itself. A plane wave $\Psi = A e^{i(kx - \omega t)}$ is a solution. Indeed, $\partial_t \Psi = -i\omega\Psi$ and $\partial_x^2 \Psi = -k^2\Psi$, so the equation becomes $\hbar\omega\, \Psi = \frac{\hbar^2 k^2}{2m}\Psi$, which holds when $\omega = \hbar k^2/(2m)$.
+
+But what about the real part $\cos(kx - \omega t)$? With $\Psi = \cos(kx - \omega t)$:
+
+$$
+i\hbar\, \partial_t \Psi = i\hbar\omega \sin(kx - \omega t), \qquad -\frac{\hbar^2}{2m}\partial_x^2 \Psi = \frac{\hbar^2 k^2}{2m} \cos(kx - \omega t) .
+$$
+
+The left-hand side is an imaginary sine and the right-hand side a real cosine: they are **not** equal. The real part is **not** a solution. This happens because the equation has the complex coefficient $i$, so the trick “the conjugate of a solution is a solution” no longer works.
+
+In quantum mechanics the wave function $\Psi$ is **necessarily** complex. What has physical meaning is not its real part but the **square of its modulus**: $|\Psi(x, t)|^2$ is the probability density of finding the particle at position $x$. Here complex numbers are not an auxiliary tool but part of the description of nature. This is perhaps the most “unreasonable” effectiveness of all.
+
+## Checking in R
+
+We find the roots of the characteristic equation with `polyroot()` and compare the solution they give with a numerical solution of the differential equation by the fourth-order Runge–Kutta method:
+
+```{r}
+#| label: oscillator
+gamma <- 0.3; w0 <- 1.5
+lam <- polyroot(c(w0^2, 2 * gamma, 1))          # roots of λ² + 2γλ + ω0²
+lam
+wd <- Im(lam[Im(lam) > 0])
+x_exact <- function(t) exp(-gamma * t) * (cos(wd * t) + gamma / wd * sin(wd * t))
+# Runge–Kutta 4 for the system (x, v)' = (v, −2γv − ω0² x)
+rk4 <- function(h, n) {
+  s <- c(1, 0); F <- function(s) c(s[2], -2 * gamma * s[2] - w0^2 * s[1])
+  for (i in seq_len(n)) {
+    k1 <- F(s); k2 <- F(s + h / 2 * k1); k3 <- F(s + h / 2 * k2); k4 <- F(s + h * k3)
+    s <- s + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+  }
+  s[1]
+}
+c(numeric = rk4(0.001, 10000), complex_roots = x_exact(10))
+```
+
+The first solution comes from time steps, the second from two complex numbers. They agree.
+
+Finally, we check the Schrödinger equation (with $\hbar = m = 1$, so $\omega = k^2/2$) for the complex wave and for its real part, with numerical derivatives at one point:
+
+```{r}
+#| label: schrodinger
+k <- 2; w <- k^2 / 2; x0 <- 0.3; t0 <- 0.7; e <- 1e-4
+residual <- function(psi) {
+  dt  <- (psi(x0, t0 + e) - psi(x0, t0 - e)) / (2 * e)
+  dxx <- (psi(x0 + e, t0) - 2 * psi(x0, t0) + psi(x0 - e, t0)) / e^2
+  1i * dt + dxx / 2                                  # iΨ_t + Ψ_xx/2
+}
+c(complex_wave = Mod(residual(function(x, t) exp(1i * (k * x - w * t)))),
+  real_part    = Mod(residual(function(x, t) cos(k * x - w * t))))
+```
+
+For the complex wave the residual is practically zero. For its real part it is not.
+
+## Summary
+
+- The trial $e^{\lambda t}$ turns a linear differential equation with constant coefficients into a polynomial one. Complex roots $-\gamma \pm i\omega_d$ mean an oscillation of frequency $\omega_d$ with damping $e^{-\gamma t}$.
+- When the coefficients are real, the real and imaginary parts of a complex solution are real solutions.
+- In the forced oscillator, the amplitude and the phase are the modulus and the argument of a complex number (a phasor).
+- In the Schrödinger equation $i$ is part of the equation: the wave function is necessarily complex, and $|\Psi|^2$ is what has physical meaning.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz14 = [
+  {q: "The roots of the characteristic equation are −0.2 ± 3i. How does the body move?",
+   opts: ["It oscillates with frequency 3 and amplitude decaying like e<sup>−0.2t</sup>", "It oscillates with frequency 0.2 and amplitude decaying like e<sup>−3t</sup>", "It returns without oscillating", "The amplitude grows"], ans: 0,
+   why: "e<sup>(−0.2 + 3i)t</sup> = e<sup>−0.2t</sup>(cos 3t + i sin 3t). The imaginary part of the root gives the frequency, the real part the decay rate."},
+  {q: "Why is Re z(t) of a complex solution of x″ + 2γx′ + ω<sub>0</sub><sup>2</sup>x = 0 also a solution?",
+   opts: ["Because every real function is a solution", "Because the coefficients are real, so z̄ is a solution too, and Re z = (z + z̄)/2", "Only when γ = 0", "It is not"], ans: 1,
+   why: "With real coefficients, the conjugate of a solution is a solution, and linear combinations of solutions are solutions."},
+  {q: "What happens to the roots when γ = ω<sub>0</sub>?",
+   opts: ["They become imaginary", "They merge into a double real root −γ", "They become positive", "They disappear"], ans: 1,
+   why: "The discriminant 4(γ<sup>2</sup> − ω<sub>0</sub><sup>2</sup>) vanishes: critical damping."},
+  {q: "Is Re Ψ = cos(kx − ωt) a solution of the Schrödinger equation for a free particle?",
+   opts: ["Yes, as with oscillations", "No, because the equation has the complex coefficient i", "Yes, if ω = k<sup>2</sup>/2", "Only for k = 0"], ans: 1,
+   why: "The left-hand side gives i·ω sin, the right-hand side a real cosine. The wave function must be complex, and |Ψ|<sup>2</sup> is what has physical meaning."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz14.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz14.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Solve $x'' + 2x' + 5x = 0$ with $x(0) = 1$, $x'(0) = 0$.
+
+**3.** For which frequency $\Omega$ is the amplitude $|A|$ of the forced oscillator largest, if $\gamma < \omega_0/\sqrt2$?
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. The characteristic equation $\lambda^2 + 2\lambda + 5 = 0$ has roots $-1 \pm 2i$. The general solution is $x = e^{-t}(A\cos 2t + B\sin 2t)$. From $x(0) = 1$ we get $A = 1$, and from $x'(0) = -A + 2B = 0$ we get $B = 1/2$. So $x(t) = e^{-t}\left(\cos 2t + \tfrac12 \sin 2t\right)$.
+3. We maximise $|A|$ by minimising $g(\Omega^2) = (\omega_0^2 - \Omega^2)^2 + 4\gamma^2\Omega^2$. With $s = \Omega^2$: $g'(s) = -2(\omega_0^2 - s) + 4\gamma^2 = 0$, so $s = \omega_0^2 - 2\gamma^2$ and $\Omega = \sqrt{\omega_0^2 - 2\gamma^2}$, slightly below $\omega_0$. For $\gamma \ge \omega_0/\sqrt2$ there is no resonance peak.
+:::
+
+---
+
+**Next post:** *Harmonic functions and their physical meaning.*
+
+```{ojs}
+//| echo: false
+// complex numbers as {re, im} objects
+C = (re, im) => ({re, im})
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
