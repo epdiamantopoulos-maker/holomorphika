@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="mid" style="top:320px">Στο ℝ πλησιάζεις ένα σημείο από <b>2</b> πλευρές.</div>
+  <div class="big" id="q1" style="top:520px">Στο ℂ από <span class="hl">άπειρες</span>.</div>
+  <div class="mid" id="q2" style="top:800px">Πόσο κάνει το όριο της <span class="m">z̄</span>/<span class="m">z</span> καθώς <span class="m">z</span> → 0;</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" style="top:270px">Γωνία <span class="m">θ</span> → τιμή <span class="m">e</span><sup>−2<span class="m">iθ</span></sup></div>
+  <svg id="pz" width="1080" height="520" style="position:absolute;left:0;top:400px"></svg>
+  <svg id="pw" width="1080" height="520" style="position:absolute;left:0;top:930px"></svg>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:320px">Κάθε δρόμος, άλλη τιμή:</div>
+  <div class="big red" style="top:430px">το όριο δεν υπάρχει.</div>
+  <div class="mid" id="r1" style="top:800px">Το όριο υπάρχει μόνο αν <b>όλοι</b> οι δρόμοι καταλήγουν στο ίδιο σημείο, και όχι μόνο οι ευθείες.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Όριο και συνέχεια, με διαδραστικό:");
+const R = 200;
+function panel(id, label) {
+  const P = plane($(id), 540, 260, R, 1.6, 1.25, false), g = $(id);
+  svgEl(g, "text", {x: 80, y: 50, "font-size": 40, fill: "#8f8aa6", "font-weight": 600}).textContent = label;
+  return {P, g};
+}
+const Z = panel("pz", "z"), W = panel("pw", "z̄ / z");
+svgEl(W.g, "circle", {cx: W.P.X(0), cy: W.P.Y(0), r: R, fill: "none", stroke: "#9ecae1", "stroke-width": 4, "stroke-dasharray": "10,8"});
+const trail = svgEl(W.g, "path", {fill: "none", stroke: "#f28e2b", "stroke-width": 8, opacity: 0.35});
+const ray = svgEl(Z.g, "line", {x1: Z.P.X(0), y1: Z.P.Y(0), stroke: "#4e79a7", "stroke-width": 7});
+const zd = svgEl(Z.g, "circle", {r: 18, fill: "#4e79a7"});
+svgEl(Z.g, "circle", {cx: Z.P.X(0), cy: Z.P.Y(0), r: 12, fill: "#c62828"});
+const wd = svgEl(W.g, "circle", {r: 20, fill: "#f28e2b"});
+const lab = svgEl(W.g, "text", {x: 1000, y: 50, "text-anchor": "end", "font-size": 40, fill: "#241f35", "font-weight": 700});
+const scenes = [["s1", 0, 7], ["s2", 7, 21], ["s3", 21, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 6.6 || (t > 21 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2); $("q2").style.opacity = fadeIn(t, 3.6);
+  // η γωνία στρίβει από 0 ως 180°, και σε κάθε θέση το z πλησιάζει το 0
+  const u = Math.max(0, t - 8), th = Math.PI * ease(u / 12), r = 1.4 * (0.15 + 0.85 * (1 - ((u * 0.9) % 1)));
+  ray.setAttribute("x2", Z.P.X(1.5 * Math.cos(th))); ray.setAttribute("y2", Z.P.Y(1.5 * Math.sin(th)));
+  zd.setAttribute("cx", Z.P.X(r * Math.cos(th))); zd.setAttribute("cy", Z.P.Y(r * Math.sin(th)));
+  wd.setAttribute("cx", W.P.X(Math.cos(-2 * th))); wd.setAttribute("cy", W.P.Y(Math.sin(-2 * th)));
+  let d = ""; for (let s = 0; s <= th; s += 0.02) d += (d ? "L" : "M") + W.P.X(Math.cos(-2 * s)).toFixed(1) + "," + W.P.Y(Math.sin(-2 * s)).toFixed(1);
+  trail.setAttribute("d", d);
+  lab.textContent = `θ = ${Math.round(th * 180 / Math.PI)}°`;
+  $("r1").style.opacity = fadeIn(t, 23);
+};
+render(0);
+</script>
+</body></html>

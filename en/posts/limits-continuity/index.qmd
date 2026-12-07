@@ -1,0 +1,286 @@
+---
+title: "Limits and continuity in ℂ"
+description: "In ℝ we approach a point from two sides. In ℂ from infinitely many directions, and not only along lines. The ε–δ definition, open and closed sets, why lim z̄/z does not exist, and an interactive where you approach the point along any path you like."
+date: 2027-01-28
+image: thumbnail.png
+categories: [Complex functions, Limits, R, Interactive]
+keywords: [limit of a complex function, continuity, epsilon-delta definition, open set, closed set, accumulation point, boundary, directional limit, z̄/z]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d), fixed = TRUE)
+```
+
+So far we have defined the basic complex functions and seen where they “break”. To talk about “breaking” properly, and later about the derivative, we need the **limit**. The definition looks very much like the one in ℝ, but one difference changes everything: in ℂ we approach a point from **infinitely many** directions.
+
+## A little topology: discs, open and closed sets
+
+In ℂ the role of intervals is played by **discs**. The open disc with centre $z_0$ and radius $r > 0$ is
+
+$$
+D_r(z_0) = \{\, z \in \mathbb{C} : |z - z_0| < r \,\}.
+$$
+
+With it we define a few notions we will need all the time:
+
+- A set $A \subseteq \mathbb{C}$ is **open** if a disc fits inside $A$ around each of its points: for every $z \in A$ there is $\varepsilon > 0$ with $D_\varepsilon(z) \subseteq A$. The model example is the open disc.
+- A point $z_0$ is a **boundary** point of $A$ if every disc around it contains points of $A$ and points outside $A$. The set of these points is the **boundary** $\partial A$.
+- $A$ is **closed** if it contains its boundary. The model example is the closed disc $|z - z_0| \le r$.
+- A point $z_0$ is an **accumulation point** of $A$ if every disc $D_r(z_0)$ contains at least one point of $A$ other than $z_0$. That is, we can approach $z_0$ with points of $A$. $z_0$ need not belong to $A$.
+
+“Open” and “closed” are **not** opposites. The disc $|z| < 1$ together with half of its boundary is neither open nor closed. $\mathbb{C}$ itself is both: it has no boundary, so it contains it. The set $\mathbb{C} \setminus (-\infty, 0]$, where the continuous $\operatorname{Log}$ is defined, is open.
+
+## The definition of the limit
+
+Let $f: A \to \mathbb{C}$ and let $z_0$ be an accumulation point of $A$. We say that $f$ has **limit** the complex number $s$ as $z \to z_0$, and write $\lim_{z \to z_0} f(z) = s$, if for every $\varepsilon > 0$ there is $\delta > 0$ such that
+
+$$
+|f(z) - s| < \varepsilon \quad \text{for every } z \in A \text{ with } 0 < |z - z_0| < \delta .
+$$
+
+Geometrically: however small the disc around $s$, there is a disc around $z_0$ that $f$ maps into it (except possibly $z_0$ itself).
+
+The big difference from ℝ lies in “for every $z$ with $|z - z_0| < \delta$”. In ℝ these $z$ are to the left or right of $z_0$. In ℂ they fill a disc: $z$ can approach $z_0$ from **every** direction, along a line, a spiral or any other curve. The limit exists only if **all** these paths give the same value.
+
+### A limit from the definition
+
+Let us show that $\lim_{z \to i} (z^2 + 1) = 0$. If $|z - i| < \delta$, then
+
+$$
+|z^2 + 1| = |z - i|\,|z + i| < \delta\,|z + i|,
+$$
+
+and by the triangle inequality
+
+$$
+|z + i| = |z - i + 2i| \le |z - i| + 2 < \delta + 2 .
+$$
+
+So $|z^2 + 1| < \delta(\delta + 2)$. For a given $\varepsilon > 0$ it is enough to choose $\delta$ as the positive solution of $\delta(\delta + 2) = \varepsilon$, i.e. $\delta = \sqrt{1 + \varepsilon} - 1$.
+
+### A limit that does not exist
+
+Consider $f(z) = \bar z / z$ for $z \neq 0$. If $z$ approaches $0$ along the real axis, $z = x$, then $f(x) = x/x = 1$. If it approaches along the imaginary axis, $z = iy$, then $f(iy) = -iy/(iy) = -1$. Two paths give different values, so the limit **does not exist**.
+
+More generally, on the ray $z = r e^{i\theta}$ we have $f(z) = e^{-i\theta}/e^{i\theta} = e^{-2i\theta}$, which depends on the angle.
+
+### When lines are not enough
+
+One might think: “if all lines give the same value, then the limit exists”. **Wrong.** Take
+
+$$
+f(x + iy) = \frac{x^2 y}{x^4 + y^2}, \qquad z \neq 0 .
+$$
+
+On the line $y = mx$ we get $f = \dfrac{m x^3}{x^4 + m^2 x^2} = \dfrac{m x}{x^2 + m^2} \to 0$, and on the imaginary axis $f = 0$. Every line gives $0$. But on the parabola $y = k x^2$ we get
+
+$$
+f = \frac{k x^4}{x^4 + k^2 x^4} = \frac{k}{1 + k^2},
+$$
+
+which for $k = 1$ equals $\tfrac12$. The limit does not exist. “From every direction” really means **every path**, not only lines.
+
+## Properties and continuity
+
+As in ℝ, if the limits of $f$ and $g$ at $z_0$ exist, then so do the limits of $f + g$, $fg$, $\lambda f$ and $f/g$ (if the limit of $g$ is not $0$), and they equal the sum, product etc. of the limits.
+
+A function $f: A \to \mathbb{C}$ is **continuous** at $z_0 \in A$ if $\lim_{z \to z_0} f(z) = f(z_0)$, and continuous on $A$ if it is continuous at each of its points. Since $|f(z) - s|$ small means that both the real and the imaginary part are close to those of $s$, we have:
+
+> $f = u + iv$ is continuous at $z_0 = x_0 + iy_0$ if and only if the real functions $u(x, y)$ and $v(x, y)$ are continuous at $(x_0, y_0)$.
+
+From this and the rules for sums, products, quotients and compositions, our familiar functions are continuous on their domains: $\operatorname{Re} z$, $\operatorname{Im} z$, $|z|$, $\bar z$, polynomials on ℂ, rational functions away from the zeros of the denominator, $e^z$ and the trigonometric and hyperbolic functions. The principal branch $\operatorname{Log} z$ is continuous on $\mathbb{C} \setminus (-\infty, 0]$, as we saw in [branch cuts](../branch-cuts/index.qmd).
+
+Continuity lets us compute limits **by substitution**. For example, $(z^2 + 1)/(z - i)$ is not defined at $i$, but for $z \neq i$ it equals $z + i$, which is continuous. So
+
+$$
+\lim_{z \to i} \frac{z^2 + 1}{z - i} = \lim_{z \to i} (z + i) = 2i .
+$$
+
+## Try it: approach the point along different paths
+
+Choose a function and a path to the point $z_0$: a line at angle $\theta$, or the parabola $y = kx^2$ in coordinates around $z_0$ (there the angle only chooses the side from which $z$ comes). On the left you see the path of $z$. On the right you see the values $f(z)$ along it, from light to dark as $z$ gets closer. The black dot is the value they end at. If changing the path changes this value, the limit does not exist.
+
+::: {.ix-panel}
+::: {.ix-title}
+Limits along paths
+:::
+
+```{ojs}
+//| echo: false
+viewof f12 = Inputs.select(["z̄/z at 0", "x²y/(x⁴ + y²) at 0", "(z² + 1)/(z − i) at i", "sin z / z at 0"], {label: "Function", value: "z̄/z at 0"})
+viewof p12 = Inputs.radio(["line", "parabola"], {label: "Path", value: "line"})
+viewof t12 = Inputs.range([-180, 180], {step: 5, value: 45, label: "angle θ (°)"})
+viewof k12 = Inputs.range([-3, 3], {step: 0.1, value: 1, label: "parabola: k"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const D = defs12[f12], z0 = D.z0, th = t12 * Math.PI / 180, N = 160;
+  // path to z0: the line z0 + r e^{iθ}, or the parabola y = k x² in local coordinates
+  const path = d3.range(N + 1).map(j => {
+    const r = Math.pow(10, -0.2 - 4 * j / N);
+    if (p12 === "line") return C(z0.re + r * Math.cos(th), z0.im + r * Math.sin(th));
+    const s = r * (Math.cos(th) >= 0 ? 1 : -1);
+    return C(z0.re + s, z0.im + k12 * s * s);
+  });
+  const vals = path.map(D.f), lim = D.f(p12 === "line" ? C(z0.re + 1e-7 * Math.cos(th), z0.im + 1e-7 * Math.sin(th)) : C(z0.re + 1e-5 * (Math.cos(th) >= 0 ? 1 : -1), z0.im + k12 * 1e-10));
+  const S = 300, c = S / 2;
+  // the z-plane, around z0
+  const Rz = 0.7, sz = (c - 8) / Rz, Xz = z => c + sz * (z.re - z0.re), Yz = z => c - sz * (z.im - z0.im);
+  const g1 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g1.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#e5e5e5");
+  g1.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#e5e5e5");
+  // all lines, faint, for comparison
+  d3.range(0, 360, 30).forEach(a => g1.append("line").attr("x1", c).attr("y1", c).attr("x2", c + (c - 8) * Math.cos(a * Math.PI / 180)).attr("y2", c - (c - 8) * Math.sin(a * Math.PI / 180)).attr("stroke", "#eee"));
+  const col = d3.scaleSequential(d3.interpolateBlues).domain([-0.3 * N, N]);
+  path.slice(0, -1).forEach((z, j) => g1.append("line").attr("x1", Xz(z)).attr("y1", Yz(z)).attr("x2", Xz(path[j + 1])).attr("y2", Yz(path[j + 1])).attr("stroke", col(j)).attr("stroke-width", 4).attr("stroke-linecap", "round"));
+  g1.append("circle").attr("cx", c).attr("cy", c).attr("r", 5).attr("fill", "#c62828");
+  g1.append("text").attr("x", c + 8).attr("y", c + 16).attr("font-size", 12).attr("fill", "#c62828").text("z₀ = " + cfmt(z0, 2));
+  g1.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("z-plane (near z₀)");
+  // the w-plane
+  const ok = vals.filter(w => isFinite(w.re) && isFinite(w.im));
+  const ext = Math.max(1.3, ...ok.map(w => Math.max(Math.abs(w.re - D.w0.re), Math.abs(w.im - D.w0.im))));
+  const Rw = 1.12 * ext, sw = (c - 8) / Rw, Xw = w => c + sw * (w.re - D.w0.re), Yw = w => c - sw * (w.im - D.w0.im);
+  const g2 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g2.append("line").attr("x1", 0).attr("x2", S).attr("y1", Yw(C(0, 0))).attr("y2", Yw(C(0, 0))).attr("stroke", "#e5e5e5");
+  g2.append("line").attr("y1", 0).attr("y2", S).attr("x1", Xw(C(0, 0))).attr("x2", Xw(C(0, 0))).attr("stroke", "#e5e5e5");
+  if (D.circle) g2.append("circle").attr("cx", Xw(C(0, 0))).attr("cy", Yw(C(0, 0))).attr("r", sw).attr("fill", "none").attr("stroke", "#9ecae1").attr("stroke-dasharray", "4,3");
+  vals.forEach((w, j) => { if (isFinite(w.re)) g2.append("circle").attr("cx", Xw(w)).attr("cy", Yw(w)).attr("r", 3.5).attr("fill", col(j)); });
+  g2.append("circle").attr("cx", Xw(lim)).attr("cy", Yw(lim)).attr("r", 7).attr("fill", "#333").attr("stroke", "#fff").attr("stroke-width", 2);
+  g2.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("values f(z) along the path");
+  return html`<div class="ix-row"><div style="flex:0 1 300px">${g1.node()}</div><div style="flex:0 1 300px">${g2.node()}</div></div>
+    <table class="ix-tbl"><tr><td>value the path ends at</td><td><b>${cfmt(lim, 3)}</b></td></tr>
+      <tr><td>does the limit exist?</td><td>${D.exists}</td></tr></table>
+    ${(() => { const d = html`<div class="ix-note"></div>`; d.innerHTML = D.note; return d; })()}`;
+}
+```
+:::
+
+## Checking in R
+
+We compute $\bar z / z$ at points very close to $0$, on rays at various angles, and compare with the formula $e^{-2i\theta}$:
+
+```{r}
+#| label: conj-over-z
+theta <- c(0, 30, 45, 90, 135) * pi / 180
+z <- 1e-8 * exp(1i * theta)
+data.frame(theta_deg = round(theta * 180 / pi), f = round(Conj(z) / z, 6), formula = round(exp(-2i * theta), 6))
+```
+
+For $x^2 y/(x^4 + y^2)$ we compare lines and parabolas:
+
+```{r}
+#| label: lines-vs-parabola
+options(scipen = 10)
+f <- function(x, y) x^2 * y / (x^4 + y^2)
+x <- 1e-4
+c(line_y_eq_x = f(x, x), line_y_eq_5x = f(x, 5 * x),
+  parabola_k1 = f(x, x^2), parabola_k2 = f(x, 2 * x^2), formula_k2 = 2 / (1 + 2^2))
+```
+
+The lines give values that tend to $0$, while the parabolas give $k/(1 + k^2)$.
+
+## Summary
+
+- In ℂ the discs $D_r(z_0)$ play the role of intervals. They define open and closed sets, the boundary and accumulation points.
+- $\lim_{z \to z_0} f(z) = s$: for every $\varepsilon > 0$ there is $\delta > 0$ such that $|f(z) - s| < \varepsilon$ when $0 < |z - z_0| < \delta$.
+- $z$ approaches $z_0$ along every path. If two paths give different values, the limit does not exist. Checking only lines is not enough.
+- $f = u + iv$ is continuous exactly when $u$, $v$ are continuous. The elementary functions are continuous on their domains, and $\operatorname{Log}$ on $\mathbb{C} \setminus (-\infty, 0]$.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz12 = [
+  {q: "How many values does z̄/z give as z → 0 along rays?",
+   opts: ["One, namely 1", "Two, ±1", "Infinitely many: e<sup>−2iθ</sup>, depending on the angle θ", "None, since it is undefined at 0"], ans: 2,
+   why: "With z = re<sup>iθ</sup> we get z̄/z = e<sup>−2iθ</sup>, a point on the unit circle that changes with the angle. So the limit does not exist."},
+  {q: "A function has the same limit along every line to z<sub>0</sub>. Does the limit certainly exist?",
+   opts: ["Yes", "No: a curve, e.g. a parabola, may give another value", "Yes, if the function is bounded", "Only if z<sub>0</sub> = 0"], ans: 1,
+   why: "x<sup>2</sup>y/(x<sup>4</sup> + y<sup>2</sup>) gives 0 on every line to 0, but 1/2 on the parabola y = x<sup>2</sup>."},
+  {q: "Which of these sets is open?",
+   opts: ["The closed disc |z| ≤ 1", "ℂ \\ (−∞, 0]", "The real axis", "The set {0}"], ans: 1,
+   why: "Around every point off (−∞, 0] fits a small disc that does not touch the negative half-axis. That is exactly where Log is continuous."},
+  {q: "What is the limit of (z<sup>2</sup> + 1)/(z − i) as z → i?",
+   opts: ["0", "It does not exist", "2i", "i"], ans: 2,
+   why: "For z ≠ i, (z<sup>2</sup> + 1)/(z − i) = z + i, which is continuous, so the limit is i + i = 2i."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz12.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz12.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Show that $\lim_{z \to 0} \dfrac{\operatorname{Re} z}{|z|}$ does not exist.
+
+**3.** Compute $\displaystyle \lim_{z \to 1 + i} \frac{z^2 - 2i}{z - 1 - i}$.
+
+**4.** Is $\operatorname{Arg} z$ continuous at $z_0 = -1$? At $z_0 = i$?
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. On the ray $z = r e^{i\theta}$ we have $\operatorname{Re} z / |z| = \cos\theta$. For $\theta = 0$ the value is $1$, for $\theta = \pi/2$ it is $0$. Two paths, two values: the limit does not exist.
+3. Since $(1 + i)^2 = 2i$, the numerator is $z^2 - (1 + i)^2 = (z - 1 - i)(z + 1 + i)$. For $z \neq 1 + i$ the function is $z + 1 + i$, continuous, so the limit is $2 + 2i$.
+4. At $-1$ no: from above $\operatorname{Arg} z \to \pi$, from below $\operatorname{Arg} z \to -\pi$, while $\operatorname{Arg}(-1) = \pi$. At $i$ yes: in a small neighbourhood of $i$, $\operatorname{Arg}$ varies continuously around $\pi/2$.
+:::
+
+---
+
+**Next post:** *The complex derivative and the Cauchy–Riemann equations.*
+
+```{ojs}
+//| echo: false
+// the functions of the interactive: f, point z0, centre of the value window w0, and notes
+defs12 = ({
+  "z̄/z at 0": {f: z => cdiv(C(z.re, -z.im), z), z0: C(0, 0), w0: C(0, 0), circle: true, exists: "No",
+    note: "On each line the value is constant, e<sup>−2iθ</sup>, but it changes with the angle: every value on the unit circle appears."},
+  "x²y/(x⁴ + y²) at 0": {f: z => C(z.re * z.re * z.im / (z.re ** 4 + z.im * z.im), 0), z0: C(0, 0), w0: C(0, 0), circle: false, exists: "No",
+    note: "Every line ends at 0. But choose “parabola”: on y = kx<sup>2</sup> the value is k/(1 + k<sup>2</sup>)."},
+  "(z² + 1)/(z − i) at i": {f: z => cdiv(cadd(cmul(z, z), C(1, 0)), csub(z, C(0, 1))), z0: C(0, 1), w0: C(0, 2), circle: false, exists: "Yes, 2i",
+    note: "Whatever path you choose, the values end at 2i: the function equals z + i for z ≠ i."},
+  "sin z / z at 0": {f: z => cdiv(C(Math.sin(z.re) * Math.cosh(z.im), Math.cos(z.re) * Math.sinh(z.im)), z), z0: C(0, 0), w0: C(1, 0), circle: false, exists: "Yes, 1",
+    note: "All paths end at 1, as in ℝ."}
+})
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
