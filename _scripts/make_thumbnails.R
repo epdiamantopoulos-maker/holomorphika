@@ -147,6 +147,21 @@ thumbs[["visualizing-complex-functions"]] <- function() {
   rasterImage(as.raster(matrix(cl, nrow(z))), -1.95, -1.3, 1.95, 1.3, interpolate = TRUE)
 }
 
+thumbs[["limits-continuity"]] <- function() {
+  # ημιευθείες προς το 0 (αριστερά) και οι τιμές e^{−2iθ} της z̄/z (δεξιά)
+  plot.new(); plot.window(c(-4.3, 4.3), c(-2.85, 2.85), asp = 1)
+  th <- seq(0, 2 * pi, length.out = 13)[-13]
+  cl <- hsv((th / (2 * pi) + 0.02) %% 1, 0.75, 0.85)
+  for (k in seq_along(th)) {
+    segments(-2.1 + 1.9 * cos(th[k]), 1.9 * sin(th[k]), -2.1, 0, col = cl[k], lwd = 6)
+    points(-2.1 + 1.9 * cos(th[k]), 1.9 * sin(th[k]), pch = 19, cex = 1.6, col = cl[k])
+  }
+  points(-2.1, 0, pch = 19, cex = 2.4, col = ink)
+  circ(2.4 + 0i, 1.6, col = a(ink, 0.35), lwd = 3, lty = 2)
+  points(2.4 + 1.6 * cos(-2 * th), 1.6 * sin(-2 * th), pch = 19, cex = 3, col = cl)
+  arrows(-0.05, 0, 0.6, 0, lwd = 5, col = a(ink, 0.5), length = 0.15)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))
