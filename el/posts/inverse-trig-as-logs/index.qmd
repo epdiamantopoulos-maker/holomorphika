@@ -1,0 +1,337 @@
+---
+title: "Οι αντίστροφες τριγωνομετρικές ως λογάριθμοι"
+description: "Στο ℝ το arcsin x δεν έχει κλειστό τύπο. Στο ℂ έχει: arcsin z = −i Log(iz + √(1 − z²)). Πώς προκύπτουν οι τύποι για τις arcsin, arccos, arctan και τις υπερβολικές, πού βρίσκονται οι τομές τους και γιατί το arccos 2 είναι φανταστικός αριθμός."
+date: 2027-01-21
+image: thumbnail.png
+categories: [Μιγαδικές συναρτήσεις, Στοιχειώδεις συναρτήσεις, R, Διαδραστικό]
+keywords: [αντίστροφο ημίτονο, arcsin z, arccos z, arctan z, αντίστροφες υπερβολικές, μιγαδικός λογάριθμος, τομή διακλάδωσης, cos z = 2, κύριος κλάδος]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+```
+
+Στο ℝ οι αντίστροφες τριγωνομετρικές συναρτήσεις δεν έχουν τύπο σε κλειστή μορφή. Τις γράφουμε συνήθως ως ολοκληρώματα, π.χ.
+
+$$
+\arcsin x = \int_0^x \frac{dt}{\sqrt{1 - t^2}},
+$$
+
+$$
+\arctan x = \int_0^x \frac{dt}{1 + t^2}.
+$$
+
+Στο ℂ η εικόνα αλλάζει. Στο [προηγούμενο άρθρο](../complex-trig-hyperbolic/index.qmd) είδαμε ότι τα $\sin z$ και $\cos z$ είναι απλές εκφράσεις της $e^{iz}$. Άρα η αντιστροφή τους είναι μια δευτεροβάθμια εξίσωση και ένας [λογάριθμος](../complex-logarithm/index.qmd). Το αποτέλεσμα είναι κλειστοί τύποι, με όλα τα θέματα κλάδων που συναντήσαμε στις [τομές διακλάδωσης](../branch-cuts/index.qmd).
+
+## Αντιστροφή του ημιτόνου
+
+Θέλουμε όλα τα $w$ με $\sin w = z$. Από τον ορισμό του ημιτόνου:
+
+$$
+\sin w = z \iff \frac{e^{iw} - e^{-iw}}{2i} = z \iff \left(e^{iw}\right)^2 - 2iz\, e^{iw} - 1 = 0 .
+$$
+
+Είναι δευτεροβάθμια εξίσωση ως προς $u = e^{iw}$, με διακρίνουσα $-4z^2 + 4 = 4(1 - z^2)$. Άρα
+
+$$
+e^{iw} = iz \pm (1 - z^2)^{1/2}, \qquad w = -i \log\!\left[\, iz \pm (1 - z^2)^{1/2} \right].
+$$
+
+Η αντιστοίχιση αυτή δεν είναι συνάρτηση. Οι τιμές προέρχονται από το $\pm$, από τις δύο τετραγωνικές ρίζες και από τις άπειρες τιμές του $\log$. Αν $w_0$ είναι μία λύση, όλες οι λύσεις της $\sin w = z$ είναι
+
+$$
+w = w_0 + 2\kappa\pi \quad \text{και} \quad w = \pi - w_0 + 2\kappa\pi, \qquad \kappa \in \mathbb{Z},
+$$
+
+ακριβώς όπως στο ℝ.
+
+Για να πάρουμε συνάρτηση, κρατάμε το πρόσημο $+$ και τους κύριους κλάδους της ρίζας και του λογαρίθμου. Ορίζουμε έτσι τον **κύριο κλάδο** του αντίστροφου ημιτόνου:
+
+$$
+\arcsin z = \sin^{-1} z = -i \operatorname{Log}\!\left[\, iz + \sqrt{1 - z^2}\, \right].
+$$
+
+Η επιλογή του $+$ εξασφαλίζει συμβατότητα με το ℝ. Για $x \in [-1, 1]$, ο αριθμός $ix + \sqrt{1 - x^2}$ έχει μέτρο $1$ και πραγματικό μέρος $\ge 0$. Είναι λοιπόν $e^{i\theta}$ με $\theta \in [-\pi/2, \pi/2]$ και $\sin\theta = x$, οπότε ο τύπος δίνει $-i \cdot i\theta = \theta$, το γνωστό $\arcsin x$.
+
+## Οι υπόλοιπες αντίστροφες
+
+Με τον ίδιο τρόπο, λύνοντας ως προς $e^{iw}$ ή $e^{w}$, προκύπτουν οι κύριοι κλάδοι των άλλων αντίστροφων:
+
+$$
+\begin{aligned}
+\arccos z &= -i \operatorname{Log}\!\left[\, z + i\sqrt{1 - z^2}\, \right], \\
+\arctan z &= \frac{i}{2} \operatorname{Log} \frac{i + z}{i - z}, \quad z \neq \pm i, \\
+\operatorname{arccot} z &= -\frac{i}{2} \operatorname{Log} \frac{z + i}{z - i}, \quad z \neq \pm i,
+\end{aligned}
+$$
+
+και για τις υπερβολικές:
+
+$$
+\begin{aligned}
+\operatorname{arsinh} z &= \operatorname{Log}\!\left[\, z + \sqrt{z^2 + 1}\, \right], \\
+\operatorname{arcosh} z &= \operatorname{Log}\!\left[\, z + \sqrt{z^2 - 1}\, \right], \\
+\operatorname{artanh} z &= \frac12 \operatorname{Log} \frac{1 + z}{1 - z}, \quad z \neq \pm 1, \\
+\operatorname{arcoth} z &= \frac12 \operatorname{Log} \frac{z + 1}{z - 1}, \quad z \neq \pm 1 .
+\end{aligned}
+$$
+
+Στον τύπο της $\arctan$ οι εξαιρέσεις $z = \pm i$ δεν είναι τυχαίες. Η εξίσωση $\tan w = \pm i$ **δεν έχει λύση**: η $\tan w$ πλησιάζει τα $\pm i$ μόνο καθώς $\operatorname{Im} w \to \pm\infty$, χωρίς να τα φτάνει ποτέ.
+
+## Πού βρίσκονται οι τομές
+
+Οι τύποι κληρονομούν τις τομές της ρίζας και του λογαρίθμου. Μια ασυνέχεια εμφανίζεται εκεί όπου το όρισμα του $\sqrt{\ }$ ή του $\operatorname{Log}$ περνά πάνω από τον αρνητικό ημιάξονα $(-\infty, 0]$. Για τους παραπάνω τύπους οι τομές είναι:
+
+| Συνάρτηση | Τομές |
+|---|---|
+| $\arcsin z$, $\arccos z$ | $(-\infty, -1]$ και $[1, \infty)$ στον πραγματικό άξονα |
+| $\arctan z$, $\operatorname{arsinh} z$ | $\{iy : y \ge 1\}$ και $\{iy : y \le -1\}$ στον φανταστικό άξονα |
+
+Για παράδειγμα, στην $\arctan z$ ο λόγος $(i + z)/(i - z)$ είναι αρνητικός πραγματικός ακριβώς όταν $z = iy$ με $|y| > 1$. Στο διάστημα $[-1, 1]$ οι $\arcsin$, $\arccos$ είναι συνεχείς, και όλος ο πραγματικός άξονας ανήκει στο πεδίο συνέχειας της $\arctan$, όπως στο ℝ.
+
+## Ένα παράδειγμα: cos w = 2
+
+Στο ℝ η $\cos w = 2$ είναι αδύνατη. Στο ℂ, όπως η $\sin z = 2$ στο [προηγούμενο άρθρο](../complex-trig-hyperbolic/index.qmd), έχει άπειρες λύσεις. Με $1 - 2^2 = -3$ και $\sqrt{-3} = i\sqrt3$:
+
+$$
+2 + i\sqrt{-3} = 2 + i \cdot i\sqrt3 = 2 - \sqrt3 > 0 .
+$$
+
+Ο αριθμός $2 - \sqrt3$ είναι θετικός πραγματικός. Επειδή $2 - \sqrt3 = 1/(2 + \sqrt3)$, έχουμε
+
+$$
+\operatorname{Log}(2 - \sqrt3) = \ln(2 - \sqrt3) = -\ln(2 + \sqrt3),
+$$
+
+οπότε
+
+$$
+\arccos 2 = -i \ln(2 - \sqrt3) = i \ln\!\left(2 + \sqrt3\right) \approx `r fmt(log(2 + sqrt(3)), 4)`\, i .
+$$
+
+Όλες οι λύσεις της $\cos w = 2$ είναι $w = 2\kappa\pi \pm i\ln(2 + \sqrt3)$. Έλεγχος: $\cos(iy) = \cosh y$, και
+
+$$
+\cosh\!\big(\ln(2 + \sqrt3)\big) = \frac12\left(2 + \sqrt3 + \frac{1}{2 + \sqrt3}\right) = \frac12\left(2 + \sqrt3 + 2 - \sqrt3\right) = 2 .
+$$
+
+Υπάρχει μια λεπτομέρεια. Το $z = 2$ βρίσκεται **πάνω στην τομή** $[1, \infty)$. Από τη μία πλευρά της τομής το $\arccos$ πλησιάζει το $+1{,}317i$ και από την άλλη το $-1{,}317i$. Ποια τιμή δίνει ένα λογισμικό ακριβώς πάνω στην τομή είναι θέμα σύμβασης. Το βλέπουμε παρακάτω στην R.
+
+## Δοκιμάστε το: όλες οι λύσεις της f(w) = z
+
+Αριστερά επιλέγετε το $z$, με κλικ στο επίπεδο ή με τους ρυθμιστές. Οι κόκκινες διακεκομμένες γραμμές είναι οι τομές της συνάρτησης. Δεξιά βλέπετε στο επίπεδο του $w$:
+
+- **πορτοκαλί:** τον κύριο κλάδο, που δίνει ο τύπος με τον $\operatorname{Log}$,
+- **μπλε:** όλες τις άλλες λύσεις της εξίσωσης μέσα στο παράθυρο,
+- **σκιασμένη λωρίδα:** την περιοχή όπου βρίσκονται πάντα οι τιμές του κύριου κλάδου.
+
+Μετακινήστε το $z$ ώστε να περάσει πάνω από μια τομή. Η πορτοκαλί τιμή θα πηδήξει σε άλλη λύση, ενώ το σύνολο των λύσεων θα μετακινηθεί συνεχώς.
+
+::: {.ix-panel}
+::: {.ix-title}
+Αντίστροφες: κύριος κλάδος και όλες οι λύσεις
+:::
+
+```{ojs}
+//| echo: false
+viewof f10 = Inputs.radio(["arcsin", "arccos", "arctan", "arsinh"], {label: "Συνάρτηση", value: "arcsin"})
+viewof x10 = Inputs.range([-3, 3], {step: 0.05, value: 2, label: "Re z"})
+viewof y10 = Inputs.range([-3, 3], {step: 0.05, value: 0.3, label: "Im z"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const I = C(0, 1), one = C(1, 0), z = C(x10, y10);
+  // κύριοι κλάδοι, με τους τύπους του άρθρου
+  const F = {
+    arcsin: z => cmul(C(0, -1), clog(cadd(cmul(I, z), csqrt(csub(one, cmul(z, z)))))),
+    arccos: z => cmul(C(0, -1), clog(cadd(z, cmul(I, csqrt(csub(one, cmul(z, z))))))),
+    arctan: z => cmul(C(0, 0.5), clog(cdiv(cadd(I, z), csub(I, z)))),
+    arsinh: z => clog(cadd(z, csqrt(cadd(cmul(z, z), one))))
+  }[f10];
+  const fwd = {arcsin: csin, arccos: ccos, arctan: ctan, arsinh: csinh}[f10];
+  const w0 = F(z), P = Math.PI;
+  // όλες οι λύσεις της f(w) = z
+  const ks = d3.range(-3, 4);
+  const sols = f10 === "arcsin" ? ks.flatMap(k => [C(w0.re + 2 * k * P, w0.im), C(P - w0.re + 2 * k * P, -w0.im)])
+    : f10 === "arccos" ? ks.flatMap(k => [C(w0.re + 2 * k * P, w0.im), C(-w0.re + 2 * k * P, -w0.im)])
+    : f10 === "arctan" ? d3.range(-6, 7).map(k => C(w0.re + k * P, w0.im))
+    : ks.flatMap(k => [C(w0.re, w0.im + 2 * k * P), C(-w0.re, P - w0.im + 2 * k * P)]);
+  const S = 320, c = S / 2;
+  // επίπεδο του z
+  const Rz = 3.2, sz = (c - 6) / Rz, Xz = x => c + sz * x, Yz = y => c - sz * y;
+  const g1 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px").style("cursor", "crosshair");
+  g1.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#ccc");
+  g1.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#ccc");
+  const realCut = f10 === "arcsin" || f10 === "arccos";
+  const cuts = realCut ? [[1, 0, 4, 0], [-1, 0, -4, 0]] : [[0, 1, 0, 4], [0, -1, 0, -4]];
+  cuts.forEach(([a, b, p, q]) => g1.append("line").attr("x1", Xz(a)).attr("y1", Yz(b)).attr("x2", Xz(p)).attr("y2", Yz(q)).attr("stroke", "#c62828").attr("stroke-width", 3).attr("stroke-dasharray", "7,4"));
+  (realCut ? [[1, 0], [-1, 0]] : [[0, 1], [0, -1]]).forEach(([a, b]) => g1.append("circle").attr("cx", Xz(a)).attr("cy", Yz(b)).attr("r", 4).attr("fill", "#c62828"));
+  (realCut ? [[1, 0, "1"], [-1, 0, "−1"]] : [[0, 1, "i"], [0, -1, "−i"]]).forEach(([a, b, t]) => g1.append("text").attr("x", Xz(a) + (realCut ? 0 : 8)).attr("y", Yz(b) + (realCut ? 16 : 4)).attr("text-anchor", realCut ? "middle" : "start").attr("font-size", 11).attr("fill", "#c62828").text(t));
+  g1.append("circle").attr("cx", Xz(x10)).attr("cy", Yz(y10)).attr("r", 7).attr("fill", "#333").attr("stroke", "#fff").attr("stroke-width", 2);
+  g1.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("επίπεδο z");
+  g1.on("click", ev => {
+    const [px, py] = d3.pointer(ev, g1.node()), r = v => Math.max(-3, Math.min(3, Math.round(v / 0.05) * 0.05));
+    viewof x10.value = r((px - c) / sz); viewof y10.value = r((c - py) / sz);
+    viewof x10.dispatchEvent(new Event("input", {bubbles: true}));
+    viewof y10.dispatchEvent(new Event("input", {bubbles: true}));
+  });
+  // επίπεδο του w
+  const Rw = 7, sw = (c - 6) / Rw, Xw = x => c + sw * x, Yw = y => c - sw * y;
+  const g2 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g2.append("defs").append("clipPath").attr("id", "clip10").append("rect").attr("width", S).attr("height", S);
+  const g = g2.append("g").attr("clip-path", "url(#clip10)");
+  // λωρίδα του κύριου κλάδου
+  const strip = {arcsin: [-P / 2, P / 2, "v"], arccos: [0, P, "v"], arctan: [-P / 2, P / 2, "v"], arsinh: [-P / 2, P / 2, "h"]}[f10];
+  if (strip[2] === "v") g.append("rect").attr("x", Xw(strip[0])).attr("y", 0).attr("width", sw * (strip[1] - strip[0])).attr("height", S).attr("fill", "#5b4b8a").attr("opacity", 0.1);
+  else g.append("rect").attr("x", 0).attr("y", Yw(strip[1])).attr("width", S).attr("height", sw * (strip[1] - strip[0])).attr("fill", "#5b4b8a").attr("opacity", 0.1);
+  g.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#ccc");
+  g.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#ccc");
+  const lbl = {arcsin: ["−π/2", "π/2"], arccos: ["0", "π"], arctan: ["−π/2", "π/2"], arsinh: ["−π/2", "π/2"]}[f10];
+  if (strip[2] === "v") strip.slice(0, 2).forEach((v, i) => g.append("text").attr("x", Xw(v)).attr("y", S - 6).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", "#5b4b8a").text(lbl[i]));
+  else strip.slice(0, 2).forEach((v, i) => g.append("text").attr("x", S - 6).attr("y", Yw(v) + (i ? 12 : -4)).attr("text-anchor", "end").attr("font-size", 11).attr("fill", "#5b4b8a").text("Im = " + lbl[i]));
+  const ok = isFinite(w0.re) && isFinite(w0.im);
+  if (ok) sols.filter(s => Math.abs(s.re) < Rw + 1 && Math.abs(s.im) < Rw + 1)
+    .forEach(s => g.append("circle").attr("cx", Xw(s.re)).attr("cy", Yw(s.im)).attr("r", 4.5).attr("fill", "#4e79a7"));
+  if (ok) g.append("circle").attr("cx", Xw(w0.re)).attr("cy", Yw(w0.im)).attr("r", 7).attr("fill", "#f28e2b").attr("stroke", "#fff").attr("stroke-width", 2);
+  g2.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text(`επίπεδο w (λύσεις της ${{arcsin: "sin", arccos: "cos", arctan: "tan", arsinh: "sinh"}[f10]} w = z)`);
+  const back = ok ? fwd(w0) : null;
+  const onCut = realCut ? (Math.abs(y10) < 1e-9 && Math.abs(x10) > 1) : (Math.abs(x10) < 1e-9 && Math.abs(y10) > 1);
+  const pole = f10 === "arctan" && Math.abs(x10) < 1e-9 && Math.abs(Math.abs(y10) - 1) < 1e-9;
+  return html`<div class="ix-row"><div style="flex:0 1 320px">${g1.node()}</div><div style="flex:0 1 320px">${g2.node()}</div></div>
+    <table class="ix-tbl">
+      <tr><td>z</td><td>${cfmt(z, 3)}</td></tr>
+      <tr><td style="color:#c0702a">${f10} z (κύριος κλάδος)</td><td><b style="color:#c0702a">${pole ? "δεν ορίζεται" : cfmt(w0, 4)}</b></td></tr>
+      <tr><td>έλεγχος: ${{arcsin: "sin", arccos: "cos", arctan: "tan", arsinh: "sinh"}[f10]}(${f10} z)</td><td>${pole ? "−" : cfmt(back, 4)}</td></tr></table>
+    <div class="ix-note">${pole ? "Στα ±i η arctan δεν ορίζεται: η tan w δεν παίρνει ποτέ τις τιμές ±i." : onCut ? "Το z είναι πάνω στην τομή: εδώ ο κύριος κλάδος δίνει την τιμή της μίας πλευράς. Μετακινήστε λίγο το Im ή το Re και δείτε το άλμα." : "Όλες οι μπλε κουκκίδες λύνουν την ίδια εξίσωση. Ο κύριος κλάδος διαλέγει πάντα αυτή που πέφτει στη σκιασμένη λωρίδα."}</div>`;
+}
+```
+:::
+
+## Επαλήθευση σε R
+
+Οι `asin()`, `acos()`, `atan()` και `asinh()` της R δέχονται μιγαδικά ορίσματα. Γράφουμε τους τύπους του άρθρου και τους συγκρίνουμε με τις συναρτήσεις της R σε τυχαία σημεία:
+
+```{r}
+#| label: formulas
+asin_log  <- function(z) -1i * log(1i * z + sqrt(1 - z^2))
+acos_log  <- function(z) -1i * log(z + 1i * sqrt(1 - z^2))
+atan_log  <- function(z) 1i / 2 * log((1i + z) / (1i - z))
+asinh_log <- function(z) log(z + sqrt(z^2 + 1))
+set.seed(10)
+z <- complex(real = rnorm(1000, sd = 2), imaginary = rnorm(1000, sd = 2))
+c(asin  = max(Mod(asin_log(z)  - asin(z))),
+  acos  = max(Mod(acos_log(z)  - acos(z))),
+  atan  = max(Mod(atan_log(z)  - atan(z))),
+  asinh = max(Mod(asinh_log(z) - asinh(z))))
+```
+
+Οι διαφορές είναι στο επίπεδο του σφάλματος στρογγυλοποίησης: η R χρησιμοποιεί τους ίδιους κλάδους. Στο $z = 2$, πάνω στην τομή, οι δύο πλευρές δίνουν τις τιμές $\pm i\ln(2 + \sqrt3)$, και η R διαλέγει μία από αυτές:
+
+```{r}
+#| label: on-the-cut
+eps <- 1e-9
+c(above = acos(complex(real = 2, imaginary = eps)),
+  below = acos(complex(real = 2, imaginary = -eps)),
+  R     = acos(2 + 0i))
+cos(acos(2 + 0i))
+```
+
+## Σύνοψη
+
+- Λύνοντας τη $\sin w = z$ ως δευτεροβάθμια ως προς $e^{iw}$ παίρνουμε $\arcsin z = -i\operatorname{Log}[\,iz + \sqrt{1 - z^2}\,]$. Ανάλογοι τύποι ισχύουν για $\arccos$, $\arctan$, $\operatorname{arccot}$ και τις υπερβολικές.
+- Οι αντίστροφες είναι πλειότιμες: όλες οι λύσεις της $\sin w = z$ είναι $w_0 + 2\kappa\pi$ και $\pi - w_0 + 2\kappa\pi$. Ο κύριος κλάδος κρατά μία από αυτές.
+- Οι τομές είναι στα $|x| \ge 1$ του πραγματικού άξονα για τις $\arcsin$, $\arccos$, και στα $|y| \ge 1$ του φανταστικού για τις $\arctan$, $\operatorname{arsinh}$.
+- Η $\cos w = 2$ έχει λύσεις $w = 2\kappa\pi \pm i\ln(2 + \sqrt3)$.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz10 = [
+  {q: "Ποιο είναι το arcsin z (κύριος κλάδος);",
+   opts: ["−i Log(iz + √(1 − z<sup>2</sup>))", "i Log(z + √(z<sup>2</sup> − 1))", "Log(iz − √(1 − z<sup>2</sup>))", "Δεν έχει κλειστό τύπο, όπως στο ℝ"], ans: 0,
+   why: "Από sin w = z παίρνουμε (e<sup>iw</sup>)<sup>2</sup> − 2iz e<sup>iw</sup> − 1 = 0, άρα e<sup>iw</sup> = iz ± √(1 − z<sup>2</sup>). Κρατάμε το + για συμβατότητα με το ℝ."},
+  {q: "Αν w<sub>0</sub> λύνει τη sin w = z, ποιο από τα παρακάτω είναι επίσης λύση;",
+   opts: ["−w<sub>0</sub>", "π − w<sub>0</sub>", "w<sub>0</sub> + π", "iw<sub>0</sub>"], ans: 1,
+   why: "sin(π − w) = sin w, όπως στο ℝ. Όλες οι λύσεις είναι w<sub>0</sub> + 2κπ και π − w<sub>0</sub> + 2κπ."},
+  {q: "Πού βρίσκονται οι τομές της arctan z;",
+   opts: ["Στο (−∞, −1] ∪ [1, ∞)", "Στον αρνητικό πραγματικό ημιάξονα", "Στα iy με |y| ≥ 1", "Δεν έχει τομές"], ans: 2,
+   why: "Ο λόγος (i + z)/(i − z) είναι αρνητικός πραγματικός ακριβώς όταν z = iy με |y| > 1. Εκεί ο Log έχει την τομή του."},
+  {q: "Πόσες λύσεις έχει η cos w = 2 στο ℂ;",
+   opts: ["Καμία", "Δύο", "Άπειρες: 2κπ ± i ln(2 + √3)", "Άπειρες, όλες πραγματικές"], ans: 2,
+   why: "cos(iy) = cosh y = 2 για y = ±ln(2 + √3), και η cos έχει περίοδο 2π."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup>, <sub> στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz10.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz10.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Αποδείξτε τον τύπο $\arctan z = \frac{i}{2}\operatorname{Log}\frac{i + z}{i - z}$, λύνοντας την $\tan w = z$ ως προς $e^{2iw}$.
+
+**3.** Υπολογίστε τον κύριο κλάδο $\operatorname{arsinh} i$ και βρείτε όλες τις λύσεις της $\sinh w = i$.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. Είναι $\tan w = \dfrac{e^{iw} - e^{-iw}}{i(e^{iw} + e^{-iw})} = \dfrac{e^{2iw} - 1}{i(e^{2iw} + 1)}$. Με $u = e^{2iw}$, η $\tan w = z$ γίνεται $u - 1 = iz(u + 1)$, άρα $u = \dfrac{1 + iz}{1 - iz} = \dfrac{i - z}{i + z}$, πολλαπλασιάζοντας αριθμητή και παρονομαστή με $i$. Τότε $2iw = \operatorname{Log}\dfrac{i - z}{i + z} = -\operatorname{Log}\dfrac{i + z}{i - z}$ (εκτός των τομών), οπότε $w = \dfrac{i}{2}\operatorname{Log}\dfrac{i + z}{i - z}$. Για $z = \pm i$ θα έπρεπε $u = 0$ ή $u = \infty$, πράγμα αδύνατο για την $e^{2iw}$.
+3. Είναι $\sqrt{i^2 + 1} = 0$, άρα $\operatorname{arsinh} i = \operatorname{Log} i = i\pi/2$. Έλεγχος: $\sinh(i\pi/2) = i\sin(\pi/2) = i$. Για όλες τις λύσεις, $\sinh w = -i\sin(iw)$, άρα η εξίσωση γίνεται $\sin(iw) = -1$, δηλαδή $iw = -\pi/2 + 2\kappa\pi$ και $w = i(\pi/2 + 2\kappa\pi)$, $\kappa \in \mathbb{Z}$. Οι δύο οικογένειες λύσεων, $w_0 + 2\kappa\pi i$ και $i\pi - w_0 + 2\kappa\pi i$, εδώ συμπίπτουν, γιατί το $z = i$ είναι το άκρο της τομής.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Πώς «βλέπουμε» μια μιγαδική συνάρτηση: domain coloring και εικόνες πλεγμάτων.*
+
+```{ojs}
+//| echo: false
+// πράξεις με μιγαδικούς ως αντικείμενα {re, im}
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+// κύριοι κλάδοι: Arg στο (−π, π]
+clog = a => C(Math.log(cabs(a)), Math.atan2(a.im, a.re))
+csqrt = a => { const r = Math.sqrt(cabs(a)), t = Math.atan2(a.im, a.re) / 2; return C(r * Math.cos(t), r * Math.sin(t)); }
+csin = z => C(Math.sin(z.re) * Math.cosh(z.im), Math.cos(z.re) * Math.sinh(z.im))
+ccos = z => C(Math.cos(z.re) * Math.cosh(z.im), -Math.sin(z.re) * Math.sinh(z.im))
+csinh = z => C(Math.sinh(z.re) * Math.cos(z.im), Math.cosh(z.re) * Math.sin(z.im))
+ctan = z => { const d = Math.cos(2 * z.re) + Math.cosh(2 * z.im); return C(Math.sin(2 * z.re) / d, Math.sinh(2 * z.im) / d); }
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

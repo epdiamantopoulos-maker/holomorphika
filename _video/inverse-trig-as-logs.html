@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:320px;font-size:130px;white-space:nowrap">cos <span class="m">w</span> = 2</div>
+  <div class="mid" id="q1" style="top:560px">Στο ℝ: αδύνατο.</div>
+  <div class="mid hl" id="q2" style="top:680px;font-weight:800">Στο ℂ: άπειρες λύσεις.</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" style="top:260px">Στον φανταστικό άξονα: cos(<span class="m">iy</span>) = cosh <span class="m">y</span></div>
+  <svg id="g" width="1080" height="820" style="position:absolute;left:0;top:420px"></svg>
+  <div class="big" id="ans" style="top:1260px;font-size:84px;white-space:nowrap"><span class="m">w</span> = ±1,317 <span class="m">i</span> + 2κπ</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:290px">Γιατί; Λύνουμε ως προς <span class="m">e<sup>iw</sup></span> και παίρνουμε λογάριθμο:</div>
+  <div class="big" style="top:520px;font-size:68px;white-space:nowrap">arccos <span class="m">z</span> = −<span class="m">i</span> Log(<span class="m">z</span> + <span class="m">i</span>√(1 − <span class="m">z</span>²))</div>
+  <div class="mid" id="r1" style="top:720px">arccos 2 = <span class="m">i</span> ln(2 + √3)</div>
+  <div class="mid" id="r2" style="top:900px">Οι αντίστροφες τριγωνομετρικές είναι <span class="hl">λογάριθμοι</span>.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Οι αντίστροφες ως λογάριθμοι, με διαδραστικό:");
+// γράφημα του cosh y και η ευθεία 2
+const g = $("g"), X = y => 540 + 160 * y, Y = v => 720 - 120 * v;
+let h = `<line x1="${X(-2.7)}" x2="${X(2.7)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#a8a3bd" stroke-width="3"/>`;
+h += `<line x1="${X(0)}" x2="${X(0)}" y1="${Y(5.8)}" y2="${Y(0)}" stroke="#a8a3bd" stroke-width="3"/>`;
+h += `<text x="${X(2.6)}" y="${Y(0) + 46}" text-anchor="end" font-size="36" fill="#8f8aa6">y</text>`;
+h += `<line id="two" x1="${X(-2.7)}" x2="${X(2.7)}" y1="${Y(2)}" y2="${Y(2)}" stroke="#f28e2b" stroke-width="5" stroke-dasharray="14,10"/>`;
+h += `<text x="${X(-2.6)}" y="${Y(2) - 16}" font-size="40" fill="#f28e2b" font-weight="700">2</text>`;
+h += `<path id="curve" fill="none" stroke="#5b4b8a" stroke-width="7"/>`;
+h += `<text x="${X(0.15)}" y="${Y(5.3)}" font-size="40" fill="#5b4b8a" font-weight="700">cosh y</text>`;
+const y0 = Math.log(2 + Math.sqrt(3));
+[-1, 1].forEach(s => { h += `<line class="drop" x1="${X(s * y0)}" x2="${X(s * y0)}" y1="${Y(2)}" y2="${Y(0)}" stroke="#4e79a7" stroke-width="4" stroke-dasharray="8,6"/>`;
+  h += `<circle class="pt" cx="${X(s * y0)}" cy="${Y(2)}" r="16" fill="#4e79a7"/>`;
+  h += `<text class="pt" x="${X(s * y0)}" y="${Y(0) + 50}" text-anchor="middle" font-size="38" fill="#4e79a7" font-weight="700">${s < 0 ? "−" : ""}1,317</text>`; });
+g.innerHTML = h;
+const ys = []; for (let y = -2.45; y <= 2.45; y += 0.01) ys.push(y);
+const scenes = [["s1", 0, 6], ["s2", 6, 18], ["s3", 18, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.6 || (t > 18 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2); $("q2").style.opacity = fadeIn(t, 3.4);
+  const n = Math.max(2, Math.round(ys.length * ease((t - 7) / 3.5)));
+  $("curve").setAttribute("d", "M" + ys.slice(0, n).map(y => `${X(y).toFixed(1)},${Y(Math.cosh(y)).toFixed(1)}`).join("L"));
+  $("two").style.opacity = fadeIn(t, 10.5);
+  document.querySelectorAll(".pt, .drop").forEach(e => e.style.opacity = fadeIn(t, 12));
+  $("ans").style.opacity = fadeIn(t, 13.5);
+  $("r1").style.opacity = fadeIn(t, 21.5); $("r2").style.opacity = fadeIn(t, 23.5);
+};
+render(0);
+</script>
+</body></html>
