@@ -136,6 +136,17 @@ thumbs[["inverse-trig-as-logs"]] <- function() {
   points(Re(w0), Im(w0), pch = 19, cex = 3.6, col = col["orange"])
 }
 
+thumbs[["visualizing-complex-functions"]] <- function() {
+  # χρωματισμός πεδίου ορισμού της (z³ − 1)/(z² + 0,5)
+  par(mar = c(0, 0, 0, 0)); plot.new(); plot.window(c(-1.95, 1.95), c(-1.3, 1.3), xaxs = "i", yaxs = "i")
+  x <- seq(-1.95, 1.95, length.out = 450); y <- seq(1.3, -1.3, length.out = 300)
+  z <- outer(y, x, function(y, x) complex(real = x, imaginary = y)); w <- (z^3 - 1) / (z^2 + 0.5)
+  m <- Mod(w); L <- 0.5 + 0.8 / pi * atan(0.7 * log(pmax(m, 1e-300)))
+  L <- L * (0.84 + 0.16 * (log2(pmax(m, 1e-300)) %% 1))
+  cl <- hsv((Arg(w) %% (2 * pi)) / (2 * pi), pmin(1, 2 * (1 - L)), pmin(1, 2 * L))
+  rasterImage(as.raster(matrix(cl, nrow(z))), -1.95, -1.3, 1.95, 1.3, interpolate = TRUE)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))

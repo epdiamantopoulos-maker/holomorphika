@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:320px">Πώς σχεδιάζεις μια μιγαδική συνάρτηση;</div>
+  <div class="mid" id="q1" style="top:720px">Το <span class="m">z</span> θέλει 2 διαστάσεις,<br>το <span class="m">f</span>(<span class="m">z</span>) άλλες 2.</div>
+  <div class="mid hl" id="q2" style="top:930px;font-weight:800">Χρειάζεσαι 4 διαστάσεις.</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" id="h2" style="top:250px">&nbsp;</div>
+  <canvas id="cv" width="840" height="840" style="position:absolute;left:120px;top:480px;width:840px;height:840px;border-radius:12px"></canvas>
+  <svg id="ov" width="840" height="840" style="position:absolute;left:120px;top:480px"></svg>
+  <div class="mid" id="f2" style="top:1350px">&nbsp;</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:250px">Ή σχεδιάζεις τι κάνει σε ένα πλέγμα: <span class="m">e<sup>z</sup></span></div>
+  <svg id="gr" width="1080" height="960" style="position:absolute;left:0;top:400px"></svg>
+  <div class="mid" id="f3" style="top:1150px">ευθείες → <span class="blue">κύκλοι</span> και <span class="hl">ημιευθείες</span></div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Domain coloring και πλέγματα, με διαδραστικό:");
+// χρωματισμός πεδίου ορισμού: απόχρωση = Arg w, φωτεινότητα από |w|
+const N = 420, R = 2;
+function colorOf(re, im) {
+  const m = Math.hypot(re, im);
+  if (!isFinite(m)) return [255, 255, 255];
+  const h = ((Math.atan2(im, re) / (2 * Math.PI)) % 1 + 1) % 1;
+  let L = 0.5 + 0.8 / Math.PI * Math.atan(0.7 * Math.log(Math.max(m, 1e-300)));
+  L *= 0.84 + 0.16 * (((Math.log2(Math.max(m, 1e-300)) % 1) + 1) % 1);
+  const s = Math.min(1, 2 * (1 - L)), v = Math.min(1, 2 * L);
+  const f = n => { const k = (n + h * 6) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+  return [f(5), f(3), f(1)].map(x => Math.round(255 * x));
+}
+const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+const div = (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
+const fns = [z => z, z => { const z3 = mul(z, mul(z, z)); return [z3[0] - 1, z3[1]]; }, z => { const z2 = mul(z, z); return div([1, 0], [z2[0] + 1, z2[1]]); }];
+const imgs = fns.map(F => {
+  const c = document.createElement("canvas"); c.width = c.height = N; const ctx = c.getContext("2d"), im = ctx.createImageData(N, N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const [r, g, b] = colorOf(...F([-R + (i + 0.5) * 2 * R / N, R - (j + 0.5) * 2 * R / N])), k = 4 * (j * N + i); im.data[k] = r; im.data[k + 1] = g; im.data[k + 2] = b; im.data[k + 3] = 255; }
+  ctx.putImageData(im, 0, 0); return c;
+});
+const cv = $("cv"), cx = cv.getContext("2d"); cx.imageSmoothingEnabled = true;
+const ov = $("ov"), PX = x => 420 + 210 * x, PY = y => 420 - 210 * y;
+const marks = (pts, color) => pts.map(([x, y]) => `<circle cx="${PX(x)}" cy="${PY(y)}" r="40" fill="none" stroke="${color}" stroke-width="8"/>`).join("");
+const roots = [0, 1, 2].map(k => [Math.cos(2 * Math.PI * k / 3), Math.sin(2 * Math.PI * k / 3)]);
+// πλέγμα και εικόνα μέσω e^z
+const gr = $("gr");
+const G = {cx: 270, cy: 480, s: 95}, W = {cx: 790, cy: 480, s: 64};
+let gh = "";
+for (let k = -2; k <= 2; k++) {
+  gh += `<line x1="${G.cx + G.s * k * 0.6}" x2="${G.cx + G.s * k * 0.6}" y1="${G.cy - G.s * 2.1}" y2="${G.cy + G.s * 2.1}" stroke="#4e79a7" stroke-width="5"/>`;
+  gh += `<line y1="${G.cy - G.s * k * 0.8}" y2="${G.cy - G.s * k * 0.8}" x1="${G.cx - G.s * 2.1}" x2="${G.cx + G.s * 2.1}" stroke="#f28e2b" stroke-width="5"/>`;
+}
+gh += `<text x="${G.cx}" y="${G.cy - G.s * 2.4}" text-anchor="middle" font-size="40" fill="#8f8aa6">z</text><text x="${W.cx}" y="${G.cy - G.s * 2.4}" text-anchor="middle" font-size="40" fill="#8f8aa6">w = eᶻ</text>`;
+gh += `<text x="530" y="${G.cy + 16}" text-anchor="middle" font-size="64" fill="#5b4b8a">→</text>`;
+[-2, -1, 0, 1, 2].forEach(k => { const a = k * 0.6; gh += `<circle class="ci" cx="${W.cx}" cy="${W.cy}" r="${W.s * Math.exp(a)}" fill="none" stroke="#4e79a7" stroke-width="5"/>`; });
+[-2, -1, 0, 1, 2].forEach(k => { const b = k * 0.8, L = W.s * Math.exp(1.26); gh += `<line class="ra" x1="${W.cx}" y1="${W.cy}" x2="${W.cx + L * Math.cos(b)}" y2="${W.cy - L * Math.sin(b)}" stroke="#f28e2b" stroke-width="5"/>`; });
+gr.innerHTML = gh;
+const scenes = [["s1", 0, 5.5], ["s2", 5.5, 20], ["s3", 20, 27], ["s4", 27, 31]];
+let last = -1;
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = t < 5.1 ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2); $("q2").style.opacity = fadeIn(t, 3.3);
+  const k = t < 10.5 ? 0 : t < 15.5 ? 1 : 2;
+  if (k !== last) { cx.drawImage(imgs[k], 0, 0, 840, 840); last = k; }
+  $("h2").innerHTML = ["Λύση: <b>χρώμα</b> = όρισμα,<br><b>φωτεινότητα</b> = μέτρο.", "<span class='m'>f</span>(<span class='m'>z</span>) = <span class='m'>z</span>³ − 1", "<span class='m'>f</span>(<span class='m'>z</span>) = 1/(<span class='m'>z</span>² + 1)"][k];
+  $("f2").innerHTML = ["Αυτή είναι η <span class='m'>f</span>(<span class='m'>z</span>) = <span class='m'>z</span>: το «υπόμνημα».", "<b>Μαύρο</b> σημείο, όλα τα χρώματα γύρω του: <b>ρίζα</b>.", "<b>Λευκό</b> σημείο, χρώματα ανάποδα: <b>πόλος</b>."][k];
+  ov.innerHTML = k === 1 && t > 12 ? marks(roots, "#fff") : k === 2 && t > 17 ? marks([[0, 1], [0, -1]], "#241f35") : "";
+  document.querySelectorAll(".ci").forEach(e => e.style.opacity = fadeIn(t, 22));
+  document.querySelectorAll(".ra").forEach(e => e.style.opacity = fadeIn(t, 23));
+  $("f3").style.opacity = fadeIn(t, 24);
+};
+render(0);
+</script>
+</body></html>
