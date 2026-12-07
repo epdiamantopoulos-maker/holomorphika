@@ -1,0 +1,308 @@
+---
+title: "How we “see” a complex function: domain colouring and images of grids"
+description: "The graph of a complex function needs four dimensions. Three ways around this: surfaces for Re and Im, domain colouring, and images of grids. With an interactive where you read zeros, poles and branch cuts from the colours."
+date: 2027-01-26
+image: thumbnail.png
+categories: [Complex functions, Visualization, R, Interactive]
+keywords: [domain coloring, domain colouring, graph of a complex function, image of a grid, zeros and poles, multiplicity of a zero, branch cut, visualizing complex functions]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d), fixed = TRUE)
+```
+
+For a real function $y = f(x)$ we draw the graph in the plane: one dimension for $x$ and one for $y$. A complex function $f: A \to \mathbb{C}$, with $A \subseteq \mathbb{C}$, needs **two** dimensions for $z = x + iy$ and another **two** for $w = f(z) = u + iv$. Its graph lives in four-dimensional space, and we cannot draw it directly.
+
+There are, however, ways to see part of the information at a time. In this post we look at three.
+
+## 1. Surfaces for the real and imaginary parts
+
+The most direct way is to draw $u = \operatorname{Re} f$ and $v = \operatorname{Im} f$ **separately**, as surfaces over the $z$-plane. For $f(z) = z^2$ we have $f(x + iy) = x^2 - y^2 + 2ixy$:
+
+```{r}
+#| label: surfaces
+#| fig-width: 7
+#| fig-height: 3.6
+#| fig-alt: "Two surfaces: Re(z²) = x² − y² is a saddle, and Im(z²) = 2xy is the same saddle rotated by 45 degrees."
+x <- seq(-2, 2, length.out = 31)
+u <- outer(x, x, function(x, y) x^2 - y^2)
+v <- outer(x, x, function(x, y) 2 * x * y)
+op <- par(mfrow = c(1, 2), mar = c(0.5, 0.5, 2, 0.5))
+persp(x, x, u, theta = 30, phi = 25, col = "#c6d7ea", border = "#4e79a7", lwd = 0.4,
+      xlab = "Re z", ylab = "Im z", zlab = "", main = "Re(z²) = x² − y²")
+persp(x, x, v, theta = 30, phi = 25, col = "#f9dcc0", border = "#c0702a", lwd = 0.4,
+      xlab = "Re z", ylab = "Im z", zlab = "", main = "Im(z²) = 2xy")
+par(op)
+```
+
+Both surfaces are **saddles**: the second is the first rotated by $45°$. The drawback is that we see the two parts separately, while the most interesting properties, such as the zeros and the behaviour of the argument, concern $w$ as a whole.
+
+If the domain is real, $f: \mathbb{R} \to \mathbb{C}$, three dimensions suffice: $x$ and $w$. For example, $f(x) = e^{ix} = \cos x + i\sin x$ is a **helix** around the $x$-axis.
+
+## 2. Domain colouring
+
+The second idea uses **colour** for the two “missing” dimensions. To each point $z$ of the domain we give a colour that encodes the value $w = f(z)$:
+
+- the **hue** shows the argument $\operatorname{Arg} f(z)$: red for positive reals, yellow-green near $i$, cyan for negative reals, blue-violet near $-i$,
+- the **brightness** shows the modulus $|f(z)|$: black near $0$, white for very large values,
+- thin **contour lines** mark the points where $|f(z)| = \dots, \tfrac14, \tfrac12, 1, 2, 4, \dots$
+
+The first picture to learn to read is that of the identity $f(z) = z$. There the colour of each point simply shows its argument, and the brightness its distance from $0$. All other pictures are read by comparison with it.
+
+### What we read from the colours
+
+- **Zeros.** At a zero all colours meet at a black point. Going once around it anticlockwise, the colours appear in the order red → yellow → green → cyan → blue → magenta. If the colour cycle repeats $m$ times, the zero has **multiplicity** $m$. For $z^3$ the cycle repeats three times around $0$.
+- **Poles.** At a pole, such as $0$ for $1/z$, the colours meet again, but the point is white and their order is **reversed**.
+- **Branch cuts.** On a branch cut the colour changes abruptly along a line, as on the negative half-axis for $\sqrt z$ and $\operatorname{Log} z$.
+- **Periodicity.** $\sin z$ repeats the same pattern every $2\pi$ horizontally, and $e^z$ every $2\pi$ vertically.
+- **Non-holomorphic functions.** For $\bar z$ the colours around $0$ turn the wrong way, as at a pole, while the point is black. This “mistake” is a sign that the function is not complex differentiable, something we will see with the Cauchy–Riemann equations.
+
+## 3. Images of grids
+
+The third idea is the one we used for the lines under $\sin z$ in the [post on trigonometric functions](../complex-trig-hyperbolic/index.qmd). We draw a **grid** of horizontal and vertical lines in the $z$-plane, and next to it their **images** in the $w$-plane. This shows how the function deforms the plane.
+
+For $z^2$, the lines $\operatorname{Re} z = a$ and $\operatorname{Im} z = b$ become parabolas. For $e^z$, vertical lines become circles and horizontal lines become rays from $0$. A feature we will explain in a later post: for “nice” (holomorphic) functions, the images of the grid lines still meet at **right angles**, except at points where $f'(z) = 0$.
+
+## Try it: colours and grids
+
+Choose a function and a way of displaying it. In colouring mode, click on a point to see $z$ and $f(z)$. Find the zeros and poles, count how many times the colours repeat around them, and locate the branch cuts.
+
+::: {.ix-panel}
+::: {.ix-title}
+Domain colouring and images of grids
+:::
+
+```{ojs}
+//| echo: false
+viewof f11 = Inputs.select(["z", "z²", "z³", "1/z", "(z − 1)/(z² + 1)", "z̄", "z − i|z|", "eᶻ", "sin z", "√z", "Log z"], {label: "Function", value: "z"})
+viewof m11 = Inputs.radio(["colouring", "grid"], {label: "Display", value: "colouring"})
+viewof r11 = Inputs.range([1, 8], {step: 0.5, value: 3, label: "window ±"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = fns11[f11], R = r11, N = 320;
+  if (m11 === "colouring") {
+    const cv = html`<canvas width="${N}" height="${N}" style="width:100%;max-width:${N}px;cursor:crosshair;display:block"></canvas>`;
+    const ctx = cv.getContext("2d"), img = ctx.createImageData(N, N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const z = C(-R + (i + 0.5) * 2 * R / N, R - (j + 0.5) * 2 * R / N), [r, g, b] = domcol(F(z)), k = 4 * (j * N + i);
+      img.data[k] = r; img.data[k + 1] = g; img.data[k + 2] = b; img.data[k + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    // axes
+    ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, N / 2); ctx.lineTo(N, N / 2); ctx.moveTo(N / 2, 0); ctx.lineTo(N / 2, N); ctx.stroke();
+    const info = html`<div class="ix-note">Click on a point of the picture.</div>`;
+    const mark = (px, py) => { ctx.putImageData(img, 0, 0); ctx.beginPath(); ctx.moveTo(0, N / 2); ctx.lineTo(N, N / 2); ctx.moveTo(N / 2, 0); ctx.lineTo(N / 2, N); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px, py, 6, 0, 2 * Math.PI); ctx.lineWidth = 2.5; ctx.strokeStyle = "#fff"; ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,255,255,0.55)"; };
+    cv.onclick = ev => {
+      const b = cv.getBoundingClientRect(), px = (ev.clientX - b.left) * N / b.width, py = (ev.clientY - b.top) * N / b.height;
+      const z = C(-R + px * 2 * R / N, R - py * 2 * R / N), w = F(z), m = cabs(w);
+      mark(px, py);
+      info.innerHTML = `z = ${cfmt(z, 3)} &nbsp;→&nbsp; f(z) = <b>${isFinite(m) && m < 1e8 ? cfmt(w, 3) : "∞"}</b>` + (isFinite(m) && m < 1e8 && m > 1e-12 ? ` &nbsp;(|f| = ${cfmt(C(m, 0), 3)}, Arg f = ${cfmt(C(Math.atan2(w.im, w.re) * 180 / Math.PI, 0), 1)}°)` : "");
+    };
+    return html`<div class="ix-row" style="align-items:flex-start"><div style="flex:0 1 320px">${cv}</div><div style="flex:0 1 300px">${legend11}${info}<div class="ix-note">${notes11[f11]}</div></div></div>`;
+  }
+  // image of a grid: horizontal (orange) and vertical (blue) lines
+  const S = 300, c = S / 2, K = 8, M = 400;
+  const lines = [];
+  for (let k = -K; k <= K; k++) {
+    const a = k * R / K;
+    lines.push({col: "#4e79a7", pts: d3.range(M + 1).map(j => C(a, -R + j * 2 * R / M))});
+    lines.push({col: "#f28e2b", pts: d3.range(M + 1).map(j => C(-R + j * 2 * R / M, a))});
+  }
+  const sz = (c - 6) / R, g1 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  lines.forEach(L => g1.append("path").attr("d", d3.line().x(z => c + sz * z.re).y(z => c - sz * z.im)([L.pts[0], L.pts[M]])).attr("stroke", L.col).attr("stroke-width", 1.4).attr("fill", "none"));
+  g1.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("z-plane");
+  // images, in pieces so that jumps and poles are not bridged
+  const imgs = lines.map(L => ({col: L.col, segs: (() => { const out = []; let cur = []; L.pts.map(F).forEach(w => {
+    const ok = isFinite(w.re) && isFinite(w.im) && cabs(w) < 1e3;
+    if (ok && (!cur.length || cabs(csub(w, cur[cur.length - 1])) < 1.5)) cur.push(w); else { if (cur.length > 1) out.push(cur); cur = ok ? [w] : []; } });
+    if (cur.length > 1) out.push(cur); return out; })()}));
+  const all = imgs.flatMap(L => L.segs.flat()).map(w => Math.max(Math.abs(w.re), Math.abs(w.im))).sort((a, b) => a - b);
+  const Rw = Math.max(1, 1.05 * (all[Math.floor(0.97 * (all.length - 1))] || 1)), sw = (c - 6) / Rw;
+  const g2 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g2.append("defs").append("clipPath").attr("id", "clip11").append("rect").attr("width", S).attr("height", S);
+  const gg = g2.append("g").attr("clip-path", "url(#clip11)");
+  gg.append("line").attr("x1", 0).attr("x2", S).attr("y1", c).attr("y2", c).attr("stroke", "#ddd");
+  gg.append("line").attr("y1", 0).attr("y2", S).attr("x1", c).attr("x2", c).attr("stroke", "#ddd");
+  imgs.forEach(L => L.segs.forEach(sg => gg.append("path").attr("d", d3.line().x(w => c + sw * w.re).y(w => c - sw * w.im)(sg)).attr("stroke", L.col).attr("stroke-width", 1.4).attr("fill", "none").attr("opacity", 0.85)));
+  g2.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text(`w = ${f11} plane`);
+  return html`<div class="ix-row"><div style="flex:0 1 300px">${g1.node()}</div><div style="flex:0 1 300px">${g2.node()}</div></div>
+    <div class="ix-note">Blue: the vertical lines Re z = const. Orange: the horizontal lines Im z = const. ${notes11[f11]}</div>`;
+}
+```
+:::
+
+## Domain colouring in R
+
+Domain colouring takes only a few lines of R. The hue comes from `Arg(w)`, and the brightness from `Mod(w)` through a function of $\ln|w|$ that approaches black as $|w| \to 0$, gives the pure colour at $|w| = 1$ and approaches white as $|w| \to \infty$. The contour lines come from the fractional part of $\log_2|w|$.
+
+```{r}
+#| label: domcol
+#| fig-width: 7
+#| fig-height: 3.7
+#| fig-alt: "Domain colouring of z³ − 1, with three zeros on the unit circle, and of 1/(z² + 1), with two white poles at ±i."
+domcol <- function(f, lim = 2, n = 300, main = "") {
+  x <- seq(-lim, lim, length.out = n)
+  z <- outer(rev(x), x, function(y, x) complex(real = x, imaginary = y))
+  w <- f(z)
+  h <- (Arg(w) %% (2 * pi)) / (2 * pi)
+  m <- Mod(w)
+  L <- 0.5 + 0.8 / pi * atan(0.7 * log(pmax(m, 1e-300)))   # 0.1 to 0.9
+  L <- L * (0.84 + 0.16 * (log2(pmax(m, 1e-300)) %% 1))     # contours |w| = 2^k
+  col <- hsv(h, pmin(1, 2 * (1 - L)), pmin(1, 2 * L))
+  plot(NA, xlim = c(-lim, lim), ylim = c(-lim, lim), asp = 1, xlab = "Re z", ylab = "Im z", main = main)
+  rasterImage(as.raster(matrix(col, n, n)), -lim, -lim, lim, lim, interpolate = FALSE)
+}
+op <- par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
+domcol(function(z) z^3 - 1, main = "z³ − 1")
+domcol(function(z) 1 / (z^2 + 1), main = "1/(z² + 1)")
+par(op)
+```
+
+In $z^3 - 1$ we see three black zeros, the three cube roots of unity from the [post on roots of unity](../roots-of-unity/index.qmd). In $1/(z^2 + 1)$ we see two white poles at $\pm i$, with the colours in reverse order.
+
+## Summary
+
+- The graph of $f: \mathbb{C} \to \mathbb{C}$ needs four dimensions. We see it piece by piece.
+- **Surfaces:** $\operatorname{Re} f$ and $\operatorname{Im} f$ separately, over the $z$-plane.
+- **Colouring:** hue for $\operatorname{Arg} f$, brightness for $|f|$. Zeros are black points, poles are white with the colours reversed, and branch cuts are abrupt colour changes.
+- **Grids:** the images of the lines $\operatorname{Re} z = a$ and $\operatorname{Im} z = b$ show how $f$ deforms the plane.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz11 = [
+  {q: "In a domain colouring, the colours repeat three times in the usual order around a point, and the point is black. What is it?",
+   opts: ["A pole of order 3", "A zero of multiplicity 3", "A branch cut", "A point where |f| = 3"], ans: 1,
+   why: "Black means |f| = 0, so a zero. Each repetition of the colour cycle counts one unit of multiplicity, as for z<sup>3</sup> around 0."},
+  {q: "What does a pole look like, e.g. 0 for 1/z?",
+   opts: ["A black point with the usual colour order", "A white point with the colour order reversed", "A line where the colour changes abruptly", "It is not visible"], ans: 1,
+   why: "Near the pole |f| is very large (white), and Arg(1/z) = −Arg z, so the colours turn the other way."},
+  {q: "For √z (principal branch) the colour changes abruptly along a line. Which one?",
+   opts: ["The positive real half-axis", "The negative real half-axis", "The imaginary axis", "The unit circle"], ans: 1,
+   why: "That is the cut of the principal branch: above it the value is near i√r (yellow-green) and below it near −i√r (blue-violet)."},
+  {q: "How many real dimensions does the graph of f: ℂ → ℂ need?",
+   opts: ["2", "3", "4", "6"], ans: 2,
+   why: "Two for z = x + iy and two for w = u + iv. That is why we resort to colours, surfaces or grids."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup> (exponents) in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz11.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz11.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** In the colouring of $(z - 1)/(z^2 + 1)$, how many black and how many white points do you expect, and where? Check your answer in the interactive.
+
+**3.** What are the images of the lines $\operatorname{Re} z = a$ and $\operatorname{Im} z = b$ under $e^z$? Check them in the interactive, in “grid” mode.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. One black point at $z = 1$, the zero of the numerator, with a single colour cycle. Two white points at $z = \pm i$, the zeros of the denominator, with the colours reversed. Far from the origin the function behaves like $1/z$, so it gets darker and the colours turn as for $1/z$.
+3. We have $e^{a + iy} = e^a e^{iy}$: the vertical line $\operatorname{Re} z = a$ becomes the circle $|w| = e^a$, traversed infinitely many times. Also $e^{x + ib} = e^x e^{ib}$: the horizontal line $\operatorname{Im} z = b$ becomes the ray from $0$ (without $0$) at angle $b$. The circles and rays meet at right angles, just like the grid lines.
+:::
+
+---
+
+**Next post:** *Limits and continuity in ℂ.*
+
+```{ojs}
+//| echo: false
+// functions of the interactive
+fns11 = ({
+  "z": z => z,
+  "z²": z => cmul(z, z),
+  "z³": z => cmul(z, cmul(z, z)),
+  "1/z": z => cdiv(C(1, 0), z),
+  "(z − 1)/(z² + 1)": z => cdiv(csub(z, C(1, 0)), cadd(cmul(z, z), C(1, 0))),
+  "z̄": z => C(z.re, -z.im),
+  "z − i|z|": z => C(z.re, z.im - cabs(z)),
+  "eᶻ": z => cpolar(Math.exp(z.re), z.im),
+  "sin z": z => C(Math.sin(z.re) * Math.cosh(z.im), Math.cos(z.re) * Math.sinh(z.im)),
+  "√z": z => cpolar(Math.sqrt(cabs(z)), Math.atan2(z.im, z.re) / 2),
+  "Log z": z => C(Math.log(cabs(z)), Math.atan2(z.im, z.re))
+})
+notes11 = ({
+  "z": "The basic picture: the colour is the argument of z itself, the brightness its distance from 0.",
+  "z²": "Around 0 the colour cycle appears twice: a zero of multiplicity 2.",
+  "z³": "Three repetitions of the colours around 0: a zero of multiplicity 3.",
+  "1/z": "A white point at 0 with the colours reversed: a pole.",
+  "(z − 1)/(z² + 1)": "One zero at 1 and two poles at ±i.",
+  "z̄": "Black at 0 but with the colours reversed: z̄ is not holomorphic.",
+  "z − i|z|": "A non-holomorphic function: it vanishes on the whole positive imaginary half-axis.",
+  "eᶻ": "No zeros. The colour changes only vertically, because Arg eᶻ ≡ Im z, and the brightness only horizontally, because |eᶻ| depends only on Re z.",
+  "sin z": "Zeros at kπ on the real axis, and the same pattern every 2π.",
+  "√z": "An abrupt colour change on the negative half-axis: the cut of the principal branch.",
+  "Log z": "A cut on the negative half-axis. The zero of Log z is at 1."
+})
+// colour for the value w: hue = Arg w, brightness from |w|, contours at |w| = 2^k
+domcol = w => {
+  const m = cabs(w);
+  if (!isFinite(m)) return [255, 255, 255];
+  const h = ((Math.atan2(w.im, w.re) / (2 * Math.PI)) % 1 + 1) % 1;
+  // brightness from 0.1 (|w| → 0) to 0.9 (|w| → ∞), with 0.5 at |w| = 1
+  let L = 0.5 + 0.8 / Math.PI * Math.atan(0.7 * Math.log(Math.max(m, 1e-300)));
+  L *= 0.84 + 0.16 * (((Math.log2(Math.max(m, 1e-300)) % 1) + 1) % 1);
+  const s = Math.min(1, 2 * (1 - L)), v = Math.min(1, 2 * L);
+  const f = n => { const k = (n + h * 6) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+  return [f(5), f(3), f(1)].map(x => Math.round(255 * x));
+}
+legend11 = {
+  // legend: the picture of f(z) = z
+  const N = 120, cv = html`<canvas width="${N}" height="${N}" style="width:120px;height:120px;display:block;margin:0 auto 4px"></canvas>`;
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(N, N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const z = C(-2 + (i + 0.5) * 4 / N, 2 - (j + 0.5) * 4 / N), [r, g, b] = domcol(z), k = 4 * (j * N + i);
+    img.data[k] = r; img.data[k + 1] = g; img.data[k + 2] = b; img.data[k + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return html`<div style="text-align:center;font-size:0.85em;color:#555">${cv}Legend: the colours of w for |w| ≤ 2<br>(right w &gt; 0, top w ≈ i)</div>`;
+}
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
