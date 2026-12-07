@@ -162,6 +162,24 @@ thumbs[["limits-continuity"]] <- function() {
   arrows(-0.05, 0, 0.6, 0, lwd = 5, col = a(ink, 0.5), length = 0.15)
 }
 
+thumbs[["cauchy-riemann"]] <- function() {
+  # ένα μικρό πλέγμα (αριστερά) και η εικόνα του μέσω ολόμορφης f: στροφή και μεγέθυνση (δεξιά)
+  plot.new(); plot.window(c(-4.3, 4.3), c(-2.85, 2.85), asp = 1)
+  g <- seq(-1, 1, by = 0.4)
+  for (a in g) {
+    segments(-2.4 + a, -1, -2.4 + a, 1, col = col["blue"], lwd = 4)
+    segments(-3.4, a, -1.4, a, col = col["orange"], lwd = 4)
+  }
+  rot <- function(x, y) { w <- 1.35 * exp(1i * 0.55) * complex(real = x, imaginary = y); cbind(2.3 + Re(w), Im(w)) }
+  for (a in g) {
+    p <- rot(c(a, a), c(-1, 1)); segments(p[1, 1], p[1, 2], p[2, 1], p[2, 2], col = col["blue"], lwd = 4)
+    p <- rot(c(-1, 1), c(a, a)); segments(p[1, 1], p[1, 2], p[2, 1], p[2, 2], col = col["orange"], lwd = 4)
+  }
+  p <- rot(1, 1); points(p[1], p[2], pch = 19, cex = 3, col = col["red"])
+  points(-1.4, 1, pch = 19, cex = 3, col = col["red"])
+  arrows(-1.0, 0, -0.2, 0, lwd = 6, col = a(ink, 0.5), length = 0.18)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))

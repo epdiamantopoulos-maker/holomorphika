@@ -1,0 +1,342 @@
+---
+title: "The complex derivative and the Cauchy–Riemann equations"
+description: "The complex derivative is defined as in ℝ, but the limit must be the same from every direction. This requirement gives the Cauchy–Riemann equations, explains why z̄ is nowhere differentiable, and shows that a holomorphic function, locally, just rotates and scales."
+date: 2027-02-02
+image: thumbnail.png
+categories: [Complex functions, Derivative, R, Interactive]
+keywords: [complex derivative, Cauchy-Riemann equations, holomorphic function, analytic function, z̄ not differentiable, "|z|²", partial derivatives, rotation and scaling, conformal map]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d), fixed = TRUE)
+```
+
+In the [previous post](../limits-continuity/index.qmd) we saw that in ℂ a limit exists only if **all** paths to the point give the same value. The derivative is a limit. Applied to the derivative, this requirement has striking consequences: functions as simple as $\bar z$ or $\operatorname{Re} z$ are nowhere differentiable. Those that are differentiable obey two equations in partial derivatives, the **Cauchy–Riemann equations**.
+
+## The definition
+
+Let $f: A \to \mathbb{C}$ and let $z_0$ be an interior point of $A$. The **derivative** of $f$ at $z_0$ is the limit
+
+$$
+f'(z_0) = \lim_{h \to 0} \frac{f(z_0 + h) - f(z_0)}{h},
+$$
+
+if it exists. The formula is exactly that of ℝ, but now $h$ is **complex**: it tends to $0$ from every direction and in every way.
+
+As in ℝ, differentiability implies continuity, and the familiar rules hold: the derivative of a sum, product, quotient and composition, as well as L'Hospital's rule for limits of the form $0/0$.
+
+### Examples
+
+- For $f(z) = z^n$, by the binomial theorem, $(z_0 + h)^n - z_0^n = n z_0^{n-1} h + h^2(\dots)$, so $f'(z_0) = n z_0^{n-1}$, as in ℝ.
+- For $f(z) = \bar z$, the quotient is $\dfrac{\overline{z_0 + h} - \bar z_0}{h} = \dfrac{\bar h}{h}$. In the [previous post](../limits-continuity/index.qmd) we saw that for $h = r e^{i\theta}$ this equals $e^{-2i\theta}$: $1$ for real $h$, $-1$ for imaginary $h$. The limit **does not exist**, and this at **every** point $z_0$. $\bar z$ is continuous everywhere but differentiable nowhere.
+- In the same way one shows that the continuous functions $\operatorname{Re} z$, $\operatorname{Im} z$ and $|z|$ are not complex differentiable.
+
+The familiar formulas of ℝ hold for the elementary functions: $(e^z)' = e^z$, $(\sin z)' = \cos z$, $(\cos z)' = -\sin z$, $(\operatorname{Log} z)' = 1/z$ on $\mathbb{C} \setminus (-\infty, 0]$, $(z^\alpha)' = \alpha z^{\alpha - 1}$ with the same branches on both sides.
+
+## Holomorphic functions
+
+Differentiability at an isolated point is not much. What will concern us is differentiability on a whole neighbourhood.
+
+> $f$ is called **holomorphic** (or **analytic**) at $z_0$ if there is $\varepsilon > 0$ such that $f$ is differentiable at every point of the disc $D_\varepsilon(z_0)$. It is holomorphic on an open set $U$ if it is holomorphic at each of its points.
+
+The distinction matters. $f(z) = |z|^2$ is differentiable **only** at $0$: there the quotient is $|h|^2/h = \bar h \to 0$. At every other point the limit does not exist. So $|z|^2$ is differentiable at $0$, but holomorphic nowhere.
+
+## The Cauchy–Riemann equations
+
+We write $f(x + iy) = u(x, y) + i v(x, y)$, with $u$, $v$ real functions of two variables. If $f$ is differentiable at $z_0$, the limit is the same along every path. We compute it along two special paths.
+
+For **real $h = t$** the quotient becomes
+
+$$
+\frac{f(z_0 + t) - f(z_0)}{t} \to u_x + i v_x ,
+$$
+
+and for **imaginary $h = it$**
+
+$$
+\frac{f(z_0 + it) - f(z_0)}{it} \to \frac{u_y + i v_y}{i} = v_y - i u_y .
+$$
+
+The two limits must be equal. Equating real and imaginary parts:
+
+$$
+\boxed{\; u_x = v_y, \qquad u_y = -v_x \;}
+$$
+
+These are the **Cauchy–Riemann equations**. They also give two formulas for the derivative:
+
+$$
+f'(z) = u_x + i v_x = v_y - i u_y .
+$$
+
+**The converse.** The equations alone are not enough. But if $u$, $v$ have **continuous** first-order partial derivatives on an open set $U$ and satisfy Cauchy–Riemann there, then $f = u + iv$ is holomorphic on $U$.
+
+The two equations can also be written as one, with the operator $\partial/\partial \bar z = \frac12(\partial_x + i\partial_y)$:
+
+$$
+\frac{\partial f}{\partial \bar z} = \frac12\left(f_x + i f_y\right) = 0 .
+$$
+
+In plain words: a holomorphic function “does not depend on $\bar z$”. This explains why $\bar z$, $\operatorname{Re} z = (z + \bar z)/2$ and $|z|^2 = z\bar z$ fail.
+
+### Examples
+
+**The exponential.** For $e^z = e^x\cos y + i e^x \sin y$ we have $u = e^x \cos y$, $v = e^x \sin y$, and
+
+$$
+u_x = e^x \cos y = v_y, \qquad u_y = -e^x \sin y = -v_x .
+$$
+
+The partial derivatives are continuous, so $e^z$ is holomorphic on ℂ, with
+
+$$
+(e^z)' = u_x + i v_x = e^x\cos y + i e^x\sin y = e^z .
+$$
+
+**The logarithm.** In the right half-plane $x > 0$ we have $\operatorname{Log} z = \tfrac12\ln(x^2 + y^2) + i\arctan(y/x)$, so
+
+$$
+u_x = \frac{x}{x^2 + y^2} = v_y, \qquad u_y = \frac{y}{x^2 + y^2} = -v_x .
+$$
+
+The equations hold, and
+
+$$
+(\operatorname{Log} z)' = u_x + i v_x = \frac{x - iy}{x^2 + y^2} = \frac{1}{z} .
+$$
+
+On the rest of $\mathbb{C} \setminus (-\infty, 0]$, $\operatorname{Arg} z$ differs from $\arctan(y/x)$ by a constant ($\pm\pi$), so the partial derivatives and the conclusion are the same.
+
+**A function differentiable only on a line.** For $f(x + iy) = x^2 + i y^2$ we have $u_x = 2x$, $v_y = 2y$, $u_y = 0 = -v_x$. The first equation holds only when $x = y$. $f$ is differentiable at the points of the line $y = x$, but holomorphic nowhere, because no neighbourhood fits inside a line.
+
+## What the derivative means geometrically
+
+In ℝ the derivative is the slope of the tangent line. In ℂ we have no graph to speak of a tangent, but we have the same linear approximation:
+
+$$
+f(z_0 + h) \approx f(z_0) + f'(z_0)\, h .
+$$
+
+Multiplication by the complex number $f'(z_0) = \rho e^{i\varphi}$ is, as we saw in the [polar form](../polar-form-euler/index.qmd), a **rotation** by $\varphi$ and a **scaling** by $\rho$. So near $z_0$ a holomorphic function takes a small square and sends it to an (almost) square, rotated and scaled. Angles are preserved, as long as $f'(z_0) \neq 0$. That is why in the [images of grids](../visualizing-complex-functions/index.qmd) the lines stayed perpendicular.
+
+A function that is not differentiable does not behave like this. $\bar z$ **reflects** the square, so it reverses orientation. $x^2 + iy^2$ **distorts** it into a rectangle with unequal sides.
+
+## Try it: the difference quotient from every direction
+
+Choose a function and a point $z_0$. The increment $h = r e^{i\theta}$ runs through all directions. On the left you see all values of the quotient $\dfrac{f(z_0 + h) - f(z_0)}{h}$, for all $\theta$, with the length $r$ you choose. Make $r$ smaller:
+
+- if $f$ is differentiable, the curve **shrinks to a point**, the derivative,
+- if not, a curve remains, however small $r$ becomes.
+
+On the right you see the image of a small square around $z_0$, magnified. The red dot is the image of the top right corner of the square, so you can see whether orientation is preserved. Below there is a check of the Cauchy–Riemann equations at $z_0$.
+
+::: {.ix-panel}
+::: {.ix-title}
+Difference quotient, local picture and Cauchy–Riemann equations
+:::
+
+```{ojs}
+//| echo: false
+viewof f13 = Inputs.select(["z²", "z³", "eᶻ", "1/z", "Log z", "z̄", "|z|²", "x² + iy²"], {label: "Function", value: "z²"})
+viewof x13 = Inputs.range([-2, 2], {step: 0.05, value: 1, label: "Re z₀"})
+viewof y13 = Inputs.range([-2, 2], {step: 0.05, value: 0.5, label: "Im z₀"})
+viewof r13 = Inputs.range([-3, 0], {step: 0.1, value: -0.3, label: "log₁₀ r"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = fns13[f13], z0 = C(x13, y13), r = Math.pow(10, r13), f0 = F(z0);
+  const bad = !isFinite(f0.re) || !isFinite(f0.im) || (f13 === "Log z" && y13 === 0 && x13 <= 0);
+  if (bad) return html`<div class="ix-note">The function is not defined (or not continuous) at z₀ = ${cfmt(z0, 2)}. Choose another point.</div>`;
+  // difference quotient for h = r e^{iθ}, θ from 0 to 2π
+  const q = th => { const h = cpolar(r, th); return cdiv(csub(F(cadd(z0, h)), f0), h); };
+  const qs = d3.range(0, 361, 2).map(d => q(d * Math.PI / 180));
+  const S = 300, c = S / 2;
+  const cen = qs.reduce((a, w) => cadd(a, C(w.re / qs.length, w.im / qs.length)), C(0, 0));
+  const ext = Math.max(0.5, ...qs.map(w => Math.max(Math.abs(w.re - cen.re), Math.abs(w.im - cen.im))), Math.abs(cen.re) * 0.3, Math.abs(cen.im) * 0.3);
+  const Rq = 1.25 * ext, sq = (c - 8) / Rq, Xq = w => c + sq * (w.re - cen.re), Yq = w => c - sq * (w.im - cen.im);
+  const g1 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g1.append("defs").append("clipPath").attr("id", "clip13").append("rect").attr("width", S).attr("height", S);
+  const gg = g1.append("g").attr("clip-path", "url(#clip13)");
+  gg.append("line").attr("x1", 0).attr("x2", S).attr("y1", Yq(C(0, 0))).attr("y2", Yq(C(0, 0))).attr("stroke", "#e5e5e5");
+  gg.append("line").attr("y1", 0).attr("y2", S).attr("x1", Xq(C(0, 0))).attr("x2", Xq(C(0, 0))).attr("stroke", "#e5e5e5");
+  gg.append("path").attr("d", d3.line().x(Xq).y(Yq)(qs)).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 3);
+  [[0, "θ = 0°"], [90, "θ = 90°"]].forEach(([d, t], i) => { const w = q(d * Math.PI / 180);
+    gg.append("circle").attr("cx", Xq(w)).attr("cy", Yq(w)).attr("r", 5).attr("fill", i ? "#59a14f" : "#f28e2b");
+    gg.append("text").attr("x", Xq(w) + 8).attr("y", Yq(w) - 6).attr("font-size", 11).attr("fill", i ? "#3b7a35" : "#c0702a").text(t); });
+  const der = ders13[f13] ? ders13[f13](z0) : null;
+  if (der) gg.append("circle").attr("cx", Xq(der)).attr("cy", Yq(der)).attr("r", 4).attr("fill", "#333");
+  g1.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("difference quotient for every θ");
+  // local picture: a square of side 2r around z0 and its image, magnified to fit
+  const n = 6, grid = [];
+  for (let k = 0; k <= n; k++) {
+    const a = -r + 2 * r * k / n;
+    grid.push({col: "#4e79a7", pts: d3.range(41).map(j => C(z0.re + a, z0.im - r + 2 * r * j / 40))});
+    grid.push({col: "#f28e2b", pts: d3.range(41).map(j => C(z0.re - r + 2 * r * j / 40, z0.im + a))});
+  }
+  const img = grid.map(L => ({col: L.col, pts: L.pts.map(z => csub(F(z), f0))}));
+  const e2 = Math.max(1e-12, ...img.flatMap(L => L.pts).map(w => Math.max(Math.abs(w.re), Math.abs(w.im))));
+  const s2 = (c - 10) / (1.15 * e2);
+  const g2 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  img.forEach(L => g2.append("path").attr("d", d3.line().x(w => c + s2 * w.re).y(w => c - s2 * w.im)(L.pts)).attr("fill", "none").attr("stroke", L.col).attr("stroke-width", 1.6));
+  // orientation mark: the image of the top right corner
+  const corner = csub(F(cadd(z0, C(r, r))), f0);
+  g2.append("circle").attr("cx", c + s2 * corner.re).attr("cy", c - s2 * corner.im).attr("r", 5).attr("fill", "#c62828");
+  g2.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("image of a small square around z₀");
+  // partial derivatives by central differences
+  const e = 1e-5, fx = cdiv(csub(F(cadd(z0, C(e, 0))), F(csub(z0, C(e, 0)))), C(2 * e, 0)), fy = cdiv(csub(F(cadd(z0, C(0, e))), F(csub(z0, C(0, e)))), C(2 * e, 0));
+  const ux = fx.re, vx = fx.im, uy = fy.re, vy = fy.im, tol = 1e-4 * (1 + Math.abs(ux) + Math.abs(vy) + Math.abs(uy) + Math.abs(vx));
+  const cr1 = Math.abs(ux - vy) < tol, cr2 = Math.abs(uy + vx) < tol;
+  const n4 = x => cfmt(C(x, 0), 3);
+  const spread = Math.max(...qs.map(w => cabs(csub(w, cen))));
+  const rich = t => { const d = html`<span></span>`; d.innerHTML = t; return d; };
+  return html`<div class="ix-row"><div style="flex:0 1 300px">${g1.node()}</div><div style="flex:0 1 300px">${g2.node()}</div></div>
+    <table class="ix-tbl">
+      <tr><td>u<sub>x</sub> = ${n4(ux)}, v<sub>y</sub> = ${n4(vy)}</td><td>${rich(cr1 ? "✓ u<sub>x</sub> = v<sub>y</sub>" : "✗ u<sub>x</sub> ≠ v<sub>y</sub>")}</td></tr>
+      <tr><td>u<sub>y</sub> = ${n4(uy)}, v<sub>x</sub> = ${n4(vx)}</td><td>${rich(cr2 ? "✓ u<sub>y</sub> = −v<sub>x</sub>" : "✗ u<sub>y</sub> ≠ −v<sub>x</sub>")}</td></tr>
+      <tr><td>spread of the quotient curve</td><td>${n4(spread)}</td></tr>
+      <tr><td>derivative f′(z₀)</td><td><b>${cr1 && cr2 ? cfmt(fx, 4) : "does not exist"}</b></td></tr></table>
+    <div class="ix-note">${cr1 && cr2 ? "Cauchy–Riemann holds: as r shrinks the curve collapses to the derivative (black dot), and the square just rotates and scales." : "Cauchy–Riemann fails: the quotient curve does not collapse to a point, and the square is distorted or reflected (see where the red corner goes)."}</div>`;
+}
+```
+:::
+
+## Checking in R
+
+We compute the partial derivatives numerically with central differences and check Cauchy–Riemann for $z^3$ and $\bar z$:
+
+```{r}
+#| label: cr-check
+cr <- function(f, z0, e = 1e-6) {
+  fx <- (f(z0 + e) - f(z0 - e)) / (2 * e)          # u_x + i v_x
+  fy <- (f(z0 + 1i * e) - f(z0 - 1i * e)) / (2 * e)  # u_y + i v_y
+  c(u_x = Re(fx), v_y = Im(fy), u_y = Re(fy), minus_v_x = -Im(fx))
+}
+z0 <- complex(real = 1, imaginary = 2)
+round(cr(function(z) z^3, z0), 6)
+round(cr(Conj, z0), 6)
+```
+
+For $z^3$ both equations hold, and $u_x + i v_x$ gives the derivative $3z_0^2$:
+
+```{r}
+#| label: derivative
+fx <- ((z0 + 1e-6)^3 - (z0 - 1e-6)^3) / 2e-6
+c(numeric = fx, formula = 3 * z0^2)
+```
+
+For $\bar z$ we get $u_x = 1$ but $v_y = -1$: the first equation fails, at every point.
+
+## Summary
+
+- $f'(z_0) = \lim_{h \to 0} \frac{f(z_0 + h) - f(z_0)}{h}$, with $h$ tending to $0$ from every direction. The differentiation rules of ℝ hold.
+- $f$ is **holomorphic** at $z_0$ if it is differentiable on a disc around it. $|z|^2$ is differentiable only at $0$ and holomorphic nowhere.
+- If $f = u + iv$ is differentiable, the **Cauchy–Riemann** equations $u_x = v_y$, $u_y = -v_x$ hold, and $f' = u_x + iv_x$. Conversely, Cauchy–Riemann with continuous partial derivatives gives holomorphy.
+- Locally, a holomorphic function with $f'(z_0) \neq 0$ is a rotation and a scaling: it preserves angles and orientation.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz13 = [
+  {q: "Where is z̄ complex differentiable?",
+   opts: ["Everywhere", "Only at 0", "Nowhere", "Everywhere except 0"], ans: 2,
+   why: "The difference quotient is h̄/h = e<sup>−2iθ</sup>, which depends on the direction, at every point. Cauchy–Riemann gives u<sub>x</sub> = 1 ≠ −1 = v<sub>y</sub>."},
+  {q: "The function |z|<sup>2</sup> is:",
+   opts: ["Holomorphic on ℂ", "Differentiable only at 0, holomorphic nowhere", "Differentiable nowhere", "Holomorphic at 0"], ans: 1,
+   why: "At 0 the quotient is |h|<sup>2</sup>/h = h̄ → 0. Elsewhere the limit does not exist. Holomorphy requires differentiability on a whole disc."},
+  {q: "What are the Cauchy–Riemann equations for f = u + iv?",
+   opts: ["u<sub>x</sub> = v<sub>x</sub>, u<sub>y</sub> = v<sub>y</sub>", "u<sub>x</sub> = v<sub>y</sub>, u<sub>y</sub> = −v<sub>x</sub>", "u<sub>x</sub> = −v<sub>y</sub>, u<sub>y</sub> = v<sub>x</sub>", "u<sub>xx</sub> + u<sub>yy</sub> = 0"], ans: 1,
+   why: "We equate the limit along the real axis (u<sub>x</sub> + iv<sub>x</sub>) and along the imaginary axis (v<sub>y</sub> − iu<sub>y</sub>)."},
+  {q: "What does a holomorphic function with f′(z<sub>0</sub>) ≠ 0 do locally, near z<sub>0</sub>?",
+   opts: ["A reflection", "A rotation and a scaling", "Only a translation", "A projection onto a line"], ans: 1,
+   why: "f(z<sub>0</sub> + h) ≈ f(z<sub>0</sub>) + f′(z<sub>0</sub>) h, and multiplication by f′(z<sub>0</sub>) = ρe<sup>iφ</sup> is a rotation by φ and a scaling by ρ."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz13.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz13.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** For $f(z) = z^3$ find $u = \operatorname{Re} f$, $v = \operatorname{Im} f$ and verify the Cauchy–Riemann equations.
+
+**3.** $f$ is holomorphic and $\operatorname{Re} f = x^5 - 10x^3y^2 + 5xy^4$. Find a possible formula for $f$.
+
+**4.** $f$ is holomorphic and $\operatorname{Re} f = x^3 - 3xy^2 + 12xy - 12x$. Find a possible formula for $f$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. $(x + iy)^3 = x^3 - 3xy^2 + i(3x^2y - y^3)$, so $u = x^3 - 3xy^2$, $v = 3x^2y - y^3$. Then $u_x = 3x^2 - 3y^2 = v_y$ and $u_y = -6xy = -v_x$.
+3. $\operatorname{Re}(z^5) = x^5 - 10x^3y^2 + 5xy^4$, so $f(z) = z^5 + ic$, with $c \in \mathbb{R}$. In general, $u$ determines the holomorphic $f$ up to an imaginary constant.
+4. We recognise each piece as a real part: $x^3 - 3xy^2 = \operatorname{Re}(z^3)$, $12xy = \operatorname{Re}(-6iz^2)$, since $-6iz^2 = 12xy - 6i(x^2 - y^2)$, and $-12x = \operatorname{Re}(-12z)$. So $f(z) = z^3 - 6iz^2 - 12z + ic$, $c \in \mathbb{R}$.
+:::
+
+---
+
+**Next post:** *Harmonic functions: Laplace's equation and the harmonic conjugate.*
+
+```{ojs}
+//| echo: false
+// functions of the interactive and their derivatives (where they exist)
+fns13 = ({
+  "z²": z => cmul(z, z),
+  "z³": z => cmul(z, cmul(z, z)),
+  "eᶻ": z => cpolar(Math.exp(z.re), z.im),
+  "1/z": z => cdiv(C(1, 0), z),
+  "Log z": z => C(Math.log(cabs(z)), Math.atan2(z.im, z.re)),
+  "z̄": z => C(z.re, -z.im),
+  "|z|²": z => C(z.re * z.re + z.im * z.im, 0),
+  "x² + iy²": z => C(z.re * z.re, z.im * z.im)
+})
+ders13 = ({
+  "z²": z => C(2 * z.re, 2 * z.im),
+  "z³": z => { const z2 = cmul(z, z); return C(3 * z2.re, 3 * z2.im); },
+  "eᶻ": z => cpolar(Math.exp(z.re), z.im),
+  "1/z": z => { const z2 = cmul(z, z); return cdiv(C(-1, 0), z2); },
+  "Log z": z => cdiv(C(1, 0), z)
+})
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

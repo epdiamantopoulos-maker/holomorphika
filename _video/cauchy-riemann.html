@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:320px">Πότε μια μιγαδική συνάρτηση έχει παράγωγο;</div>
+  <div class="mid" id="q1" style="top:760px">Όταν το όριο του λόγου διαφορών είναι <span class="hl">ίδιο από κάθε κατεύθυνση</span>.</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" id="h2" style="top:260px">&nbsp;</div>
+  <svg id="sq" width="1080" height="900" style="position:absolute;left:0;top:430px"></svg>
+  <div class="mid" id="f2" style="top:1300px">&nbsp;</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:320px">Με <span style="white-space:nowrap"><span class="m">f</span> = <span class="m">u</span> + <span class="m">iv</span></span>, η συνθήκη γράφεται:</div>
+  <div class="big" style="top:560px;font-size:100px;white-space:nowrap"><span class="m">u<sub>x</sub></span> = <span class="m">v<sub>y</sub></span></div>
+  <div class="big" style="top:720px;font-size:100px;white-space:nowrap"><span class="m">u<sub>y</sub></span> = −<span class="m">v<sub>x</sub></span></div>
+  <div class="mid hl" id="r1" style="top:960px;font-weight:800">Οι εξισώσεις Cauchy–Riemann.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Παράγωγος και Cauchy–Riemann, με διαδραστικό:");
+// ένα μικρό τετράγωνο-πλέγμα και η γραμμική του εικόνα: z ↦ a·z (ολόμορφη) ή κατοπτρισμός (z̄)
+const sq = $("sq"), cx = 540, cy = 450, s = 165;
+let h = "";
+for (let k = 0; k <= 6; k++) {
+  h += `<line class="v" stroke="#4e79a7" stroke-width="6"/>`;
+  h += `<line class="h" stroke="#f28e2b" stroke-width="6"/>`;
+}
+h += `<line class="ghost" stroke="#ddd" stroke-width="3"/>`.repeat(0);
+h += `<circle id="cr" r="22" fill="#c62828"/>`;
+sq.innerHTML = h;
+const V = [...sq.querySelectorAll(".v")], H = [...sq.querySelectorAll(".h")];
+// M = [[a, b], [c, d]] δρα στο (x, y)
+function draw(M) {
+  const P = (x, y) => [cx + s * (M[0][0] * x + M[0][1] * y), cy - s * (M[1][0] * x + M[1][1] * y)];
+  for (let k = 0; k <= 6; k++) {
+    const a = -1 + k / 3;
+    let p = P(a, -1), q = P(a, 1); V[k].setAttribute("x1", p[0]); V[k].setAttribute("y1", p[1]); V[k].setAttribute("x2", q[0]); V[k].setAttribute("y2", q[1]);
+    p = P(-1, a); q = P(1, a); H[k].setAttribute("x1", p[0]); H[k].setAttribute("y1", p[1]); H[k].setAttribute("x2", q[0]); H[k].setAttribute("y2", q[1]);
+  }
+  const c = P(1, 1); $("cr").setAttribute("cx", c[0]); $("cr").setAttribute("cy", c[1]);
+}
+const I = [[1, 0], [0, 1]];
+const mix = (A, B, t) => A.map((r, i) => r.map((v, j) => lerp(v, B[i][j], t)));
+// f' = 1,2 e^{i·0,6}: στροφή και μεγέθυνση
+const rho = 1.25, ph = 0.6, ROT = [[rho * Math.cos(ph), -rho * Math.sin(ph)], [rho * Math.sin(ph), rho * Math.cos(ph)]];
+const REF = [[1, 0], [0, -1]];
+const scenes = [["s1", 0, 6], ["s2", 6, 21], ["s3", 21, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.6 || (t > 21 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.2);
+  if (t < 13.5) {
+    draw(mix(I, ROT, ease((t - 8) / 3)));
+    $("h2").innerHTML = "Κοντά σε ένα σημείο, μια <b>ολόμορφη</b> συνάρτηση…";
+    $("f2").innerHTML = t > 10 ? "…απλώς <span class='hl'>στρίβει</span> και <span class='hl'>μεγεθύνει</span>." : "&nbsp;";
+  } else {
+    draw(mix(I, REF, ease((t - 15) / 3)));
+    $("h2").innerHTML = "Η <span class='m'>z̄</span> όμως <b>κατοπτρίζει</b>:";
+    $("f2").innerHTML = t > 17 ? "<span class='red'>δεν παραγωγίζεται πουθενά.</span>" : "&nbsp;";
+  }
+  $("r1").style.opacity = fadeIn(t, 24);
+};
+render(0);
+</script>
+</body></html>

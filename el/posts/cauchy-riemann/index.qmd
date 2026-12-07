@@ -1,0 +1,342 @@
+---
+title: "Η μιγαδική παράγωγος και οι εξισώσεις Cauchy–Riemann"
+description: "Η μιγαδική παράγωγος ορίζεται όπως στο ℝ, αλλά το όριο πρέπει να είναι το ίδιο από κάθε κατεύθυνση. Αυτή η απαίτηση δίνει τις εξισώσεις Cauchy–Riemann, εξηγεί γιατί το z̄ δεν παραγωγίζεται πουθενά και δείχνει ότι μια ολόμορφη συνάρτηση, τοπικά, απλώς στρίβει και μεγεθύνει."
+date: 2027-02-02
+image: thumbnail.png
+categories: [Μιγαδικές συναρτήσεις, Παράγωγος, R, Διαδραστικό]
+keywords: [μιγαδική παράγωγος, εξισώσεις Cauchy-Riemann, ολόμορφη συνάρτηση, αναλυτική συνάρτηση, z̄ δεν είναι παραγωγίσιμη, "|z|²", μερικές παράγωγοι, στροφή και μεγέθυνση, σύμμορφη απεικόνιση]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+```
+
+Στο [προηγούμενο άρθρο](../limits-continuity/index.qmd) είδαμε ότι στο ℂ ένα όριο υπάρχει μόνο αν **όλοι** οι δρόμοι προς το σημείο δίνουν την ίδια τιμή. Η παράγωγος είναι ένα όριο. Αυτή η απαίτηση, εφαρμοσμένη στην παράγωγο, έχει εντυπωσιακές συνέπειες: συναρτήσεις τόσο απλές όσο το $\bar z$ ή το $\operatorname{Re} z$ δεν παραγωγίζονται πουθενά. Όσες παραγωγίζονται υπακούουν σε δύο εξισώσεις με μερικές παραγώγους, τις **εξισώσεις Cauchy–Riemann**.
+
+## Ο ορισμός
+
+Έστω $f: A \to \mathbb{C}$ και $z_0$ εσωτερικό σημείο του $A$. Η **παράγωγος** της $f$ στο $z_0$ είναι το όριο
+
+$$
+f'(z_0) = \lim_{h \to 0} \frac{f(z_0 + h) - f(z_0)}{h},
+$$
+
+αν υπάρχει. Ο τύπος είναι ακριβώς αυτός του ℝ, αλλά τώρα το $h$ είναι **μιγαδικό**: τείνει στο $0$ από κάθε κατεύθυνση και με κάθε τρόπο.
+
+Όπως στο ℝ, η παραγωγισιμότητα συνεπάγεται τη συνέχεια, και ισχύουν οι γνωστοί κανόνες: παράγωγος αθροίσματος, γινομένου, πηλίκου και σύνθεσης, καθώς και ο κανόνας του L'Hospital για όρια της μορφής $0/0$.
+
+### Παραδείγματα
+
+- Για $f(z) = z^n$, με το διώνυμο του Newton, $(z_0 + h)^n - z_0^n = n z_0^{n-1} h + h^2(\dots)$, άρα $f'(z_0) = n z_0^{n-1}$, όπως στο ℝ.
+- Για $f(z) = \bar z$, ο λόγος είναι $\dfrac{\overline{z_0 + h} - \bar z_0}{h} = \dfrac{\bar h}{h}$. Στο [προηγούμενο άρθρο](../limits-continuity/index.qmd) είδαμε ότι για $h = r e^{i\theta}$ αυτό κάνει $e^{-2i\theta}$: $1$ για πραγματικό $h$, $-1$ για φανταστικό. Το όριο **δεν υπάρχει**, και αυτό σε **κάθε** σημείο $z_0$. Η $\bar z$ είναι συνεχής παντού αλλά παραγωγίσιμη πουθενά.
+- Με τον ίδιο τρόπο αποδεικνύεται ότι οι συνεχείς $\operatorname{Re} z$, $\operatorname{Im} z$ και $|z|$ δεν είναι μιγαδικά παραγωγίσιμες.
+
+Οι γνωστοί τύποι του ℝ ισχύουν για τις στοιχειώδεις συναρτήσεις: $(e^z)' = e^z$, $(\sin z)' = \cos z$, $(\cos z)' = -\sin z$, $(\operatorname{Log} z)' = 1/z$ στο $\mathbb{C} \setminus (-\infty, 0]$, $(z^\alpha)' = \alpha z^{\alpha - 1}$ με τους ίδιους κλάδους στις δύο πλευρές.
+
+## Ολόμορφες συναρτήσεις
+
+Η παραγωγισιμότητα σε ένα μεμονωμένο σημείο είναι λίγη. Αυτό που θα μας απασχολεί είναι η παραγωγισιμότητα σε μια ολόκληρη γειτονιά.
+
+> Η $f$ λέγεται **ολόμορφη** (ή **αναλυτική**) στο $z_0$ αν υπάρχει $\varepsilon > 0$ τέτοιο ώστε η $f$ να είναι παραγωγίσιμη σε κάθε σημείο του δίσκου $D_\varepsilon(z_0)$. Είναι ολόμορφη σε ένα ανοικτό σύνολο $U$ αν είναι ολόμορφη σε κάθε σημείο του.
+
+Η διάκριση έχει νόημα. Η $f(z) = |z|^2$ είναι παραγωγίσιμη **μόνο** στο $0$: εκεί ο λόγος είναι $|h|^2/h = \bar h \to 0$. Σε κάθε άλλο σημείο το όριο δεν υπάρχει. Άρα η $|z|^2$ είναι παραγωγίσιμη στο $0$, αλλά δεν είναι πουθενά ολόμορφη.
+
+## Οι εξισώσεις Cauchy–Riemann
+
+Γράφουμε $f(x + iy) = u(x, y) + i v(x, y)$, με $u$, $v$ πραγματικές συναρτήσεις δύο μεταβλητών. Αν η $f$ είναι παραγωγίσιμη στο $z_0$, το όριο είναι το ίδιο για κάθε δρόμο. Υπολογίζουμε το όριο κατά μήκος δύο ειδικών δρόμων:
+
+Για **$h = t$ πραγματικό** ο λόγος γίνεται
+
+$$
+\frac{f(z_0 + t) - f(z_0)}{t} \to u_x + i v_x ,
+$$
+
+και για **$h = it$ φανταστικό**
+
+$$
+\frac{f(z_0 + it) - f(z_0)}{it} \to \frac{u_y + i v_y}{i} = v_y - i u_y .
+$$
+
+Τα δύο όρια πρέπει να είναι ίσα. Εξισώνοντας πραγματικά και φανταστικά μέρη:
+
+$$
+\boxed{\; u_x = v_y, \qquad u_y = -v_x \;}
+$$
+
+Αυτές είναι οι **εξισώσεις Cauchy–Riemann**. Μας δίνουν και δύο τύπους για την παράγωγο:
+
+$$
+f'(z) = u_x + i v_x = v_y - i u_y .
+$$
+
+**Το αντίστροφο.** Οι εξισώσεις από μόνες τους δεν αρκούν. Αν όμως οι $u$, $v$ έχουν **συνεχείς** μερικές παραγώγους πρώτης τάξης σε ένα ανοικτό σύνολο $U$ και ικανοποιούν τις Cauchy–Riemann εκεί, τότε η $f = u + iv$ είναι ολόμορφη στο $U$.
+
+Οι δύο εξισώσεις γράφονται και ως μία, με τον τελεστή $\partial/\partial \bar z = \frac12(\partial_x + i\partial_y)$:
+
+$$
+\frac{\partial f}{\partial \bar z} = \frac12\left(f_x + i f_y\right) = 0 .
+$$
+
+Με απλά λόγια: μια ολόμορφη συνάρτηση «δεν εξαρτάται από το $\bar z$». Αυτό εξηγεί γιατί οι $\bar z$, $\operatorname{Re} z = (z + \bar z)/2$ και $|z|^2 = z\bar z$ αποτυγχάνουν.
+
+### Παραδείγματα
+
+**Η εκθετική.** Για $e^z = e^x\cos y + i e^x \sin y$ είναι $u = e^x \cos y$, $v = e^x \sin y$, και
+
+$$
+u_x = e^x \cos y = v_y, \qquad u_y = -e^x \sin y = -v_x .
+$$
+
+Οι μερικές παράγωγοι είναι συνεχείς, άρα η $e^z$ είναι ολόμορφη στο ℂ, με
+
+$$
+(e^z)' = u_x + i v_x = e^x\cos y + i e^x\sin y = e^z .
+$$
+
+**Ο λογάριθμος.** Στο δεξί ημιεπίπεδο $x > 0$ είναι $\operatorname{Log} z = \tfrac12\ln(x^2 + y^2) + i\arctan(y/x)$, άρα
+
+$$
+u_x = \frac{x}{x^2 + y^2} = v_y, \qquad u_y = \frac{y}{x^2 + y^2} = -v_x .
+$$
+
+Οι εξισώσεις ισχύουν, και
+
+$$
+(\operatorname{Log} z)' = u_x + i v_x = \frac{x - iy}{x^2 + y^2} = \frac{1}{z} .
+$$
+
+Στο υπόλοιπο $\mathbb{C} \setminus (-\infty, 0]$ το $\operatorname{Arg} z$ διαφέρει από το $\arctan(y/x)$ κατά μια σταθερά ($\pm\pi$), οπότε οι μερικές παράγωγοι και το συμπέρασμα είναι τα ίδια.
+
+**Μια συνάρτηση παραγωγίσιμη μόνο σε μια ευθεία.** Για $f(x + iy) = x^2 + i y^2$ είναι $u_x = 2x$, $v_y = 2y$, $u_y = 0 = -v_x$. Η πρώτη εξίσωση ισχύει μόνο όταν $x = y$. Η $f$ είναι παραγωγίσιμη στα σημεία της ευθείας $y = x$, αλλά δεν είναι ολόμορφη πουθενά, γιατί καμία γειτονιά δεν χωράει μέσα σε μια ευθεία.
+
+## Τι σημαίνει γεωμετρικά η παράγωγος
+
+Στο ℝ η παράγωγος είναι η κλίση της εφαπτομένης. Στο ℂ δεν έχουμε γράφημα για να μιλήσουμε για εφαπτομένη, αλλά έχουμε την ίδια γραμμική προσέγγιση:
+
+$$
+f(z_0 + h) \approx f(z_0) + f'(z_0)\, h .
+$$
+
+Ο πολλαπλασιασμός με τον μιγαδικό $f'(z_0) = \rho e^{i\varphi}$ είναι, όπως είδαμε στην [πολική μορφή](../polar-form-euler/index.qmd), **στροφή** κατά $\varphi$ και **μεγέθυνση** κατά $\rho$. Άρα κοντά στο $z_0$ μια ολόμορφη συνάρτηση παίρνει ένα μικρό τετράγωνο και το στέλνει σε ένα (σχεδόν) τετράγωνο, στραμμένο και μεγεθυμένο. Οι γωνίες διατηρούνται, εφόσον $f'(z_0) \neq 0$. Γι' αυτό στις [εικόνες πλεγμάτων](../visualizing-complex-functions/index.qmd) οι ευθείες έμεναν κάθετες.
+
+Μια συνάρτηση που δεν είναι παραγωγίσιμη δεν συμπεριφέρεται έτσι. Η $\bar z$ **κατοπτρίζει** το τετράγωνο, άρα αντιστρέφει τον προσανατολισμό. Η $x^2 + iy^2$ το **παραμορφώνει** σε ορθογώνιο με διαφορετικές πλευρές.
+
+## Δοκιμάστε το: ο λόγος διαφορών από κάθε κατεύθυνση
+
+Διαλέξτε συνάρτηση και σημείο $z_0$. Το $h = r e^{i\theta}$ τρέχει σε όλες τις κατευθύνσεις. Αριστερά βλέπετε όλες τις τιμές του λόγου $\dfrac{f(z_0 + h) - f(z_0)}{h}$, για όλα τα $\theta$, με το μήκος $r$ που επιλέγετε. Μικραίνετε το $r$:
+
+- αν η $f$ είναι παραγωγίσιμη, η καμπύλη **συρρικνώνεται σε ένα σημείο**, την παράγωγο,
+- αν δεν είναι, μένει μια καμπύλη, όσο μικρό κι αν γίνει το $r$.
+
+Δεξιά βλέπετε την εικόνα ενός μικρού τετραγώνου γύρω από το $z_0$, μεγεθυμένη. Η κόκκινη κουκκίδα είναι η εικόνα της πάνω δεξιάς γωνίας του τετραγώνου, ώστε να φαίνεται αν ο προσανατολισμός διατηρείται. Από κάτω υπάρχει έλεγχος των εξισώσεων Cauchy–Riemann στο $z_0$.
+
+::: {.ix-panel}
+::: {.ix-title}
+Λόγος διαφορών, τοπική εικόνα και εξισώσεις Cauchy–Riemann
+:::
+
+```{ojs}
+//| echo: false
+viewof f13 = Inputs.select(["z²", "z³", "eᶻ", "1/z", "Log z", "z̄", "|z|²", "x² + iy²"], {label: "Συνάρτηση", value: "z²"})
+viewof x13 = Inputs.range([-2, 2], {step: 0.05, value: 1, label: "Re z₀"})
+viewof y13 = Inputs.range([-2, 2], {step: 0.05, value: 0.5, label: "Im z₀"})
+viewof r13 = Inputs.range([-3, 0], {step: 0.1, value: -0.3, label: "log₁₀ r"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = fns13[f13], z0 = C(x13, y13), r = Math.pow(10, r13), f0 = F(z0);
+  const bad = !isFinite(f0.re) || !isFinite(f0.im) || (f13 === "Log z" && y13 === 0 && x13 <= 0);
+  if (bad) return html`<div class="ix-note">Η συνάρτηση δεν ορίζεται (ή δεν είναι συνεχής) στο z₀ = ${cfmt(z0, 2)}. Διαλέξτε άλλο σημείο.</div>`;
+  // λόγος διαφορών για h = r e^{iθ}, θ από 0 έως 2π
+  const q = th => { const h = cpolar(r, th); return cdiv(csub(F(cadd(z0, h)), f0), h); };
+  const qs = d3.range(0, 361, 2).map(d => q(d * Math.PI / 180));
+  const S = 300, c = S / 2;
+  const cen = qs.reduce((a, w) => cadd(a, C(w.re / qs.length, w.im / qs.length)), C(0, 0));
+  const ext = Math.max(0.5, ...qs.map(w => Math.max(Math.abs(w.re - cen.re), Math.abs(w.im - cen.im))), Math.abs(cen.re) * 0.3, Math.abs(cen.im) * 0.3);
+  const Rq = 1.25 * ext, sq = (c - 8) / Rq, Xq = w => c + sq * (w.re - cen.re), Yq = w => c - sq * (w.im - cen.im);
+  const g1 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g1.append("defs").append("clipPath").attr("id", "clip13").append("rect").attr("width", S).attr("height", S);
+  const gg = g1.append("g").attr("clip-path", "url(#clip13)");
+  gg.append("line").attr("x1", 0).attr("x2", S).attr("y1", Yq(C(0, 0))).attr("y2", Yq(C(0, 0))).attr("stroke", "#e5e5e5");
+  gg.append("line").attr("y1", 0).attr("y2", S).attr("x1", Xq(C(0, 0))).attr("x2", Xq(C(0, 0))).attr("stroke", "#e5e5e5");
+  gg.append("path").attr("d", d3.line().x(Xq).y(Yq)(qs)).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 3);
+  [[0, "θ = 0°"], [90, "θ = 90°"]].forEach(([d, t], i) => { const w = q(d * Math.PI / 180);
+    gg.append("circle").attr("cx", Xq(w)).attr("cy", Yq(w)).attr("r", 5).attr("fill", i ? "#59a14f" : "#f28e2b");
+    gg.append("text").attr("x", Xq(w) + 8).attr("y", Yq(w) - 6).attr("font-size", 11).attr("fill", i ? "#3b7a35" : "#c0702a").text(t); });
+  const der = ders13[f13] ? ders13[f13](z0) : null;
+  if (der) gg.append("circle").attr("cx", Xq(der)).attr("cy", Yq(der)).attr("r", 4).attr("fill", "#333");
+  g1.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("λόγος διαφορών για κάθε θ");
+  // τοπική εικόνα: τετράγωνο πλευράς 2r γύρω από το z0 και η εικόνα του, μεγεθυμένη ώστε να χωράει
+  const n = 6, grid = [];
+  for (let k = 0; k <= n; k++) {
+    const a = -r + 2 * r * k / n;
+    grid.push({col: "#4e79a7", pts: d3.range(41).map(j => C(z0.re + a, z0.im - r + 2 * r * j / 40))});
+    grid.push({col: "#f28e2b", pts: d3.range(41).map(j => C(z0.re - r + 2 * r * j / 40, z0.im + a))});
+  }
+  const img = grid.map(L => ({col: L.col, pts: L.pts.map(z => csub(F(z), f0))}));
+  const e2 = Math.max(1e-12, ...img.flatMap(L => L.pts).map(w => Math.max(Math.abs(w.re), Math.abs(w.im))));
+  const s2 = (c - 10) / (1.15 * e2);
+  const g2 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  img.forEach(L => g2.append("path").attr("d", d3.line().x(w => c + s2 * w.re).y(w => c - s2 * w.im)(L.pts)).attr("fill", "none").attr("stroke", L.col).attr("stroke-width", 1.6));
+  // σημάδι προσανατολισμού: η εικόνα της πάνω δεξιάς γωνίας
+  const corner = csub(F(cadd(z0, C(r, r))), f0);
+  g2.append("circle").attr("cx", c + s2 * corner.re).attr("cy", c - s2 * corner.im).attr("r", 5).attr("fill", "#c62828");
+  g2.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("εικόνα μικρού τετραγώνου γύρω από το z₀");
+  // μερικές παράγωγοι με κεντρικές διαφορές
+  const e = 1e-5, fx = cdiv(csub(F(cadd(z0, C(e, 0))), F(csub(z0, C(e, 0)))), C(2 * e, 0)), fy = cdiv(csub(F(cadd(z0, C(0, e))), F(csub(z0, C(0, e)))), C(2 * e, 0));
+  const ux = fx.re, vx = fx.im, uy = fy.re, vy = fy.im, tol = 1e-4 * (1 + Math.abs(ux) + Math.abs(vy) + Math.abs(uy) + Math.abs(vx));
+  const cr1 = Math.abs(ux - vy) < tol, cr2 = Math.abs(uy + vx) < tol;
+  const n4 = x => cfmt(C(x, 0), 3);
+  const spread = Math.max(...qs.map(w => cabs(csub(w, cen))));
+  const rich = t => { const d = html`<span></span>`; d.innerHTML = t; return d; };
+  return html`<div class="ix-row"><div style="flex:0 1 300px">${g1.node()}</div><div style="flex:0 1 300px">${g2.node()}</div></div>
+    <table class="ix-tbl">
+      <tr><td>u<sub>x</sub> = ${n4(ux)}, v<sub>y</sub> = ${n4(vy)}</td><td>${rich(cr1 ? "✓ u<sub>x</sub> = v<sub>y</sub>" : "✗ u<sub>x</sub> ≠ v<sub>y</sub>")}</td></tr>
+      <tr><td>u<sub>y</sub> = ${n4(uy)}, v<sub>x</sub> = ${n4(vx)}</td><td>${rich(cr2 ? "✓ u<sub>y</sub> = −v<sub>x</sub>" : "✗ u<sub>y</sub> ≠ −v<sub>x</sub>")}</td></tr>
+      <tr><td>εύρος της καμπύλης του λόγου</td><td>${n4(spread)}</td></tr>
+      <tr><td>παράγωγος f′(z₀)</td><td><b>${cr1 && cr2 ? cfmt(fx, 4) : "δεν υπάρχει"}</b></td></tr></table>
+    <div class="ix-note">${cr1 && cr2 ? "Οι Cauchy–Riemann ισχύουν: μικραίνοντας το r η καμπύλη μαζεύεται στην παράγωγο (μαύρη κουκκίδα), και το τετράγωνο απλώς στρίβει και μεγεθύνεται." : "Οι Cauchy–Riemann δεν ισχύουν: η καμπύλη του λόγου δεν μαζεύεται σε σημείο, και το τετράγωνο παραμορφώνεται ή κατοπτρίζεται (δείτε πού πάει η κόκκινη γωνία)."}</div>`;
+}
+```
+:::
+
+## Επαλήθευση σε R
+
+Υπολογίζουμε αριθμητικά τις μερικές παραγώγους με κεντρικές διαφορές και ελέγχουμε τις Cauchy–Riemann για την $z^3$ και την $\bar z$:
+
+```{r}
+#| label: cr-check
+cr <- function(f, z0, e = 1e-6) {
+  fx <- (f(z0 + e) - f(z0 - e)) / (2 * e)          # u_x + i v_x
+  fy <- (f(z0 + 1i * e) - f(z0 - 1i * e)) / (2 * e)  # u_y + i v_y
+  c(u_x = Re(fx), v_y = Im(fy), u_y = Re(fy), minus_v_x = -Im(fx))
+}
+z0 <- complex(real = 1, imaginary = 2)
+round(cr(function(z) z^3, z0), 6)
+round(cr(Conj, z0), 6)
+```
+
+Για την $z^3$ ισχύουν και οι δύο εξισώσεις, και $u_x + i v_x$ δίνει την παράγωγο $3z_0^2$:
+
+```{r}
+#| label: derivative
+fx <- ((z0 + 1e-6)^3 - (z0 - 1e-6)^3) / 2e-6
+c(numeric = fx, formula = 3 * z0^2)
+```
+
+Για την $\bar z$ είναι $u_x = 1$ αλλά $v_y = -1$: η πρώτη εξίσωση αποτυγχάνει, σε κάθε σημείο.
+
+## Σύνοψη
+
+- $f'(z_0) = \lim_{h \to 0} \frac{f(z_0 + h) - f(z_0)}{h}$, με το $h$ να τείνει στο $0$ από κάθε κατεύθυνση. Οι κανόνες παραγώγισης του ℝ ισχύουν.
+- Η $f$ είναι **ολόμορφη** στο $z_0$ αν είναι παραγωγίσιμη σε έναν δίσκο γύρω του. Η $|z|^2$ είναι παραγωγίσιμη μόνο στο $0$ και πουθενά ολόμορφη.
+- Αν η $f = u + iv$ είναι παραγωγίσιμη, ισχύουν οι **Cauchy–Riemann** $u_x = v_y$, $u_y = -v_x$, και $f' = u_x + iv_x$. Αντίστροφα, οι Cauchy–Riemann με συνεχείς μερικές παραγώγους δίνουν ολομορφία.
+- Τοπικά, μια ολόμορφη συνάρτηση με $f'(z_0) \neq 0$ είναι στροφή και μεγέθυνση: διατηρεί γωνίες και προσανατολισμό.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz13 = [
+  {q: "Πού είναι μιγαδικά παραγωγίσιμη η z̄;",
+   opts: ["Παντού", "Μόνο στο 0", "Πουθενά", "Παντού εκτός από το 0"], ans: 2,
+   why: "Ο λόγος διαφορών είναι h̄/h = e<sup>−2iθ</sup>, που εξαρτάται από την κατεύθυνση, σε κάθε σημείο. Οι Cauchy–Riemann δίνουν u<sub>x</sub> = 1 ≠ −1 = v<sub>y</sub>."},
+  {q: "Η |z|<sup>2</sup> είναι:",
+   opts: ["Ολόμορφη στο ℂ", "Παραγωγίσιμη μόνο στο 0, πουθενά ολόμορφη", "Πουθενά παραγωγίσιμη", "Ολόμορφη στο 0"], ans: 1,
+   why: "Στο 0 ο λόγος είναι |h|<sup>2</sup>/h = h̄ → 0. Αλλού το όριο δεν υπάρχει. Η ολομορφία απαιτεί παραγωγισιμότητα σε έναν ολόκληρο δίσκο."},
+  {q: "Ποιες είναι οι εξισώσεις Cauchy–Riemann για f = u + iv;",
+   opts: ["u<sub>x</sub> = v<sub>x</sub>, u<sub>y</sub> = v<sub>y</sub>", "u<sub>x</sub> = v<sub>y</sub>, u<sub>y</sub> = −v<sub>x</sub>", "u<sub>x</sub> = −v<sub>y</sub>, u<sub>y</sub> = v<sub>x</sub>", "u<sub>xx</sub> + u<sub>yy</sub> = 0"], ans: 1,
+   why: "Εξισώνουμε το όριο κατά μήκος του πραγματικού (u<sub>x</sub> + iv<sub>x</sub>) και του φανταστικού άξονα (v<sub>y</sub> − iu<sub>y</sub>)."},
+  {q: "Τι κάνει τοπικά, κοντά στο z<sub>0</sub>, μια ολόμορφη συνάρτηση με f′(z<sub>0</sub>) ≠ 0;",
+   opts: ["Κατοπτρισμό", "Στροφή και μεγέθυνση", "Μεταφορά μόνο", "Προβολή σε ευθεία"], ans: 1,
+   why: "f(z<sub>0</sub> + h) ≈ f(z<sub>0</sub>) + f′(z<sub>0</sub>) h, και ο πολλαπλασιασμός με f′(z<sub>0</sub>) = ρe<sup>iφ</sup> είναι στροφή κατά φ και μεγέθυνση κατά ρ."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup>, <sub> στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz13.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz13.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Για την $f(z) = z^3$ βρείτε τα $u = \operatorname{Re} f$, $v = \operatorname{Im} f$ και επαληθεύστε τις εξισώσεις Cauchy–Riemann.
+
+**3.** Η $f$ είναι ολόμορφη και $\operatorname{Re} f = x^5 - 10x^3y^2 + 5xy^4$. Βρείτε έναν πιθανό τύπο για την $f$.
+
+**4.** Η $f$ είναι ολόμορφη και $\operatorname{Re} f = x^3 - 3xy^2 + 12xy - 12x$. Βρείτε έναν πιθανό τύπο για την $f$.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. $(x + iy)^3 = x^3 - 3xy^2 + i(3x^2y - y^3)$, άρα $u = x^3 - 3xy^2$, $v = 3x^2y - y^3$. Είναι $u_x = 3x^2 - 3y^2 = v_y$ και $u_y = -6xy = -v_x$.
+3. Είναι $\operatorname{Re}(z^5) = x^5 - 10x^3y^2 + 5xy^4$, οπότε $f(z) = z^5 + ic$, με $c \in \mathbb{R}$. Γενικά, το $u$ καθορίζει την ολόμορφη $f$ μέχρι μια φανταστική σταθερά.
+4. Αναγνωρίζουμε κάθε κομμάτι ως πραγματικό μέρος: $x^3 - 3xy^2 = \operatorname{Re}(z^3)$, $12xy = \operatorname{Re}(-6iz^2)$, αφού $-6iz^2 = 12xy - 6i(x^2 - y^2)$, και $-12x = \operatorname{Re}(-12z)$. Άρα $f(z) = z^3 - 6iz^2 - 12z + ic$, $c \in \mathbb{R}$.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Αρμονικές συναρτήσεις: η εξίσωση Laplace και η αρμονική συζυγής.*
+
+```{ojs}
+//| echo: false
+// συναρτήσεις του διαδραστικού και οι παράγωγοί τους (όπου υπάρχουν)
+fns13 = ({
+  "z²": z => cmul(z, z),
+  "z³": z => cmul(z, cmul(z, z)),
+  "eᶻ": z => cpolar(Math.exp(z.re), z.im),
+  "1/z": z => cdiv(C(1, 0), z),
+  "Log z": z => C(Math.log(cabs(z)), Math.atan2(z.im, z.re)),
+  "z̄": z => C(z.re, -z.im),
+  "|z|²": z => C(z.re * z.re + z.im * z.im, 0),
+  "x² + iy²": z => C(z.re * z.re, z.im * z.im)
+})
+ders13 = ({
+  "z²": z => C(2 * z.re, 2 * z.im),
+  "z³": z => { const z2 = cmul(z, z); return C(3 * z2.re, 3 * z2.im); },
+  "eᶻ": z => cpolar(Math.exp(z.re), z.im),
+  "1/z": z => { const z2 = cmul(z, z); return cdiv(C(-1, 0), z2); },
+  "Log z": z => cdiv(C(1, 0), z)
+})
+// πράξεις με μιγαδικούς ως αντικείμενα {re, im}
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
