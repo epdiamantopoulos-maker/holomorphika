@@ -1,0 +1,313 @@
+---
+title: "Harmonic functions and their physical meaning"
+description: "The real and imaginary parts of every holomorphic function satisfy Laplace's equation. What the harmonic conjugate is, how to find it, why ln|z| has no conjugate on all of ℂ*, and how the same curves describe temperatures, electric fields and fluid flows."
+date: 2027-02-09
+image: thumbnail.png
+categories: [Complex functions, Applications, R, Interactive]
+keywords: [harmonic function, Laplace equation, harmonic conjugate, Cauchy-Riemann, complex potential, fluid flow, equipotential lines, streamlines, mean value property, maximum principle]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d), fixed = TRUE)
+```
+
+In the [post on the Cauchy–Riemann equations](../cauchy-riemann/index.qmd) we saw that the real and imaginary parts of a holomorphic function are not independent: they are linked by $u_x = v_y$, $u_y = -v_x$. In this post we see what this link means for each of $u$, $v$ separately. The answer is **Laplace's equation**, one of the most important equations in physics.
+
+## Laplace's equation
+
+A real function of two variables $u: U \to \mathbb{R}$, with $U \subseteq \mathbb{R}^2$ open, is called **harmonic** if it has continuous second-order partial derivatives and
+
+$$
+\Delta u = u_{xx} + u_{yy} = 0 \quad \text{at every point of } U .
+$$
+
+The operator $\Delta = \nabla^2 = \nabla \cdot \nabla$ is the **Laplacian**. Since the equation is linear, every linear combination of harmonic functions is harmonic.
+
+**Theorem.** If $f = u + iv$ is holomorphic on $U$, then $u$ and $v$ are harmonic on $U$.
+
+*Proof.* Holomorphic functions have partial derivatives of every order (we will prove this with Cauchy's formula), so $u_{xy} = u_{yx}$. Differentiating $u_x = v_y$ with respect to $x$ and $u_y = -v_x$ with respect to $y$:
+
+$$
+u_{xx} + u_{yy} = v_{yx} - v_{xy} = 0 .
+$$
+
+In the same way $v_{xx} + v_{yy} = 0$. $\square$
+
+For example, from $z^2 = (x^2 - y^2) + 2ixy$ we get two harmonic functions, $x^2 - y^2$ and $2xy$. From $e^z$ we get $e^x\cos y$ and $e^x\sin y$. From $\operatorname{Log} z$ we get $\ln|z| = \frac12\ln(x^2 + y^2)$, harmonic on $\mathbb{C}^*$.
+
+The theorem gives a quick test: if $u$ is **not** harmonic, then it is not the real part of any holomorphic function. For example, $u = x^3 - kxy^2 + 12xy - 12x$ has $\Delta u = 6x - 2kx$, which vanishes for every $x$ only when $k = 3$.
+
+## The harmonic conjugate
+
+A converse also holds, with a condition on the domain.
+
+> If $u$ is harmonic on a **simply connected** open set $U$ (one without “holes”), then there is $v$ such that $f = u + iv$ is holomorphic on $U$. Every such $v$ is called a **harmonic conjugate** of $u$. It is unique up to an additive constant.
+
+### How to find it
+
+Take $u = x^2 - y^2 + 2x$. We have $u_{xx} + u_{yy} = 2 - 2 = 0$, so it is harmonic. We look for $v$ with $v_y = u_x$ and $v_x = -u_y$:
+
+1. From $v_y = u_x = 2x + 2$, integrating with respect to $y$: $v = 2xy + 2y + h(x)$, with $h$ an unknown function of $x$ only.
+2. From $v_x = -u_y$: $2y + h'(x) = 2y$, so $h'(x) = 0$ and $h = c$.
+3. So $v = 2xy + 2y + c$ and $f = u + iv = z^2 + 2z + ic$.
+
+A useful trick for the last step: since $f' = u_x - iu_y$, it is enough to compute $u_x - iu_y$ at the points $y = 0$, $x = z$, and integrate. Here $u_x - iu_y = 2x + 2 + 2iy$, which for $y = 0$, $x = z$ gives $f'(z) = 2z + 2$, so $f = z^2 + 2z + ic$.
+
+### Why the condition is needed
+
+$u = \ln|z|$ is harmonic on all of $\mathbb{C}^* = \mathbb{C} \setminus \{0\}$. What is its conjugate? Since $u = \operatorname{Re}\operatorname{Log} z$, the obvious choice is $v = \operatorname{Arg} z + c$. But, as we saw in [branch cuts](../branch-cuts/index.qmd), the argument increases by $2\pi$ on every loop around $0$. No continuous conjugate exists on **all** of $\mathbb{C}^*$. $\mathbb{C}^*$ has a “hole” at $0$ and is not simply connected. On the simply connected set $\mathbb{C} \setminus (-\infty, 0]$ the conjugate exists, and it is $\operatorname{Arg} z$.
+
+## Physical meaning
+
+Laplace's equation appears whenever a quantity is in **equilibrium** and “spreads” evenly:
+
+- **Heat.** The temperature $T(x, y)$ of a thin plate, once it has settled (steady state), satisfies $\Delta T = 0$.
+- **Electrostatics.** The electric potential in a region without charges satisfies $\Delta \varphi = 0$. The electric field is $-\nabla\varphi$.
+- **Ideal fluid flow.** In an incompressible flow without vortices, the velocity potential $\varphi$ is harmonic and the velocity is $\nabla \varphi$.
+
+Complex analysis offers something more. If $\Phi = \varphi + i\psi$ is holomorphic, the **complex potential**, then:
+
+- the curves $\varphi = $ const are the **equipotentials** (or isotherms),
+- the curves $\psi = $ const are the **streamlines**: the particles of the fluid move along them, or heat flows along them,
+- the two families meet at **right angles**.
+
+The perpendicularity follows from Cauchy–Riemann. The gradient $\nabla\varphi$ is perpendicular to the curves $\varphi = $ const, $\nabla\psi$ to the curves $\psi = $ const, and
+
+$$
+\nabla\varphi \cdot \nabla\psi = \varphi_x \psi_x + \varphi_y\psi_y = \varphi_x(-\varphi_y) + \varphi_y\varphi_x = 0 .
+$$
+
+Two more properties have a direct physical meaning:
+
+- **Mean value property.** The value of a harmonic function at the centre of a circle equals its average over the circle.
+- **Maximum principle.** A non-constant harmonic function has no maximum or minimum in the interior of the domain, only on the boundary. Physically: on a plate in equilibrium, the hottest point is always at the edge.
+
+## Try it: equipotentials and streamlines
+
+Choose a complex potential $\Phi(z) = \varphi + i\psi$. The blue curves are the equipotentials $\varphi = $ const, the orange ones the streamlines $\psi = $ const. Notice that they meet at right angles everywhere, except at points where $\Phi'(z) = 0$, such as $0$ for $z^2$. Click on a point to see the flow velocity there, $\overline{\Phi'(z)}$.
+
+::: {.ix-panel}
+::: {.ix-title}
+Complex potential: equipotentials and streamlines
+:::
+
+```{ojs}
+//| echo: false
+viewof f15 = Inputs.select(["z (uniform flow)", "z² (flow in a corner)", "z + 1/z (flow around a cylinder)", "Log z (source)", "i Log z (vortex)", "Log((z − 1)/(z + 1)) (source and sink)"], {label: "Potential Φ(z)", value: "z + 1/z (flow around a cylinder)"})
+viewof n15 = Inputs.range([6, 30], {step: 2, value: 16, label: "number of curves"})
+viewof s15 = Inputs.checkbox(["equipotentials φ", "streamlines ψ"], {value: ["equipotentials φ", "streamlines ψ"], label: "Show"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const D = pots15[f15], R = 2.5, N = 140, S = 340, sc = S / (2 * R);
+  const X = x => (x + R) * sc, Y = y => (R - y) * sc;
+  // values of the potential on the grid
+  const xs = d3.range(N + 1).map(i => -R + 2 * R * i / N);
+  const grid = xs.map(y => xs.map(x => D.f(C(x, y))));
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px").style("cursor", "crosshair");
+  svg.append("rect").attr("width", S).attr("height", S).attr("fill", "#fff");
+  if (D.obstacle) svg.append("circle").attr("cx", X(0)).attr("cy", Y(0)).attr("r", sc * D.obstacle).attr("fill", "#e8e6ef");
+  svg.append("line").attr("x1", 0).attr("x2", S).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#eee");
+  svg.append("line").attr("y1", 0).attr("y2", S).attr("x1", X(0)).attr("x2", X(0)).attr("stroke", "#eee");
+  // contours by marching squares: skip cells where the value jumps (cut of Log)
+  const draw = (part, col) => {
+    const vals = grid.flat().map(w => w[part]).filter(v => isFinite(v)).sort((a, b) => a - b);
+    const lo = D.range ? D.range[part][0] : vals[Math.floor(0.04 * vals.length)], hi = D.range ? D.range[part][1] : vals[Math.floor(0.96 * vals.length)];
+    const levels = d3.range(n15).map(k => lo + (hi - lo) * (k + 0.5) / n15);
+    let d = "";
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const v = [grid[j][i][part], grid[j][i + 1][part], grid[j + 1][i + 1][part], grid[j + 1][i][part]];
+      if (v.some(t => !isFinite(t)) || Math.max(...v) - Math.min(...v) > D.jump) continue;
+      const p = [[xs[i], xs[j]], [xs[i + 1], xs[j]], [xs[i + 1], xs[j + 1]], [xs[i], xs[j + 1]]];
+      if (D.obstacle && p.some(([a, b]) => Math.hypot(a, b) < D.obstacle)) continue;
+      for (const L of levels) {
+        const pts = [];
+        for (let e = 0; e < 4; e++) { const a = v[e], b = v[(e + 1) % 4];
+          if ((a - L) * (b - L) < 0) { const t = (L - a) / (b - a), P = p[e], Q = p[(e + 1) % 4]; pts.push([P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])]); } }
+        for (let k = 0; k + 1 < pts.length; k += 2) d += `M${X(pts[k][0]).toFixed(1)},${Y(pts[k][1]).toFixed(1)}L${X(pts[k + 1][0]).toFixed(1)},${Y(pts[k + 1][1]).toFixed(1)}`;
+      }
+    }
+    svg.append("path").attr("d", d).attr("stroke", col).attr("stroke-width", 1.6).attr("fill", "none");
+  };
+  if (s15.includes("equipotentials φ")) draw("re", "#4e79a7");
+  if (s15.includes("streamlines ψ")) draw("im", "#f28e2b");
+  (D.marks || []).forEach(([x, y, t]) => { svg.append("circle").attr("cx", X(x)).attr("cy", Y(y)).attr("r", 4).attr("fill", "#333");
+    svg.append("text").attr("x", X(x) + 6).attr("y", Y(y) - 6).attr("font-size", 11).attr("fill", "#333").text(t); });
+  const arrow = svg.append("g");
+  const info = html`<div class="ix-note">Click on a point to see the velocity.</div>`;
+  svg.on("click", ev => {
+    const [px, py] = d3.pointer(ev, svg.node()), z = C(px / sc - R, R - py / sc);
+    const e = 1e-5, dz = cdiv(csub(D.f(cadd(z, C(e, 0))), D.f(csub(z, C(e, 0)))), C(2 * e, 0)), vel = C(dz.re, -dz.im), sp = cabs(vel);
+    arrow.selectAll("*").remove();
+    if (!isFinite(sp)) return;
+    const L = Math.min(0.6, 0.35 * sp) / (sp || 1), q = cadd(z, C(vel.re * L, vel.im * L));
+    arrow.append("line").attr("x1", X(z.re)).attr("y1", Y(z.im)).attr("x2", X(q.re)).attr("y2", Y(q.im)).attr("stroke", "#c62828").attr("stroke-width", 3);
+    arrow.append("circle").attr("cx", X(z.re)).attr("cy", Y(z.im)).attr("r", 4).attr("fill", "#c62828");
+    arrow.append("circle").attr("cx", X(q.re)).attr("cy", Y(q.im)).attr("r", 2.5).attr("fill", "#c62828");
+    info.innerHTML = `z = ${cfmt(z, 2)}: velocity <span style="color:#c62828">${cfmt(vel, 3)}</span>, speed ${cfmt(C(sp, 0), 3)}`;
+  });
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = D.note;
+  return html`<div style="max-width:${S}px">${svg.node()}</div>${info}${note}`;
+}
+```
+:::
+
+## Checking in R
+
+We check numerically that $u = e^x(x\cos y - y\sin y)$ is harmonic, computing the Laplacian by finite differences. $u$ is the real part of $z e^z$:
+
+```{r}
+#| label: laplacian
+u <- function(x, y) exp(x) * (x * cos(y) - y * sin(y))
+lap <- function(u, x, y, h = 1e-3)
+  (u(x + h, y) + u(x - h, y) + u(x, y + h) + u(x, y - h) - 4 * u(x, y)) / h^2
+c(laplacian = lap(u, 0.7, -0.4), check_re_zez = Re((0.7 - 0.4i) * exp(0.7 - 0.4i)) - u(0.7, -0.4))
+```
+
+The mean value property: the value at the centre of a circle equals the average over the circle, for a harmonic function, but not for the non-harmonic $x^2 + y^2$:
+
+```{r}
+#| label: mean-value
+theta <- seq(0, 2 * pi, length.out = 2001)[-1]
+x0 <- 0.5; y0 <- 1; r <- 0.8
+c(centre = u(x0, y0), circle_mean = mean(u(x0 + r * cos(theta), y0 + r * sin(theta))),
+  not_harmonic_centre = x0^2 + y0^2,
+  not_harmonic_mean = mean((x0 + r * cos(theta))^2 + (y0 + r * sin(theta))^2))
+```
+
+Finally, the conjugate $\operatorname{Arg} z$ of $\ln|z|$: following it continuously around a loop about $0$, it comes back increased by $2\pi$:
+
+```{r}
+#| label: no-global-conjugate
+a <- Arg(exp(1i * seq(0, 2 * pi, length.out = 1001)))
+d <- diff(a); d <- d - 2 * pi * round(d / (2 * pi))   # remove the 2π jumps
+v <- c(a[1], a[1] + cumsum(d))                        # continuous path of the argument
+c(start = v[1], end = v[length(v)], difference_over_pi = (v[length(v)] - v[1]) / pi)
+```
+
+## Summary
+
+- $u$ is **harmonic** if $u_{xx} + u_{yy} = 0$. The real and imaginary parts of every holomorphic function are harmonic.
+- On a simply connected domain every harmonic $u$ has a **harmonic conjugate** $v$, unique up to a constant. We find it by integrating Cauchy–Riemann. On $\mathbb{C}^*$, $\ln|z|$ has no continuous conjugate.
+- Laplace's equation describes temperatures in equilibrium, electrostatic potentials and ideal fluid flows. The equipotentials and streamlines of a complex potential meet at right angles.
+- Mean value property and maximum principle: a harmonic function takes its extreme values on the boundary.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz15 = [
+  {q: "Which of these is harmonic?",
+   opts: ["x<sup>2</sup> + y<sup>2</sup>", "x<sup>2</sup> − y<sup>2</sup>", "x<sup>3</sup>", "e<sup>x</sup>"], ans: 1,
+   why: "For x<sup>2</sup> − y<sup>2</sup> = Re(z<sup>2</sup>) we have u<sub>xx</sub> + u<sub>yy</sub> = 2 − 2 = 0. The others have Laplacian 4, 6x and e<sup>x</sup>."},
+  {q: "For which k is u = x<sup>3</sup> − kxy<sup>2</sup> + 12xy − 12x the real part of a holomorphic function?",
+   opts: ["k = 1", "k = 3", "k = 6", "For every k"], ans: 1,
+   why: "We need Δu = 6x − 2kx = 0 for every x, so k = 3. Then u = Re(z<sup>3</sup> − 6iz<sup>2</sup> − 12z)."},
+  {q: "Why does ln|z| have no continuous harmonic conjugate on all of ℂ \\ {0}?",
+   opts: ["Because it is not harmonic", "Because the conjugate would be the argument, which increases by 2π on every loop around 0", "Because it is undefined at 1", "It does, it is Arg z"], ans: 1,
+   why: "ℂ \\ {0} has a “hole” and is not simply connected. Arg z is a conjugate only on ℂ \\ (−∞, 0]."},
+  {q: "How do the equipotentials φ = const and the streamlines ψ = const of a complex potential meet?",
+   opts: ["They never meet", "At right angles, except where Φ′ = 0", "At 45°", "They are tangent"], ans: 1,
+   why: "By Cauchy–Riemann, ∇φ · ∇ψ = 0. Where Φ′ = 0 the gradients vanish and the angle is undefined."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz15.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz15.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Which of the following is holomorphic? Write it as a function of $z$.
+
+$$
+\begin{aligned}
+f(x + iy) &= (-2x^2 - 10xy + 6x + 2y^2 + 15y) + i(5x^2 - 4xy - 15x - 5y^2 + 6y), \\
+g(x + iy) &= (x - 2y) + i(-2x - y).
+\end{aligned}
+$$
+
+**3.** Let $u = e^x(x\cos y - y\sin y)$. Find the holomorphic $f = u + iv$ with $f(0) = 0$.
+
+**4.** Show that $u = -5x^4y + 10x^2y^3 - y^5$ is harmonic and find the harmonic conjugate $v$ with $v(1, 0) = 2$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. For $f$: $u_x = -4x - 10y + 6 = v_y$ and $u_y = -10x + 4y + 15 = -v_x$, so it is holomorphic. We look for $f = az^2 + bz$. From the second-degree terms, $a = -2 + 5i$, and from the first-degree terms, $b = 6 - 15i$. So $f(z) = (-2 + 5i)z^2 + (6 - 15i)z$. For $g$: $u_x = 1$ but $v_y = -1$, so it is not holomorphic. It is $g = (1 - 2i)\bar z$.
+3. We have
+
+   $$
+   \begin{aligned}
+   u_x - iu_y &= e^x\big[(x + 1)\cos y - y\sin y\big] \\
+   &\quad + i e^x\big[x\sin y + \sin y + y\cos y\big].
+   \end{aligned}
+   $$
+
+   For $y = 0$, $x = z$: $f'(z) = (z + 1)e^z$, so $f(z) = z e^z + c$. From $f(0) = 0$ we get $c = 0$: $f(z) = z e^z$ and $v = e^x(x\sin y + y\cos y)$.
+4. We have $u_{xx} = -60x^2y + 20y^3$ and $u_{yy} = 60x^2y - 20y^3$, with sum $0$. Notice that $u = -\operatorname{Im}(z^5) = \operatorname{Re}(iz^5)$. So $f = iz^5 + ic$ and
+
+   $$
+   v = \operatorname{Re}(z^5) + c = x^5 - 10x^3y^2 + 5xy^4 + c .
+   $$
+
+   From $v(1, 0) = 1 + c = 2$ we get $c = 1$.
+:::
+
+---
+
+**Next post:** *Conformal maps: the geometric meaning of f′(z₀).*
+
+```{ojs}
+//| echo: false
+// complex potentials: f, largest jump per cell (so the cut is not drawn), marks and notes
+pots15 = ({
+  "z (uniform flow)": {f: z => z, jump: 1e9, note: "Uniform flow to the right: vertical equipotentials, horizontal streamlines."},
+  "z² (flow in a corner)": {f: z => cmul(z, z), jump: 1e9, marks: [[0, 0, "Φ′ = 0"]], note: "The streamlines ψ = 2xy are hyperbolas: the flow inside a right angle, e.g. in the corner of a room. At 0 the velocity vanishes and perpendicularity is lost."},
+  "z + 1/z (flow around a cylinder)": {f: z => cadd(z, cdiv(C(1, 0), z)), jump: 1e9, obstacle: 1, marks: [[1, 0, "Φ′ = 0"], [-1, 0, "Φ′ = 0"]], range: {re: [-4.5, 4.5], im: [-2.6, 2.6]}, note: "A uniform flow passing around the cylinder |z| = 1: the unit circle is a streamline (ψ = 0). At ±1 the velocity vanishes (stagnation points)."},
+  "Log z (source)": {f: z => C(Math.log(cabs(z)), Math.atan2(z.im, z.re)), jump: 3, marks: [[0, 0, "source"]], range: {re: [-2.3, 1], im: [-Math.PI, Math.PI]}, note: "Fluid welling up from 0: rays as streamlines, circles as equipotentials. On the negative half-axis ψ = Arg z jumps by 2π, but the streamlines are not affected."},
+  "i Log z (vortex)": {f: z => C(-Math.atan2(z.im, z.re), Math.log(cabs(z))), jump: 3, marks: [[0, 0, "vortex"]], range: {re: [-Math.PI, Math.PI], im: [-2.3, 1]}, note: "The roles are swapped: circles as streamlines, rays as equipotentials. The fluid rotates around 0."},
+  "Log((z − 1)/(z + 1)) (source and sink)": {f: z => { const w = cdiv(csub(z, C(1, 0)), cadd(z, C(1, 0))); return C(Math.log(cabs(w)), Math.atan2(w.im, w.re)); }, jump: 3, marks: [[1, 0, "source"], [-1, 0, "sink"]], range: {re: [-2.5, 2.5], im: [-Math.PI, Math.PI]}, note: "Fluid leaving 1 and ending at −1. The streamlines are circular arcs from one point to the other, like the field lines of an electric dipole."}
+})
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

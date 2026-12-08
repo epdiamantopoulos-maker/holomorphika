@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:320px">Πώς ρέει το νερό γύρω από ένα εμπόδιο;</div>
+  <div class="mid" id="q1" style="top:740px">Αρκεί <span class="hl">μία</span> μιγαδική συνάρτηση.</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" style="top:250px;white-space:nowrap">Φ(<span class="m">z</span>) = <span class="m">z</span> + 1/<span class="m">z</span></div>
+  <svg id="fl" width="1080" height="760" style="position:absolute;left:0;top:400px"></svg>
+  <div class="mid" id="f2" style="top:1220px">Γραμμές ροής: Im Φ = σταθερό.</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:300px">Το Re και το Im κάθε ολόμορφης συνάρτησης λύνουν την εξίσωση του Laplace:</div>
+  <div class="big" style="top:640px;font-size:96px;white-space:nowrap"><span class="m">u<sub>xx</sub></span> + <span class="m">u<sub>yy</sub></span> = 0</div>
+  <div class="mid" id="r1" style="top:860px">θερμότητα · ηλεκτρικά πεδία · ροές ρευστών</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Αρμονικές συναρτήσεις, με διαδραστικό:");
+// ροή γύρω από τον κύλινδρο |z| = 1: ταχύτητα = conj(Φ′(z)) = conj(1 − 1/z²)
+const fl = $("fl"), cx = 540, cy = 380, s = 150;
+const vel = (x, y) => { const r2 = x * x + y * y, re = 1 - (x * x - y * y) / (r2 * r2), im = 2 * x * y / (r2 * r2); return [re, -im]; };
+// γραμμές ροής: ολοκλήρωση από αριστερά (RK2)
+const starts = [-2.2, -1.75, -1.3, -0.9, -0.55, -0.25, 0.25, 0.55, 0.9, 1.3, 1.75, 2.2];
+const paths = starts.map(y0 => { let p = [-3.7, y0], out = [p], h = 0.01;
+  for (let k = 0; k < 2000 && p[0] < 3.7; k++) { const a = vel(...p), m = [p[0] + h / 2 * a[0], p[1] + h / 2 * a[1]], b = vel(...m); p = [p[0] + h * b[0], p[1] + h * b[1]]; out.push(p); }
+  return out; });
+let h = `<circle cx="${cx}" cy="${cy}" r="${s}" fill="#e8e6ef" stroke="#a8a3bd" stroke-width="4"/>`;
+paths.forEach(P => h += `<path d="M${P.map(([x, y]) => `${(cx + s * x).toFixed(1)},${(cy - s * y).toFixed(1)}`).join("L")}" fill="none" stroke="#f28e2b" stroke-width="5" opacity="0.8"/>`);
+paths.forEach((P, i) => { for (let j = 0; j < 3; j++) h += `<circle class="pt" data-i="${i}" data-j="${j}" r="11" fill="#4e79a7"/>`; });
+fl.innerHTML = h;
+const dots = [...fl.querySelectorAll(".pt")];
+const scenes = [["s1", 0, 6], ["s2", 6, 20], ["s3", 20, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.6 || (t > 20 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.4);
+  dots.forEach(d => { const P = paths[+d.dataset.i], n = P.length, k = Math.floor(((t - 6) * 0.28 + +d.dataset.j / 3) % 1 * (n - 1));
+    const [x, y] = P[Math.max(0, k)]; d.setAttribute("cx", cx + s * x); d.setAttribute("cy", cy - s * y); });
+  $("f2").style.opacity = fadeIn(t, 9);
+  $("r1").style.opacity = fadeIn(t, 23);
+};
+render(0);
+</script>
+</body></html>
