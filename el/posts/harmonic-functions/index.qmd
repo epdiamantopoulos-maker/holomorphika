@@ -1,0 +1,313 @@
+---
+title: "Αρμονικές συναρτήσεις και φυσική ερμηνεία"
+description: "Το πραγματικό και το φανταστικό μέρος κάθε ολόμορφης συνάρτησης ικανοποιούν την εξίσωση του Laplace. Τι είναι η αρμονική συζυγής, πώς τη βρίσκουμε, γιατί το ln|z| δεν έχει συζυγή σε όλο το ℂ*, και πώς οι ίδιες καμπύλες περιγράφουν θερμοκρασίες, ηλεκτρικά πεδία και ροές ρευστών."
+date: 2027-02-09
+image: thumbnail.png
+categories: [Μιγαδικές συναρτήσεις, Εφαρμογές, R, Διαδραστικό]
+keywords: [αρμονική συνάρτηση, εξίσωση Laplace, αρμονική συζυγής, Cauchy-Riemann, μιγαδικό δυναμικό, ροή ρευστού, ισοδυναμικές γραμμές, γραμμές ροής, ιδιότητα μέσης τιμής, αρχή μεγίστου]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+```
+
+Στο [άρθρο για τις εξισώσεις Cauchy–Riemann](../cauchy-riemann/index.qmd) είδαμε ότι το πραγματικό και το φανταστικό μέρος μιας ολόμορφης συνάρτησης δεν είναι ανεξάρτητα: συνδέονται με τις $u_x = v_y$, $u_y = -v_x$. Σε αυτό το άρθρο βλέπουμε τι σημαίνει αυτή η σύνδεση για καθεμιά από τις $u$, $v$ χωριστά. Η απάντηση είναι η **εξίσωση του Laplace**, μία από τις σημαντικότερες εξισώσεις της φυσικής.
+
+## Η εξίσωση του Laplace
+
+Μια πραγματική συνάρτηση δύο μεταβλητών $u: U \to \mathbb{R}$, με $U \subseteq \mathbb{R}^2$ ανοικτό, λέγεται **αρμονική** αν έχει συνεχείς μερικές παραγώγους δεύτερης τάξης και
+
+$$
+\Delta u = u_{xx} + u_{yy} = 0 \quad \text{σε κάθε σημείο του } U .
+$$
+
+Ο τελεστής $\Delta = \nabla^2 = \nabla \cdot \nabla$ είναι η **λαπλασιανή**. Επειδή η εξίσωση είναι γραμμική, κάθε γραμμικός συνδυασμός αρμονικών συναρτήσεων είναι αρμονική.
+
+**Θεώρημα.** Αν η $f = u + iv$ είναι ολόμορφη στο $U$, τότε οι $u$ και $v$ είναι αρμονικές στο $U$.
+
+*Απόδειξη.* Οι ολόμορφες συναρτήσεις έχουν μερικές παραγώγους κάθε τάξης (θα το αποδείξουμε με τον τύπο του Cauchy), οπότε ισχύει $u_{xy} = u_{yx}$. Παραγωγίζοντας την $u_x = v_y$ ως προς $x$ και την $u_y = -v_x$ ως προς $y$:
+
+$$
+u_{xx} + u_{yy} = v_{yx} - v_{xy} = 0 .
+$$
+
+Με τον ίδιο τρόπο $v_{xx} + v_{yy} = 0$. $\square$
+
+Για παράδειγμα, από την $z^2 = (x^2 - y^2) + 2ixy$ παίρνουμε δύο αρμονικές, τις $x^2 - y^2$ και $2xy$. Από την $e^z$ παίρνουμε τις $e^x\cos y$ και $e^x\sin y$. Από τον $\operatorname{Log} z$ παίρνουμε την $\ln|z| = \frac12\ln(x^2 + y^2)$, αρμονική στο $\mathbb{C}^*$.
+
+Το θεώρημα δίνει ένα γρήγορο κριτήριο: αν μια $u$ **δεν** είναι αρμονική, τότε δεν είναι πραγματικό μέρος καμίας ολόμορφης συνάρτησης. Για παράδειγμα, η $u = x^3 - kxy^2 + 12xy - 12x$ έχει $\Delta u = 6x - 2kx$, που μηδενίζεται για κάθε $x$ μόνο όταν $k = 3$.
+
+## Η αρμονική συζυγής
+
+Ισχύει και ένα αντίστροφο, με μια προϋπόθεση για το πεδίο ορισμού.
+
+> Αν η $u$ είναι αρμονική σε ένα **απλά συνεκτικό** ανοικτό σύνολο $U$ (χωρίς «τρύπες»), τότε υπάρχει $v$ τέτοια ώστε η $f = u + iv$ να είναι ολόμορφη στο $U$. Κάθε τέτοια $v$ λέγεται **αρμονική συζυγής** της $u$. Είναι μοναδική μέχρι μια προσθετική σταθερά.
+
+### Πώς τη βρίσκουμε
+
+Ας πάρουμε $u = x^2 - y^2 + 2x$. Είναι $u_{xx} + u_{yy} = 2 - 2 = 0$, άρα αρμονική. Ψάχνουμε $v$ με $v_y = u_x$ και $v_x = -u_y$:
+
+1. Από $v_y = u_x = 2x + 2$, ολοκληρώνοντας ως προς $y$: $v = 2xy + 2y + h(x)$, με $h$ άγνωστη συνάρτηση μόνο του $x$.
+2. Από $v_x = -u_y$: $2y + h'(x) = 2y$, άρα $h'(x) = 0$ και $h = c$.
+3. Άρα $v = 2xy + 2y + c$ και $f = u + iv = z^2 + 2z + ic$.
+
+Ένα χρήσιμο τέχνασμα για το τελευταίο βήμα: αφού $f' = u_x - iu_y$, αρκεί να υπολογίσουμε το $u_x - iu_y$ στα σημεία $y = 0$, $x = z$, και να ολοκληρώσουμε. Εδώ $u_x - iu_y = 2x + 2 + 2iy$, που για $y = 0$, $x = z$ δίνει $f'(z) = 2z + 2$, άρα $f = z^2 + 2z + ic$.
+
+### Γιατί χρειάζεται η προϋπόθεση
+
+Η $u = \ln|z|$ είναι αρμονική σε όλο το $\mathbb{C}^* = \mathbb{C} \setminus \{0\}$. Ποια είναι η συζυγής της; Αφού $u = \operatorname{Re}\operatorname{Log} z$, το προφανές είναι $v = \operatorname{Arg} z + c$. Αλλά, όπως είδαμε στις [τομές διακλάδωσης](../branch-cuts/index.qmd), το όρισμα αυξάνεται κατά $2\pi$ σε κάθε γύρο γύρω από το $0$. Συνεχής συζυγής σε **όλο** το $\mathbb{C}^*$ δεν υπάρχει. Το $\mathbb{C}^*$ έχει μια «τρύπα» στο $0$ και δεν είναι απλά συνεκτικό. Στο απλά συνεκτικό $\mathbb{C} \setminus (-\infty, 0]$ η συζυγής υπάρχει, και είναι το $\operatorname{Arg} z$.
+
+## Φυσική ερμηνεία
+
+Η εξίσωση του Laplace εμφανίζεται κάθε φορά που μια ποσότητα βρίσκεται σε **ισορροπία** και «διαχέεται» ομοιόμορφα:
+
+- **Θερμότητα.** Η θερμοκρασία $T(x, y)$ μιας λεπτής πλάκας, όταν έχει σταθεροποιηθεί (μόνιμη κατάσταση), ικανοποιεί $\Delta T = 0$.
+- **Ηλεκτροστατική.** Το ηλεκτρικό δυναμικό σε μια περιοχή χωρίς φορτία ικανοποιεί $\Delta \varphi = 0$. Το ηλεκτρικό πεδίο είναι $-\nabla\varphi$.
+- **Ροή ιδανικού ρευστού.** Σε μια ασυμπίεστη ροή χωρίς στροβιλισμούς, το δυναμικό ταχύτητας $\varphi$ είναι αρμονικό και η ταχύτητα είναι $\nabla \varphi$.
+
+Η μιγαδική ανάλυση προσφέρει κάτι επιπλέον. Αν $\Phi = \varphi + i\psi$ είναι ολόμορφη, το **μιγαδικό δυναμικό**, τότε:
+
+- οι καμπύλες $\varphi = $ σταθ. είναι οι **ισοδυναμικές** (ή ισόθερμες),
+- οι καμπύλες $\psi = $ σταθ. είναι οι **γραμμές ροής**: εκεί κινούνται τα σωματίδια του ρευστού, ή ρέει η θερμότητα,
+- οι δύο οικογένειες τέμνονται **κάθετα**.
+
+Η καθετότητα προκύπτει από τις Cauchy–Riemann. Η κλίση $\nabla\varphi$ είναι κάθετη στις καμπύλες $\varphi = $ σταθ., η $\nabla\psi$ στις $\psi = $ σταθ., και
+
+$$
+\nabla\varphi \cdot \nabla\psi = \varphi_x \psi_x + \varphi_y\psi_y = \varphi_x(-\varphi_y) + \varphi_y\varphi_x = 0 .
+$$
+
+Δύο ακόμα ιδιότητες έχουν άμεση φυσική σημασία:
+
+- **Ιδιότητα μέσης τιμής.** Η τιμή μιας αρμονικής συνάρτησης στο κέντρο ενός κύκλου ισούται με τη μέση τιμή της πάνω στον κύκλο.
+- **Αρχή μεγίστου.** Μια μη σταθερή αρμονική συνάρτηση δεν έχει μέγιστο ή ελάχιστο στο εσωτερικό του χωρίου, μόνο στο σύνορο. Φυσικά: σε μια πλάκα σε ισορροπία, το πιο ζεστό σημείο βρίσκεται πάντα στην άκρη.
+
+## Δοκιμάστε το: ισοδυναμικές και γραμμές ροής
+
+Διαλέξτε ένα μιγαδικό δυναμικό $\Phi(z) = \varphi + i\psi$. Οι μπλε καμπύλες είναι οι ισοδυναμικές $\varphi = $ σταθ., οι πορτοκαλί οι γραμμές ροής $\psi = $ σταθ. Παρατηρήστε ότι τέμνονται παντού κάθετα, εκτός από τα σημεία όπου $\Phi'(z) = 0$, όπως το $0$ για τη $z^2$. Κάντε κλικ σε ένα σημείο για να δείτε την ταχύτητα της ροής εκεί, $\overline{\Phi'(z)}$.
+
+::: {.ix-panel}
+::: {.ix-title}
+Μιγαδικό δυναμικό: ισοδυναμικές και γραμμές ροής
+:::
+
+```{ojs}
+//| echo: false
+viewof f15 = Inputs.select(["z (ομοιόμορφη ροή)", "z² (ροή σε γωνία)", "z + 1/z (ροή γύρω από κύλινδρο)", "Log z (πηγή)", "i Log z (δίνη)", "Log((z − 1)/(z + 1)) (πηγή και καταβόθρα)"], {label: "Δυναμικό Φ(z)", value: "z + 1/z (ροή γύρω από κύλινδρο)"})
+viewof n15 = Inputs.range([6, 30], {step: 2, value: 16, label: "πλήθος καμπυλών"})
+viewof s15 = Inputs.checkbox(["ισοδυναμικές φ", "γραμμές ροής ψ"], {value: ["ισοδυναμικές φ", "γραμμές ροής ψ"], label: "Εμφάνιση"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const D = pots15[f15], R = 2.5, N = 140, S = 340, sc = S / (2 * R);
+  const X = x => (x + R) * sc, Y = y => (R - y) * sc;
+  // τιμές του δυναμικού στο πλέγμα
+  const xs = d3.range(N + 1).map(i => -R + 2 * R * i / N);
+  const grid = xs.map(y => xs.map(x => D.f(C(x, y))));
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px").style("cursor", "crosshair");
+  svg.append("rect").attr("width", S).attr("height", S).attr("fill", "#fff");
+  if (D.obstacle) svg.append("circle").attr("cx", X(0)).attr("cy", Y(0)).attr("r", sc * D.obstacle).attr("fill", "#e8e6ef");
+  svg.append("line").attr("x1", 0).attr("x2", S).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#eee");
+  svg.append("line").attr("y1", 0).attr("y2", S).attr("x1", X(0)).attr("x2", X(0)).attr("stroke", "#eee");
+  // ισοϋψείς με «marching squares»: παραλείπουμε τα κελιά όπου η τιμή πηδάει (τομή του Log)
+  const draw = (part, col) => {
+    const vals = grid.flat().map(w => w[part]).filter(v => isFinite(v)).sort((a, b) => a - b);
+    const lo = D.range ? D.range[part][0] : vals[Math.floor(0.04 * vals.length)], hi = D.range ? D.range[part][1] : vals[Math.floor(0.96 * vals.length)];
+    const levels = d3.range(n15).map(k => lo + (hi - lo) * (k + 0.5) / n15);
+    let d = "";
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const v = [grid[j][i][part], grid[j][i + 1][part], grid[j + 1][i + 1][part], grid[j + 1][i][part]];
+      if (v.some(t => !isFinite(t)) || Math.max(...v) - Math.min(...v) > D.jump) continue;
+      const p = [[xs[i], xs[j]], [xs[i + 1], xs[j]], [xs[i + 1], xs[j + 1]], [xs[i], xs[j + 1]]];
+      if (D.obstacle && p.some(([a, b]) => Math.hypot(a, b) < D.obstacle)) continue;
+      for (const L of levels) {
+        const pts = [];
+        for (let e = 0; e < 4; e++) { const a = v[e], b = v[(e + 1) % 4];
+          if ((a - L) * (b - L) < 0) { const t = (L - a) / (b - a), P = p[e], Q = p[(e + 1) % 4]; pts.push([P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])]); } }
+        for (let k = 0; k + 1 < pts.length; k += 2) d += `M${X(pts[k][0]).toFixed(1)},${Y(pts[k][1]).toFixed(1)}L${X(pts[k + 1][0]).toFixed(1)},${Y(pts[k + 1][1]).toFixed(1)}`;
+      }
+    }
+    svg.append("path").attr("d", d).attr("stroke", col).attr("stroke-width", 1.6).attr("fill", "none");
+  };
+  if (s15.includes("ισοδυναμικές φ")) draw("re", "#4e79a7");
+  if (s15.includes("γραμμές ροής ψ")) draw("im", "#f28e2b");
+  (D.marks || []).forEach(([x, y, t]) => { svg.append("circle").attr("cx", X(x)).attr("cy", Y(y)).attr("r", 4).attr("fill", "#333");
+    svg.append("text").attr("x", X(x) + 6).attr("y", Y(y) - 6).attr("font-size", 11).attr("fill", "#333").text(t); });
+  const arrow = svg.append("g");
+  const info = html`<div class="ix-note">Κάντε κλικ σε ένα σημείο για να δείτε την ταχύτητα.</div>`;
+  svg.on("click", ev => {
+    const [px, py] = d3.pointer(ev, svg.node()), z = C(px / sc - R, R - py / sc);
+    const e = 1e-5, dz = cdiv(csub(D.f(cadd(z, C(e, 0))), D.f(csub(z, C(e, 0)))), C(2 * e, 0)), vel = C(dz.re, -dz.im), sp = cabs(vel);
+    arrow.selectAll("*").remove();
+    if (!isFinite(sp)) return;
+    const L = Math.min(0.6, 0.35 * sp) / (sp || 1), q = cadd(z, C(vel.re * L, vel.im * L));
+    arrow.append("line").attr("x1", X(z.re)).attr("y1", Y(z.im)).attr("x2", X(q.re)).attr("y2", Y(q.im)).attr("stroke", "#c62828").attr("stroke-width", 3);
+    arrow.append("circle").attr("cx", X(z.re)).attr("cy", Y(z.im)).attr("r", 4).attr("fill", "#c62828");
+    arrow.append("circle").attr("cx", X(q.re)).attr("cy", Y(q.im)).attr("r", 2.5).attr("fill", "#c62828");
+    info.innerHTML = `z = ${cfmt(z, 2)}: ταχύτητα <span style="color:#c62828">${cfmt(vel, 3)}</span>, μέτρο ${cfmt(C(sp, 0), 3)}`;
+  });
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = D.note;
+  return html`<div style="max-width:${S}px">${svg.node()}</div>${info}${note}`;
+}
+```
+:::
+
+## Επαλήθευση σε R
+
+Ελέγχουμε αριθμητικά ότι η $u = e^x(x\cos y - y\sin y)$ είναι αρμονική, υπολογίζοντας τη λαπλασιανή με πεπερασμένες διαφορές. Η $u$ είναι το πραγματικό μέρος της $z e^z$:
+
+```{r}
+#| label: laplacian
+u <- function(x, y) exp(x) * (x * cos(y) - y * sin(y))
+lap <- function(u, x, y, h = 1e-3)
+  (u(x + h, y) + u(x - h, y) + u(x, y + h) + u(x, y - h) - 4 * u(x, y)) / h^2
+c(laplacian = lap(u, 0.7, -0.4), check_re_zez = Re((0.7 - 0.4i) * exp(0.7 - 0.4i)) - u(0.7, -0.4))
+```
+
+Η ιδιότητα της μέσης τιμής: η τιμή στο κέντρο ενός κύκλου ισούται με τον μέσο όρο πάνω στον κύκλο, για αρμονική συνάρτηση, αλλά όχι για τη μη αρμονική $x^2 + y^2$:
+
+```{r}
+#| label: mean-value
+theta <- seq(0, 2 * pi, length.out = 2001)[-1]
+x0 <- 0.5; y0 <- 1; r <- 0.8
+c(centre = u(x0, y0), circle_mean = mean(u(x0 + r * cos(theta), y0 + r * sin(theta))),
+  not_harmonic_centre = x0^2 + y0^2,
+  not_harmonic_mean = mean((x0 + r * cos(theta))^2 + (y0 + r * sin(theta))^2))
+```
+
+Τέλος, η συζυγής $\operatorname{Arg} z$ της $\ln|z|$: ακολουθώντας τη συνεχώς σε έναν γύρο γύρω από το $0$, επιστρέφει αυξημένη κατά $2\pi$:
+
+```{r}
+#| label: no-global-conjugate
+a <- Arg(exp(1i * seq(0, 2 * pi, length.out = 1001)))
+d <- diff(a); d <- d - 2 * pi * round(d / (2 * pi))   # χωρίς τα άλματα των 2π
+v <- c(a[1], a[1] + cumsum(d))                        # συνεχής πορεία του ορίσματος
+c(start = v[1], end = v[length(v)], difference_over_pi = (v[length(v)] - v[1]) / pi)
+```
+
+## Σύνοψη
+
+- Μια $u$ είναι **αρμονική** αν $u_{xx} + u_{yy} = 0$. Το πραγματικό και το φανταστικό μέρος κάθε ολόμορφης συνάρτησης είναι αρμονικά.
+- Σε απλά συνεκτικό χωρίο κάθε αρμονική $u$ έχει **αρμονική συζυγή** $v$, μοναδική μέχρι σταθερά. Τη βρίσκουμε ολοκληρώνοντας τις Cauchy–Riemann. Στο $\mathbb{C}^*$ η $\ln|z|$ δεν έχει συνεχή συζυγή.
+- Η εξίσωση του Laplace περιγράφει θερμοκρασίες σε ισορροπία, ηλεκτροστατικά δυναμικά και ροές ιδανικών ρευστών. Οι ισοδυναμικές και οι γραμμές ροής ενός μιγαδικού δυναμικού τέμνονται κάθετα.
+- Ιδιότητα μέσης τιμής και αρχή μεγίστου: μια αρμονική συνάρτηση παίρνει τις ακραίες τιμές της στο σύνορο.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz15 = [
+  {q: "Ποια από τις παρακάτω είναι αρμονική;",
+   opts: ["x<sup>2</sup> + y<sup>2</sup>", "x<sup>2</sup> − y<sup>2</sup>", "x<sup>3</sup>", "e<sup>x</sup>"], ans: 1,
+   why: "Για x<sup>2</sup> − y<sup>2</sup> = Re(z<sup>2</sup>) είναι u<sub>xx</sub> + u<sub>yy</sub> = 2 − 2 = 0. Οι άλλες έχουν λαπλασιανή 4, 6x και e<sup>x</sup>."},
+  {q: "Για ποιο k η u = x<sup>3</sup> − kxy<sup>2</sup> + 12xy − 12x είναι πραγματικό μέρος ολόμορφης συνάρτησης;",
+   opts: ["k = 1", "k = 3", "k = 6", "Για κάθε k"], ans: 1,
+   why: "Πρέπει Δu = 6x − 2kx = 0 για κάθε x, άρα k = 3. Τότε u = Re(z<sup>3</sup> − 6iz<sup>2</sup> − 12z)."},
+  {q: "Γιατί η ln|z| δεν έχει συνεχή αρμονική συζυγή σε όλο το ℂ \\ {0};",
+   opts: ["Γιατί δεν είναι αρμονική", "Γιατί η συζυγής θα ήταν το όρισμα, που αυξάνεται κατά 2π σε κάθε γύρο γύρω από το 0", "Γιατί δεν ορίζεται στο 1", "Έχει, είναι η Arg z"], ans: 1,
+   why: "Το ℂ \\ {0} έχει μια «τρύπα» και δεν είναι απλά συνεκτικό. Η Arg z είναι συζυγής μόνο στο ℂ \\ (−∞, 0]."},
+  {q: "Πώς τέμνονται οι ισοδυναμικές φ = σταθ. και οι γραμμές ροής ψ = σταθ. ενός μιγαδικού δυναμικού;",
+   opts: ["Δεν τέμνονται ποτέ", "Κάθετα, εκτός από τα σημεία όπου Φ′ = 0", "Υπό γωνία 45°", "Εφάπτονται"], ans: 1,
+   why: "Από τις Cauchy–Riemann, ∇φ · ∇ψ = 0. Στα σημεία με Φ′ = 0 οι κλίσεις μηδενίζονται και η γωνία δεν ορίζεται."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup>, <sub> στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz15.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz15.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Ποια από τις παρακάτω είναι ολόμορφη; Γράψτε την ως συνάρτηση του $z$.
+
+$$
+\begin{aligned}
+f(x + iy) &= (-2x^2 - 10xy + 6x + 2y^2 + 15y) + i(5x^2 - 4xy - 15x - 5y^2 + 6y), \\
+g(x + iy) &= (x - 2y) + i(-2x - y).
+\end{aligned}
+$$
+
+**3.** Δίνεται $u = e^x(x\cos y - y\sin y)$. Βρείτε την ολόμορφη $f = u + iv$ με $f(0) = 0$.
+
+**4.** Δείξτε ότι η $u = -5x^4y + 10x^2y^3 - y^5$ είναι αρμονική και βρείτε την αρμονική συζυγή $v$ με $v(1, 0) = 2$.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. Για την $f$: $u_x = -4x - 10y + 6 = v_y$ και $u_y = -10x + 4y + 15 = -v_x$, άρα ολόμορφη. Ψάχνουμε $f = az^2 + bz$. Από τους όρους δεύτερου βαθμού, $a = -2 + 5i$, και από τους πρώτου βαθμού, $b = 6 - 15i$. Άρα $f(z) = (-2 + 5i)z^2 + (6 - 15i)z$. Για τη $g$: $u_x = 1$ αλλά $v_y = -1$, άρα δεν είναι ολόμορφη. Είναι η $g = (1 - 2i)\bar z$.
+3. Είναι
+
+   $$
+   \begin{aligned}
+   u_x - iu_y &= e^x\big[(x + 1)\cos y - y\sin y\big] \\
+   &\quad + i e^x\big[x\sin y + \sin y + y\cos y\big].
+   \end{aligned}
+   $$
+
+   Για $y = 0$, $x = z$: $f'(z) = (z + 1)e^z$, άρα $f(z) = z e^z + c$. Από $f(0) = 0$ είναι $c = 0$: $f(z) = z e^z$ και $v = e^x(x\sin y + y\cos y)$.
+4. Είναι $u_{xx} = -60x^2y + 20y^3$ και $u_{yy} = 60x^2y - 20y^3$, με άθροισμα $0$. Παρατηρούμε ότι $u = -\operatorname{Im}(z^5) = \operatorname{Re}(iz^5)$. Άρα $f = iz^5 + ic$ και
+
+   $$
+   v = \operatorname{Re}(z^5) + c = x^5 - 10x^3y^2 + 5xy^4 + c .
+   $$
+
+   Από $v(1, 0) = 1 + c = 2$ είναι $c = 1$.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Σύμμορφες απεικονίσεις: η γεωμετρική σημασία του f′(z₀).*
+
+```{ojs}
+//| echo: false
+// μιγαδικά δυναμικά: f, μέγιστο άλμα ανά κελί (για να μη σχεδιάζεται η τομή), σημάδια και σχόλια
+pots15 = ({
+  "z (ομοιόμορφη ροή)": {f: z => z, jump: 1e9, note: "Ομοιόμορφη ροή προς τα δεξιά: ισοδυναμικές κατακόρυφες, γραμμές ροής οριζόντιες."},
+  "z² (ροή σε γωνία)": {f: z => cmul(z, z), jump: 1e9, marks: [[0, 0, "Φ′ = 0"]], note: "Οι γραμμές ροής ψ = 2xy είναι υπερβολές: η ροή μέσα σε μια ορθή γωνία, π.χ. στη γωνία ενός δωματίου. Στο 0 η ταχύτητα μηδενίζεται και η καθετότητα χάνεται."},
+  "z + 1/z (ροή γύρω από κύλινδρο)": {f: z => cadd(z, cdiv(C(1, 0), z)), jump: 1e9, obstacle: 1, marks: [[1, 0, "Φ′ = 0"], [-1, 0, "Φ′ = 0"]], range: {re: [-4.5, 4.5], im: [-2.6, 2.6]}, note: "Ομοιόμορφη ροή που παρακάμπτει τον κύλινδρο |z| = 1: ο μοναδιαίος κύκλος είναι γραμμή ροής (ψ = 0). Στα ±1 η ταχύτητα μηδενίζεται (σημεία ανακοπής)."},
+  "Log z (πηγή)": {f: z => C(Math.log(cabs(z)), Math.atan2(z.im, z.re)), jump: 3, marks: [[0, 0, "πηγή"]], range: {re: [-2.3, 1], im: [-Math.PI, Math.PI]}, note: "Ρευστό που αναβλύζει από το 0: γραμμές ροής ημιευθείες, ισοδυναμικές κύκλοι. Στον αρνητικό ημιάξονα το ψ = Arg z πηδάει κατά 2π, αλλά οι γραμμές ροής δεν επηρεάζονται."},
+  "i Log z (δίνη)": {f: z => C(-Math.atan2(z.im, z.re), Math.log(cabs(z))), jump: 3, marks: [[0, 0, "δίνη"]], range: {re: [-Math.PI, Math.PI], im: [-2.3, 1]}, note: "Οι ρόλοι αντιστρέφονται: γραμμές ροής κύκλοι, ισοδυναμικές ημιευθείες. Το ρευστό περιστρέφεται γύρω από το 0."},
+  "Log((z − 1)/(z + 1)) (πηγή και καταβόθρα)": {f: z => { const w = cdiv(csub(z, C(1, 0)), cadd(z, C(1, 0))); return C(Math.log(cabs(w)), Math.atan2(w.im, w.re)); }, jump: 3, marks: [[1, 0, "πηγή"], [-1, 0, "καταβόθρα"]], range: {re: [-2.5, 2.5], im: [-Math.PI, Math.PI]}, note: "Ρευστό που βγαίνει από το 1 και καταλήγει στο −1. Οι γραμμές ροής είναι τόξα κύκλων από το ένα σημείο στο άλλο, όπως οι γραμμές του ηλεκτρικού πεδίου ενός διπόλου."}
+})
+// πράξεις με μιγαδικούς ως αντικείμενα {re, im}
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

@@ -193,6 +193,17 @@ thumbs[["unreasonable-effectiveness"]] <- function() {
   lines(-0.2 + 4.3 * tt / 14, -1.7 * exp(-0.18 * tt), col = a(col["blue"], 0.4), lwd = 3, lty = 2)
 }
 
+thumbs[["harmonic-functions"]] <- function() {
+  # ροή γύρω από κύλινδρο: γραμμές ροής Im(z + 1/z) και ισοδυναμικές Re(z + 1/z)
+  par(mar = c(0, 0, 0, 0)); plot.new(); plot.window(c(-3, 3), c(-2, 2), xaxs = "i", yaxs = "i")
+  x <- seq(-3, 3, length.out = 361); y <- seq(-2, 2, length.out = 241)
+  z <- outer(x, y, function(x, y) complex(real = x, imaginary = y)); w <- z + 1 / z
+  w[Mod(z) < 1] <- NA
+  contour(x, y, Re(w), levels = seq(-5, 5, by = 0.5), drawlabels = FALSE, add = TRUE, col = col["blue"], lwd = 3)
+  contour(x, y, Im(w), levels = seq(-2.4, 2.4, by = 0.3), drawlabels = FALSE, add = TRUE, col = col["orange"], lwd = 3)
+  symbols(0, 0, circles = 1, inches = FALSE, add = TRUE, bg = "#e8e6ef", fg = a(ink, 0.4), lwd = 3)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))
