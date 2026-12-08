@@ -1,0 +1,277 @@
+---
+title: "Σύμμορφες απεικονίσεις: η γεωμετρική σημασία του f′(z₀)"
+description: "Μια ολόμορφη συνάρτηση με f′(z₀) ≠ 0 στρέφει όλες τις εφαπτόμενες στο z₀ κατά την ίδια γωνία, Arg f′(z₀), άρα διατηρεί τις γωνίες ανάμεσα σε καμπύλες. Καμπύλες και εφαπτόμενες στο ℂ, σύμμορφες απεικονίσεις, τι γίνεται όταν f′(z₀) = 0, και ένα διαδραστικό όπου μετράτε γωνίες πριν και μετά."
+date: 2027-02-11
+image: thumbnail.png
+categories: [Μιγαδικές συναρτήσεις, Γεωμετρία, R, Διαδραστικό]
+keywords: [σύμμορφη απεικόνιση, conformal mapping, διατήρηση γωνιών, παραμετρική καμπύλη, λεία καμπύλη, εφαπτομένη, κανόνας αλυσίδας, κρίσιμο σημείο, z², eᶻ]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+```
+
+Στο [άρθρο για τις εξισώσεις Cauchy–Riemann](../cauchy-riemann/index.qmd) είδαμε ότι κοντά σε ένα σημείο $z_0$ μια ολόμορφη συνάρτηση συμπεριφέρεται σαν τον πολλαπλασιασμό με $f'(z_0)$: στρίβει και μεγεθύνει. Στις [εικόνες πλεγμάτων](../visualizing-complex-functions/index.qmd) και στις [ροές](../harmonic-functions/index.qmd) είδαμε ότι κάθετες καμπύλες παραμένουν κάθετες. Σε αυτό το άρθρο κάνουμε αυτή την παρατήρηση ακριβή.
+
+## Καμπύλες στο ℂ
+
+Μια **καμπύλη** στο μιγαδικό επίπεδο περιγράφεται από μια παραμετρική εξίσωση
+
+$$
+\gamma: \quad z(t) = x(t) + i y(t), \qquad a \le t \le b .
+$$
+
+Είναι μια μιγαδική συνάρτηση μιας **πραγματικής** μεταβλητής. Η παράγωγός της υπολογίζεται μέρος-μέρος, $z'(t) = x'(t) + i y'(t)$, όπως στο ℝ. Τρία βασικά παραδείγματα:
+
+- ο κύκλος $|z - z_0| = r$: $z(t) = z_0 + r e^{it}$, $0 \le t \le 2\pi$, διαγραμμένος αριστερόστροφα (με τη «θετική» φορά),
+- το ευθύγραμμο τμήμα από το $z_0$ στο $z_1$: $z(t) = z_0 + t(z_1 - z_0)$, $0 \le t \le 1$,
+- το γράφημα μιας $y = g(x)$: $z(t) = t + i g(t)$.
+
+Η ίδια καμπύλη έχει πολλές παραμετροποιήσεις. Για παράδειγμα, ο μοναδιαίος κύκλος είναι και ο $z(t) = e^{2\pi i t}$, $0 \le t \le 1$.
+
+Η καμπύλη λέγεται **λεία** αν η $z'(t)$ είναι συνεχής και **δεν μηδενίζεται**. Τότε σε κάθε σημείο $z(t_0)$ υπάρχει εφαπτομένη, με κατεύθυνση το διάνυσμα $z'(t_0)$:
+
+$$
+\varepsilon: \quad z(t_0) + \lambda\, z'(t_0), \qquad \lambda \in \mathbb{R} .
+$$
+
+Αν σκεφτόμαστε το $t$ ως χρόνο, το $z'(t)$ είναι η **ταχύτητα** ενός σημείου που κινείται πάνω στην καμπύλη, και η γωνία $\arg z'(t_0)$ είναι η κατεύθυνση της κίνησης.
+
+Η προϋπόθεση $z'(t) \neq 0$ είναι ουσιαστική. Η $z(t) = t^2 + it^3$ έχει $z'(0) = 0$, και πράγματι στο $0$ σχηματίζει μια «μύτη» χωρίς καλά ορισμένη εφαπτομένη.
+
+## Τι κάνει η f στις εφαπτόμενες
+
+Έστω $f$ ολόμορφη και $\gamma$ λεία καμπύλη με $z(t_0) = z_0$. Η εικόνα της είναι η καμπύλη $w(t) = f(z(t))$. Ο κανόνας της αλυσίδας ισχύει και εδώ:
+
+$$
+w'(t_0) = f'(z_0)\, z'(t_0) .
+$$
+
+Αν $f'(z_0) = \rho e^{i\varphi} \neq 0$, ο πολλαπλασιασμός με το $f'(z_0)$ **στρέφει** την εφαπτομένη κατά $\varphi = \operatorname{Arg} f'(z_0)$ και **μεγεθύνει** την ταχύτητα κατά $\rho = |f'(z_0)|$:
+
+$$
+\arg w'(t_0) = \arg z'(t_0) + \operatorname{Arg} f'(z_0), \qquad |w'(t_0)| = |f'(z_0)|\,|z'(t_0)| .
+$$
+
+Το σημαντικό είναι ότι η στροφή $\varphi$ εξαρτάται **μόνο από το σημείο** $z_0$, όχι από την καμπύλη. Όλες οι καμπύλες που περνούν από το $z_0$ στρέφονται κατά την ίδια γωνία.
+
+## Διατήρηση των γωνιών
+
+Δύο λείες καμπύλες $\gamma_1$, $\gamma_2$ περνούν από το $z_0$ με εφαπτόμενες σε γωνίες $\theta_1$ και $\theta_2$. Η **γωνία τομής** τους είναι $\omega = \theta_2 - \theta_1$. Μετά την απεικόνιση, οι εφαπτόμενες των εικόνων έχουν γωνίες $\theta_1 + \varphi$ και $\theta_2 + \varphi$, άρα
+
+$$
+\omega' = (\theta_2 + \varphi) - (\theta_1 + \varphi) = \theta_2 - \theta_1 = \omega .
+$$
+
+Η γωνία διατηρείται, και κατά **μέτρο** και κατά **προσανατολισμό**: αν η $\gamma_2$ βρίσκεται αριστερόστροφα από την $\gamma_1$, το ίδιο ισχύει και για τις εικόνες τους.
+
+> Μια ολόμορφη συνάρτηση $f$ λέγεται **σύμμορφη απεικόνιση** (*conformal mapping*) σε ένα ανοικτό σύνολο $D$ αν $f'(z) \neq 0$ για κάθε $z \in D$. Μια σύμμορφη απεικόνιση διατηρεί τις γωνίες τομής ανάμεσα σε λείες καμπύλες.
+
+Παραδείγματα:
+
+- Η $e^z$ είναι σύμμορφη σε όλο το ℂ, γιατί $(e^z)' = e^z \neq 0$.
+- Η $z^2$ είναι σύμμορφη στο $\mathbb{C}^*$, γιατί $(z^2)' = 2z$ μηδενίζεται μόνο στο $0$.
+- Η $\sin z$ είναι σύμμορφη εκτός από τα σημεία όπου $\cos z = 0$, δηλαδή τα $\pi/2 + \kappa\pi$.
+- Κάθε μετασχηματισμός Möbius $(az + b)/(cz + d)$ με $ad - bc \neq 0$ είναι σύμμορφος στο πεδίο ορισμού του, γιατί η παράγωγός του είναι $(ad - bc)/(cz + d)^2 \neq 0$. Θα τους δούμε στο επόμενο άρθρο.
+
+Η αντίθετη περίπτωση: η $\bar z$ διατηρεί το μέτρο των γωνιών, αλλά **αντιστρέφει** τον προσανατολισμό, γιατί είναι κατοπτρισμός. Δεν είναι σύμμορφη με την έννοια του ορισμού.
+
+## Όταν f′(z₀) = 0
+
+Στα σημεία όπου $f'(z_0) = 0$ οι γωνίες **δεν** διατηρούνται. Για την $f(z) = z^2$ στο $0$: μια ημιευθεία με γωνία $\theta$ πηγαίνει στην ημιευθεία με γωνία $2\theta$. Δύο ημιευθείες σε γωνία $90°$ γίνονται ημιευθείες σε γωνία $180°$, δηλαδή μια ευθεία. Γενικότερα, αν η $f'$ έχει ρίζα τάξης $m - 1$ στο $z_0$, οι γωνίες στο $z_0$ **πολλαπλασιάζονται** επί $m$. Για τη $z^3$ στο $0$ τριπλασιάζονται.
+
+## Δοκιμάστε το: γωνίες πριν και μετά
+
+Δύο ευθείες περνούν από το σημείο $z_0$, με κατευθύνσεις $\theta_1$ και $\theta_2$. Αριστερά βλέπετε τις ευθείες και έναν μικρό κύκλο γύρω από το $z_0$. Δεξιά βλέπετε τις εικόνες τους μέσω της $f$, γύρω από το $f(z_0)$. Ο πίνακας συγκρίνει τη γωνία τομής πριν και μετά.
+
+Δοκιμάστε την $z^2$ στο $z_0 = 0$, όπου η γωνία διπλασιάζεται, και την $\bar z$, όπου η γωνία αλλάζει πρόσημο.
+
+::: {.ix-panel}
+::: {.ix-title}
+Γωνία τομής δύο καμπυλών πριν και μετά την απεικόνιση
+:::
+
+```{ojs}
+//| echo: false
+viewof f16 = Inputs.select(["z²", "z³", "eᶻ", "sin z", "1/z", "z + 1/z", "z̄"], {label: "Συνάρτηση", value: "z²"})
+viewof x16 = Inputs.range([-2, 2], {step: 0.05, value: 1, label: "Re z₀"})
+viewof y16 = Inputs.range([-2, 2], {step: 0.05, value: 0.5, label: "Im z₀"})
+viewof a16 = Inputs.range([-180, 180], {step: 5, value: 0, label: "θ₁ (°)"})
+viewof b16 = Inputs.range([-180, 180], {step: 5, value: 60, label: "θ₂ (°)"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = fns16[f16], z0 = C(x16, y16), w0 = F(z0), t1 = a16 * Math.PI / 180, t2 = b16 * Math.PI / 180;
+  if (!isFinite(w0.re) || !isFinite(w0.im)) return html`<div class="ix-note">Η συνάρτηση δεν ορίζεται στο z₀ = ${cfmt(z0, 2)}. Διαλέξτε άλλο σημείο.</div>`;
+  const L = 0.6, M = 120, cols = ["#4e79a7", "#f28e2b"];
+  const seg = t => d3.range(M + 1).map(j => cadd(z0, cpolar(L * (j / M), t)));   // ημιευθεία από το z0
+  const S = 300, c = S / 2;
+  // επίπεδο του z, γύρω από το z0
+  const sz = (c - 10) / (L * 1.1), Xz = z => c + sz * (z.re - z0.re), Yz = z => c - sz * (z.im - z0.im);
+  const g1 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g1.append("circle").attr("cx", c).attr("cy", c).attr("r", sz * 0.3).attr("fill", "none").attr("stroke", "#b07aa1").attr("stroke-dasharray", "4,3");
+  [t1, t2].forEach((t, i) => g1.append("path").attr("d", d3.line().x(Xz).y(Yz)(seg(t))).attr("stroke", cols[i]).attr("stroke-width", 3.5).attr("fill", "none"));
+  const arc = (g, X, Y, cen, r, a, b, col) => { const n = 40, pts = d3.range(n + 1).map(j => cadd(cen, cpolar(r, a + (b - a) * j / n))); g.append("path").attr("d", d3.line().x(X).y(Y)(pts)).attr("stroke", col).attr("stroke-width", 2).attr("fill", "none"); };
+  arc(g1, Xz, Yz, z0, 0.18, t1, t2, "#333");
+  g1.append("circle").attr("cx", c).attr("cy", c).attr("r", 5).attr("fill", "#333");
+  g1.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("γύρω από το z₀");
+  // επίπεδο του w: εικόνες των ημιευθειών και του κύκλου
+  const im1 = seg(t1).map(F), im2 = seg(t2).map(F), circ = d3.range(121).map(j => F(cadd(z0, cpolar(0.3, 2 * Math.PI * j / 120))));
+  const ok = w => isFinite(w.re) && isFinite(w.im);
+  const ext = Math.max(0.2, ...im1.concat(im2, circ).filter(ok).map(w => Math.max(Math.abs(w.re - w0.re), Math.abs(w.im - w0.im))));
+  const sw = (c - 10) / (1.1 * ext), Xw = w => c + sw * (w.re - w0.re), Yw = w => c - sw * (w.im - w0.im);
+  const g2 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g2.append("path").attr("d", d3.line().x(Xw).y(Yw)(circ.filter(ok))).attr("stroke", "#b07aa1").attr("stroke-dasharray", "4,3").attr("fill", "none");
+  [im1, im2].forEach((p, i) => g2.append("path").attr("d", d3.line().x(Xw).y(Yw)(p.filter(ok))).attr("stroke", cols[i]).attr("stroke-width", 3.5).attr("fill", "none"));
+  // κατευθύνσεις των εικόνων κοντά στο w0 (αριθμητικά)
+  const dir = t => { const h = 1e-5, w = csub(F(cadd(z0, cpolar(h, t))), w0); return Math.atan2(w.im, w.re); };
+  const p1 = dir(t1), p2 = dir(t2);
+  const wrap = a => { let x = a; while (x > Math.PI) x -= 2 * Math.PI; while (x <= -Math.PI) x += 2 * Math.PI; return x; };
+  const before = wrap(t2 - t1), after = wrap(p2 - p1);
+  arc(g2, Xw, Yw, w0, 0.18 * ext, p1, p1 + after, "#333");
+  g2.append("circle").attr("cx", c).attr("cy", c).attr("r", 5).attr("fill", "#333");
+  g2.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text(`γύρω από το f(z₀) = ${cfmt(w0, 2)}`);
+  // παράγωγος
+  const e = 1e-6, d = cdiv(csub(F(cadd(z0, C(e, 0))), F(csub(z0, C(e, 0)))), C(2 * e, 0)), dm = cabs(d);
+  const deg = x => cfmt(C(Math.round(x * 180 / Math.PI), 0), 0) + "°";
+  const same = Math.abs(wrap(after - before)) < 0.02;
+  const msg = f16 === "z̄" ? "Η z̄ δεν είναι ολόμορφη: κρατά το μέτρο της γωνίας αλλά αλλάζει το πρόσημό της (κατοπτρισμός)."
+    : dm < 1e-4 ? "Εδώ f′(z₀) = 0: η απεικόνιση δεν είναι σύμμορφη και η γωνία δεν διατηρείται."
+    : same ? `Η γωνία διατηρείται. Και οι δύο εφαπτόμενες στράφηκαν κατά Arg f′(z₀) = ${deg(Math.atan2(d.im, d.re))}, και ο μικρός κύκλος έγινε σχεδόν κύκλος.` : "Η γωνία φαίνεται να αλλάζει: το z₀ είναι πολύ κοντά σε σημείο με f′ = 0.";
+  return html`<div class="ix-row"><div style="flex:0 1 300px">${g1.node()}</div><div style="flex:0 1 300px">${g2.node()}</div></div>
+    <table class="ix-tbl"><tr><td>γωνία τομής πριν</td><td><b>${deg(before)}</b></td></tr>
+      <tr><td>γωνία τομής μετά</td><td><b>${deg(after)}</b></td></tr>
+      <tr><td>f′(z₀)</td><td>${f16 === "z̄" ? "δεν υπάρχει" : cfmt(d, 3)}</td></tr></table>
+    <div class="ix-note">${msg}</div>`;
+}
+```
+:::
+
+## Επαλήθευση σε R
+
+Υπολογίζουμε τη γωνία τομής των εικόνων δύο ευθειών για την $e^z$ σε ένα σημείο, και για τη $z^2$ στο $0$:
+
+```{r}
+#| label: angles
+angle_after <- function(f, z0, t1, t2, h = 1e-6) {
+  d1 <- f(z0 + h * exp(1i * t1)) - f(z0)
+  d2 <- f(z0 + h * exp(1i * t2)) - f(z0)
+  a <- Arg(d2 / d1)                       # γωνία από την πρώτη στη δεύτερη εικόνα
+  round(a * 180 / pi, 3)
+}
+t1 <- 0; t2 <- 50 * pi / 180               # γωνία τομής 50°
+c(exp_at_1_plus_i = angle_after(exp, 1 + 1i, t1, t2),
+  sq_at_1         = angle_after(function(z) z^2, 1 + 0i, t1, t2),
+  sq_at_0         = angle_after(function(z) z^2, 0 + 0i, t1, t2),
+  cube_at_0       = angle_after(function(z) z^3, 0 + 0i, t1, t2),
+  conj_at_1       = angle_after(Conj, 1 + 0i, t1, t2))
+```
+
+Οι $e^z$ και $z^2$ (στο $1$) διατηρούν τη γωνία των $50°$. Στο $0$, όπου η παράγωγος μηδενίζεται, η $z^2$ τη διπλασιάζει και η $z^3$ την τριπλασιάζει. Η $\bar z$ την κάνει $-50°$.
+
+## Σύνοψη
+
+- Μια καμπύλη είναι μια συνάρτηση $z(t) = x(t) + iy(t)$. Αν είναι λεία ($z' \neq 0$), η εφαπτομένη στο $z(t_0)$ έχει κατεύθυνση $z'(t_0)$.
+- Από τον κανόνα της αλυσίδας, $w'(t_0) = f'(z_0)\, z'(t_0)$: η $f$ στρέφει κάθε εφαπτομένη στο $z_0$ κατά $\operatorname{Arg} f'(z_0)$ και τη μεγεθύνει κατά $|f'(z_0)|$.
+- Μια ολόμορφη $f$ με $f' \neq 0$ είναι **σύμμορφη**: διατηρεί τις γωνίες κατά μέτρο και προσανατολισμό.
+- Όπου $f'(z_0) = 0$ οι γωνίες πολλαπλασιάζονται. Η $\bar z$ αντιστρέφει τον προσανατολισμό.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz16 = [
+  {q: "Κατά πόσο στρέφει η f την εφαπτομένη μιας καμπύλης στο z<sub>0</sub>, αν f′(z<sub>0</sub>) ≠ 0;",
+   opts: ["Κατά Arg f′(z<sub>0</sub>), για κάθε καμπύλη", "Εξαρτάται από την καμπύλη", "Κατά |f′(z<sub>0</sub>)|", "Δεν τη στρέφει"], ans: 0,
+   why: "Από w′(t<sub>0</sub>) = f′(z<sub>0</sub>) z′(t<sub>0</sub>), το όρισμα αυξάνεται κατά Arg f′(z<sub>0</sub>), ανεξάρτητα από την καμπύλη. Γι' αυτό οι γωνίες διατηρούνται."},
+  {q: "Πού δεν είναι σύμμορφη η sin z;",
+   opts: ["Στα κπ", "Στα π/2 + κπ", "Πουθενά, είναι σύμμορφη παντού", "Στον φανταστικό άξονα"], ans: 1,
+   why: "(sin z)′ = cos z, που μηδενίζεται στα π/2 + κπ. Στα κπ η sin z μηδενίζεται, αλλά η παράγωγός της όχι."},
+  {q: "Δύο ημιευθείες από το 0 σχηματίζουν γωνία 40°. Τι γωνία σχηματίζουν οι εικόνες τους μέσω της z<sup>3</sup>;",
+   opts: ["40°", "80°", "120°", "13,3°"], ans: 2,
+   why: "Η z<sup>3</sup> στέλνει την ημιευθεία με γωνία θ σε αυτή με γωνία 3θ. Στο 0 η παράγωγος μηδενίζεται και οι γωνίες τριπλασιάζονται."},
+  {q: "Τι κάνει η z̄ στις γωνίες;",
+   opts: ["Τις διατηρεί πλήρως", "Κρατά το μέτρο τους αλλά αντιστρέφει τον προσανατολισμό", "Τις διπλασιάζει", "Τις μηδενίζει"], ans: 1,
+   why: "Η z̄ είναι κατοπτρισμός ως προς τον πραγματικό άξονα: η γωνία θ γίνεται −θ."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup>, <sub> στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz16.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz16.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Βρείτε μια παραμετρική εξίσωση για το τόξο του κύκλου $|z| = 2$ από το $2$ στο $2i$ (αριστερόστροφα), και για το ευθύγραμμο τμήμα από το $-1 - i$ στο $1 + i$.
+
+**3.** Ποιες από τις καμπύλες $z_1(t) = e^{2it}$, $z_2(t) = t^2 + it^3$, $z_3(t) = t + i|t|$, $t \in \mathbb{R}$, είναι λείες; Πού αποτυγχάνουν;
+
+**4.** Οι ευθείες $\operatorname{Re} z = 1$ και $\operatorname{Im} z = 1$ τέμνονται κάθετα στο $1 + i$. Βρείτε τις εικόνες τους μέσω της $z^2$ και ελέγξτε ότι τέμνονται κάθετα στο $(1 + i)^2 = 2i$.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. Τόξο: $z(t) = 2e^{it}$, $0 \le t \le \pi/2$. Τμήμα: $z(t) = (-1 - i) + t(2 + 2i)$, $0 \le t \le 1$.
+3. Η $z_1$ είναι λεία: $z_1'(t) = 2ie^{2it}$, με μέτρο $2$. Η $z_2$ έχει $z_2'(t) = 2t + 3it^2$, που μηδενίζεται στο $t = 0$: εκεί έχει «μύτη». Η $z_3$ δεν είναι παραγωγίσιμη στο $t = 0$: η κλίση αλλάζει απότομα από $-1$ σε $+1$, άρα σχηματίζει γωνία.
+4. Για $z = 1 + iy$: $z^2 = 1 - y^2 + 2iy$, δηλαδή η παραβολή $u = 1 - v^2/4$. Για $z = x + i$: $z^2 = x^2 - 1 + 2ix$, δηλαδή η παραβολή $u = v^2/4 - 1$. Στο $2i$ ($v = 2$) οι κλίσεις $du/dv$ είναι $-1$ και $+1$, άρα οι εφαπτόμενες τέμνονται κάθετα. Αυτό αναμέναμε, αφού $(z^2)' = 2z \neq 0$ στο $1 + i$.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Μετασχηματισμοί Möbius: ευθείες και κύκλοι.*
+
+```{ojs}
+//| echo: false
+// συναρτήσεις του διαδραστικού
+fns16 = ({
+  "z²": z => cmul(z, z),
+  "z³": z => cmul(z, cmul(z, z)),
+  "eᶻ": z => cpolar(Math.exp(z.re), z.im),
+  "sin z": z => C(Math.sin(z.re) * Math.cosh(z.im), Math.cos(z.re) * Math.sinh(z.im)),
+  "1/z": z => cdiv(C(1, 0), z),
+  "z + 1/z": z => cadd(z, cdiv(C(1, 0), z)),
+  "z̄": z => C(z.re, -z.im)
+})
+// πράξεις με μιγαδικούς ως αντικείμενα {re, im}
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

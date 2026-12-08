@@ -1,0 +1,277 @@
+---
+title: "Conformal maps: the geometric meaning of f′(z₀)"
+description: "A holomorphic function with f′(z₀) ≠ 0 rotates every tangent at z₀ by the same angle, Arg f′(z₀), so it preserves the angles between curves. Curves and tangents in ℂ, conformal maps, what happens when f′(z₀) = 0, and an interactive where you measure angles before and after."
+date: 2027-02-11
+image: thumbnail.png
+categories: [Complex functions, Geometry, R, Interactive]
+keywords: [conformal map, conformal mapping, angle preservation, parametric curve, smooth curve, tangent, chain rule, critical point, z², eᶻ]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d), fixed = TRUE)
+```
+
+In the [post on the Cauchy–Riemann equations](../cauchy-riemann/index.qmd) we saw that near a point $z_0$ a holomorphic function behaves like multiplication by $f'(z_0)$: it rotates and scales. In the [images of grids](../visualizing-complex-functions/index.qmd) and in the [flows](../harmonic-functions/index.qmd) we saw that perpendicular curves stay perpendicular. In this post we make this observation precise.
+
+## Curves in ℂ
+
+A **curve** in the complex plane is described by a parametric equation
+
+$$
+\gamma: \quad z(t) = x(t) + i y(t), \qquad a \le t \le b .
+$$
+
+It is a complex function of a **real** variable. Its derivative is computed part by part, $z'(t) = x'(t) + i y'(t)$, as in ℝ. Three basic examples:
+
+- the circle $|z - z_0| = r$: $z(t) = z_0 + r e^{it}$, $0 \le t \le 2\pi$, traversed anticlockwise (in the “positive” direction),
+- the segment from $z_0$ to $z_1$: $z(t) = z_0 + t(z_1 - z_0)$, $0 \le t \le 1$,
+- the graph of $y = g(x)$: $z(t) = t + i g(t)$.
+
+The same curve has many parametrizations. For example, the unit circle is also $z(t) = e^{2\pi i t}$, $0 \le t \le 1$.
+
+The curve is called **smooth** if $z'(t)$ is continuous and **never zero**. Then at every point $z(t_0)$ there is a tangent line, with direction the vector $z'(t_0)$:
+
+$$
+\varepsilon: \quad z(t_0) + \lambda\, z'(t_0), \qquad \lambda \in \mathbb{R} .
+$$
+
+If we think of $t$ as time, $z'(t)$ is the **velocity** of a point moving along the curve, and the angle $\arg z'(t_0)$ is the direction of motion.
+
+The condition $z'(t) \neq 0$ matters. $z(t) = t^2 + it^3$ has $z'(0) = 0$, and indeed at $0$ it forms a cusp with no well-defined tangent.
+
+## What f does to tangents
+
+Let $f$ be holomorphic and $\gamma$ a smooth curve with $z(t_0) = z_0$. Its image is the curve $w(t) = f(z(t))$. The chain rule holds here too:
+
+$$
+w'(t_0) = f'(z_0)\, z'(t_0) .
+$$
+
+If $f'(z_0) = \rho e^{i\varphi} \neq 0$, multiplication by $f'(z_0)$ **rotates** the tangent by $\varphi = \operatorname{Arg} f'(z_0)$ and **scales** the velocity by $\rho = |f'(z_0)|$:
+
+$$
+\arg w'(t_0) = \arg z'(t_0) + \operatorname{Arg} f'(z_0), \qquad |w'(t_0)| = |f'(z_0)|\,|z'(t_0)| .
+$$
+
+The key point is that the rotation $\varphi$ depends **only on the point** $z_0$, not on the curve. All curves through $z_0$ are rotated by the same angle.
+
+## Preservation of angles
+
+Two smooth curves $\gamma_1$, $\gamma_2$ pass through $z_0$ with tangents at angles $\theta_1$ and $\theta_2$. Their **angle of intersection** is $\omega = \theta_2 - \theta_1$. After the map, the tangents of the images have angles $\theta_1 + \varphi$ and $\theta_2 + \varphi$, so
+
+$$
+\omega' = (\theta_2 + \varphi) - (\theta_1 + \varphi) = \theta_2 - \theta_1 = \omega .
+$$
+
+The angle is preserved, both in **size** and in **orientation**: if $\gamma_2$ lies anticlockwise from $\gamma_1$, the same holds for their images.
+
+> A holomorphic function $f$ is called a **conformal map** on an open set $D$ if $f'(z) \neq 0$ for every $z \in D$. A conformal map preserves the angles of intersection between smooth curves.
+
+Examples:
+
+- $e^z$ is conformal on all of ℂ, since $(e^z)' = e^z \neq 0$.
+- $z^2$ is conformal on $\mathbb{C}^*$, since $(z^2)' = 2z$ vanishes only at $0$.
+- $\sin z$ is conformal except at the points where $\cos z = 0$, i.e. $\pi/2 + k\pi$.
+- Every Möbius transformation $(az + b)/(cz + d)$ with $ad - bc \neq 0$ is conformal on its domain, since its derivative is $(ad - bc)/(cz + d)^2 \neq 0$. We will meet them in the next post.
+
+The opposite case: $\bar z$ preserves the size of angles but **reverses** orientation, because it is a reflection. It is not conformal in the sense of the definition.
+
+## When f′(z₀) = 0
+
+At points where $f'(z_0) = 0$ angles are **not** preserved. For $f(z) = z^2$ at $0$: a ray at angle $\theta$ goes to the ray at angle $2\theta$. Two rays at $90°$ become rays at $180°$, i.e. a line. More generally, if $f'$ has a zero of order $m - 1$ at $z_0$, angles at $z_0$ are **multiplied** by $m$. For $z^3$ at $0$ they are tripled.
+
+## Try it: angles before and after
+
+Two lines pass through the point $z_0$, with directions $\theta_1$ and $\theta_2$. On the left you see the lines and a small circle around $z_0$. On the right you see their images under $f$, around $f(z_0)$. The table compares the angle of intersection before and after.
+
+Try $z^2$ at $z_0 = 0$, where the angle doubles, and $\bar z$, where the angle changes sign.
+
+::: {.ix-panel}
+::: {.ix-title}
+Angle between two curves before and after the map
+:::
+
+```{ojs}
+//| echo: false
+viewof f16 = Inputs.select(["z²", "z³", "eᶻ", "sin z", "1/z", "z + 1/z", "z̄"], {label: "Function", value: "z²"})
+viewof x16 = Inputs.range([-2, 2], {step: 0.05, value: 1, label: "Re z₀"})
+viewof y16 = Inputs.range([-2, 2], {step: 0.05, value: 0.5, label: "Im z₀"})
+viewof a16 = Inputs.range([-180, 180], {step: 5, value: 0, label: "θ₁ (°)"})
+viewof b16 = Inputs.range([-180, 180], {step: 5, value: 60, label: "θ₂ (°)"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = fns16[f16], z0 = C(x16, y16), w0 = F(z0), t1 = a16 * Math.PI / 180, t2 = b16 * Math.PI / 180;
+  if (!isFinite(w0.re) || !isFinite(w0.im)) return html`<div class="ix-note">The function is not defined at z₀ = ${cfmt(z0, 2)}. Choose another point.</div>`;
+  const L = 0.6, M = 120, cols = ["#4e79a7", "#f28e2b"];
+  const seg = t => d3.range(M + 1).map(j => cadd(z0, cpolar(L * (j / M), t)));   // ray from z0
+  const S = 300, c = S / 2;
+  // the z-plane, around z0
+  const sz = (c - 10) / (L * 1.1), Xz = z => c + sz * (z.re - z0.re), Yz = z => c - sz * (z.im - z0.im);
+  const g1 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g1.append("circle").attr("cx", c).attr("cy", c).attr("r", sz * 0.3).attr("fill", "none").attr("stroke", "#b07aa1").attr("stroke-dasharray", "4,3");
+  [t1, t2].forEach((t, i) => g1.append("path").attr("d", d3.line().x(Xz).y(Yz)(seg(t))).attr("stroke", cols[i]).attr("stroke-width", 3.5).attr("fill", "none"));
+  const arc = (g, X, Y, cen, r, a, b, col) => { const n = 40, pts = d3.range(n + 1).map(j => cadd(cen, cpolar(r, a + (b - a) * j / n))); g.append("path").attr("d", d3.line().x(X).y(Y)(pts)).attr("stroke", col).attr("stroke-width", 2).attr("fill", "none"); };
+  arc(g1, Xz, Yz, z0, 0.18, t1, t2, "#333");
+  g1.append("circle").attr("cx", c).attr("cy", c).attr("r", 5).attr("fill", "#333");
+  g1.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text("around z₀");
+  // the w-plane: images of the rays and the circle
+  const im1 = seg(t1).map(F), im2 = seg(t2).map(F), circ = d3.range(121).map(j => F(cadd(z0, cpolar(0.3, 2 * Math.PI * j / 120))));
+  const ok = w => isFinite(w.re) && isFinite(w.im);
+  const ext = Math.max(0.2, ...im1.concat(im2, circ).filter(ok).map(w => Math.max(Math.abs(w.re - w0.re), Math.abs(w.im - w0.im))));
+  const sw = (c - 10) / (1.1 * ext), Xw = w => c + sw * (w.re - w0.re), Yw = w => c - sw * (w.im - w0.im);
+  const g2 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+  g2.append("path").attr("d", d3.line().x(Xw).y(Yw)(circ.filter(ok))).attr("stroke", "#b07aa1").attr("stroke-dasharray", "4,3").attr("fill", "none");
+  [im1, im2].forEach((p, i) => g2.append("path").attr("d", d3.line().x(Xw).y(Yw)(p.filter(ok))).attr("stroke", cols[i]).attr("stroke-width", 3.5).attr("fill", "none"));
+  // directions of the images near w0 (numerically)
+  const dir = t => { const h = 1e-5, w = csub(F(cadd(z0, cpolar(h, t))), w0); return Math.atan2(w.im, w.re); };
+  const p1 = dir(t1), p2 = dir(t2);
+  const wrap = a => { let x = a; while (x > Math.PI) x -= 2 * Math.PI; while (x <= -Math.PI) x += 2 * Math.PI; return x; };
+  const before = wrap(t2 - t1), after = wrap(p2 - p1);
+  arc(g2, Xw, Yw, w0, 0.18 * ext, p1, p1 + after, "#333");
+  g2.append("circle").attr("cx", c).attr("cy", c).attr("r", 5).attr("fill", "#333");
+  g2.append("text").attr("x", 6).attr("y", 14).attr("font-size", 11).attr("fill", "#777").text(`around f(z₀) = ${cfmt(w0, 2)}`);
+  // derivative
+  const e = 1e-6, d = cdiv(csub(F(cadd(z0, C(e, 0))), F(csub(z0, C(e, 0)))), C(2 * e, 0)), dm = cabs(d);
+  const deg = x => cfmt(C(Math.round(x * 180 / Math.PI), 0), 0) + "°";
+  const same = Math.abs(wrap(after - before)) < 0.02;
+  const msg = f16 === "z̄" ? "z̄ is not holomorphic: it keeps the size of the angle but changes its sign (a reflection)."
+    : dm < 1e-4 ? "Here f′(z₀) = 0: the map is not conformal and the angle is not preserved."
+    : same ? `The angle is preserved. Both tangents were rotated by Arg f′(z₀) = ${deg(Math.atan2(d.im, d.re))}, and the small circle became almost a circle.` : "The angle seems to change: z₀ is very close to a point with f′ = 0.";
+  return html`<div class="ix-row"><div style="flex:0 1 300px">${g1.node()}</div><div style="flex:0 1 300px">${g2.node()}</div></div>
+    <table class="ix-tbl"><tr><td>angle before</td><td><b>${deg(before)}</b></td></tr>
+      <tr><td>angle after</td><td><b>${deg(after)}</b></td></tr>
+      <tr><td>f′(z₀)</td><td>${f16 === "z̄" ? "does not exist" : cfmt(d, 3)}</td></tr></table>
+    <div class="ix-note">${msg}</div>`;
+}
+```
+:::
+
+## Checking in R
+
+We compute the angle between the images of two lines for $e^z$ at a point, and for $z^2$ at $0$:
+
+```{r}
+#| label: angles
+angle_after <- function(f, z0, t1, t2, h = 1e-6) {
+  d1 <- f(z0 + h * exp(1i * t1)) - f(z0)
+  d2 <- f(z0 + h * exp(1i * t2)) - f(z0)
+  a <- Arg(d2 / d1)                       # angle from the first image to the second
+  round(a * 180 / pi, 3)
+}
+t1 <- 0; t2 <- 50 * pi / 180               # angle of intersection 50°
+c(exp_at_1_plus_i = angle_after(exp, 1 + 1i, t1, t2),
+  sq_at_1         = angle_after(function(z) z^2, 1 + 0i, t1, t2),
+  sq_at_0         = angle_after(function(z) z^2, 0 + 0i, t1, t2),
+  cube_at_0       = angle_after(function(z) z^3, 0 + 0i, t1, t2),
+  conj_at_1       = angle_after(Conj, 1 + 0i, t1, t2))
+```
+
+$e^z$ and $z^2$ (at $1$) preserve the $50°$ angle. At $0$, where the derivative vanishes, $z^2$ doubles it and $z^3$ triples it. $\bar z$ turns it into $-50°$.
+
+## Summary
+
+- A curve is a function $z(t) = x(t) + iy(t)$. If it is smooth ($z' \neq 0$), the tangent at $z(t_0)$ has direction $z'(t_0)$.
+- By the chain rule, $w'(t_0) = f'(z_0)\, z'(t_0)$: $f$ rotates every tangent at $z_0$ by $\operatorname{Arg} f'(z_0)$ and scales it by $|f'(z_0)|$.
+- A holomorphic $f$ with $f' \neq 0$ is **conformal**: it preserves angles in size and orientation.
+- Where $f'(z_0) = 0$ angles are multiplied. $\bar z$ reverses orientation.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz16 = [
+  {q: "By how much does f rotate the tangent of a curve at z<sub>0</sub>, if f′(z<sub>0</sub>) ≠ 0?",
+   opts: ["By Arg f′(z<sub>0</sub>), for every curve", "It depends on the curve", "By |f′(z<sub>0</sub>)|", "It does not rotate it"], ans: 0,
+   why: "From w′(t<sub>0</sub>) = f′(z<sub>0</sub>) z′(t<sub>0</sub>), the argument increases by Arg f′(z<sub>0</sub>), whatever the curve. That is why angles are preserved."},
+  {q: "Where is sin z not conformal?",
+   opts: ["At kπ", "At π/2 + kπ", "Nowhere, it is conformal everywhere", "On the imaginary axis"], ans: 1,
+   why: "(sin z)′ = cos z, which vanishes at π/2 + kπ. At kπ, sin z itself vanishes, but its derivative does not."},
+  {q: "Two rays from 0 form an angle of 40°. What angle do their images under z<sup>3</sup> form?",
+   opts: ["40°", "80°", "120°", "13.3°"], ans: 2,
+   why: "z<sup>3</sup> sends the ray at angle θ to the ray at angle 3θ. At 0 the derivative vanishes and angles are tripled."},
+  {q: "What does z̄ do to angles?",
+   opts: ["Preserves them fully", "Keeps their size but reverses orientation", "Doubles them", "Sends them to zero"], ans: 1,
+   why: "z̄ is a reflection in the real axis: the angle θ becomes −θ."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz16.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz16.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Find a parametric equation for the arc of the circle $|z| = 2$ from $2$ to $2i$ (anticlockwise), and for the segment from $-1 - i$ to $1 + i$.
+
+**3.** Which of the curves $z_1(t) = e^{2it}$, $z_2(t) = t^2 + it^3$, $z_3(t) = t + i|t|$, $t \in \mathbb{R}$, are smooth? Where do they fail?
+
+**4.** The lines $\operatorname{Re} z = 1$ and $\operatorname{Im} z = 1$ meet at right angles at $1 + i$. Find their images under $z^2$ and check that they meet at right angles at $(1 + i)^2 = 2i$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. Arc: $z(t) = 2e^{it}$, $0 \le t \le \pi/2$. Segment: $z(t) = (-1 - i) + t(2 + 2i)$, $0 \le t \le 1$.
+3. $z_1$ is smooth: $z_1'(t) = 2ie^{2it}$, with modulus $2$. $z_2$ has $z_2'(t) = 2t + 3it^2$, which vanishes at $t = 0$: there it has a cusp. $z_3$ is not differentiable at $t = 0$: the slope jumps from $-1$ to $+1$, so it forms a corner.
+4. For $z = 1 + iy$: $z^2 = 1 - y^2 + 2iy$, i.e. the parabola $u = 1 - v^2/4$. For $z = x + i$: $z^2 = x^2 - 1 + 2ix$, i.e. the parabola $u = v^2/4 - 1$. At $2i$ ($v = 2$) the slopes $du/dv$ are $-1$ and $+1$, so the tangents meet at right angles. This is what we expected, since $(z^2)' = 2z \neq 0$ at $1 + i$.
+:::
+
+---
+
+**Next post:** *Möbius transformations: lines and circles.*
+
+```{ojs}
+//| echo: false
+// functions of the interactive
+fns16 = ({
+  "z²": z => cmul(z, z),
+  "z³": z => cmul(z, cmul(z, z)),
+  "eᶻ": z => cpolar(Math.exp(z.re), z.im),
+  "sin z": z => C(Math.sin(z.re) * Math.cosh(z.im), Math.cos(z.re) * Math.sinh(z.im)),
+  "1/z": z => cdiv(C(1, 0), z),
+  "z + 1/z": z => cadd(z, cdiv(C(1, 0), z)),
+  "z̄": z => C(z.re, -z.im)
+})
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

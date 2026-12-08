@@ -204,6 +204,21 @@ thumbs[["harmonic-functions"]] <- function() {
   symbols(0, 0, circles = 1, inches = FALSE, add = TRUE, bg = "#e8e6ef", fg = a(ink, 0.4), lwd = 3)
 }
 
+thumbs[["conformal-maps"]] <- function() {
+  # δύο ευθείες που τέμνονται υπό 60° (αριστερά) και οι εικόνες τους μέσω της z², με την ίδια γωνία (δεξιά)
+  plot.new(); plot.window(c(-4.3, 4.3), c(-2.85, 2.85), asp = 1)
+  z0 <- 1 + 0.5i; t <- seq(-0.9, 0.9, length.out = 200)
+  l1 <- z0 + t; l2 <- z0 + t * exp(1i * pi / 3)
+  sh <- function(z, dx, s) cbind(dx + s * Re(z - z0), s * Im(z - z0))
+  for (l in list(list(l1, col["blue"]), list(l2, col["orange"]))) lines(sh(l[[1]], -2.3, 1.7), col = l[[2]], lwd = 6)
+  w0 <- z0^2
+  for (l in list(list(l1, col["blue"]), list(l2, col["orange"]))) { w <- l[[1]]^2; lines(2.3 + 0.75 * Re(w - w0), 0.75 * Im(w - w0), col = l[[2]], lwd = 6) }
+  a <- seq(0, pi / 3, length.out = 40); lines(-2.3 + 0.5 * cos(a), 0.5 * sin(a), col = ink, lwd = 4)
+  ph <- Arg(2 * z0); lines(2.3 + 0.5 * cos(a + ph), 0.5 * sin(a + ph), col = ink, lwd = 4)
+  points(c(-2.3, 2.3), c(0, 0), pch = 19, cex = 2.4, col = ink)
+  arrows(-0.35, 0, 0.45, 0, lwd = 5, col = a(ink, 0.5), length = 0.15)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))
