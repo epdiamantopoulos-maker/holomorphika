@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:320px">Η <span class="m">z</span>² λυγίζει τις ευθείες…</div>
+  <div class="big hl" id="q1" style="top:620px">…αλλά κρατά τις γωνίες.</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" id="h2" style="top:250px">&nbsp;</div>
+  <svg id="pz" width="1080" height="520" style="position:absolute;left:0;top:420px"></svg>
+  <svg id="pw" width="1080" height="520" style="position:absolute;left:0;top:950px;overflow:hidden"></svg>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:320px">Ο λόγος:</div>
+  <div class="big" style="top:430px;font-size:84px;white-space:nowrap"><span class="m">w</span>′ = <span class="m">f</span>′(<span class="m">z</span>₀) · <span class="m">z</span>′</div>
+  <div class="mid" id="r1" style="top:640px">Όλες οι εφαπτόμενες στρίβουν κατά την <span class="hl">ίδια</span> γωνία, Arg <span class="m">f</span>′(<span class="m">z</span>₀).</div>
+  <div class="mid" id="r2" style="top:900px">Γι' αυτό οι γωνίες ανάμεσά τους μένουν ίδιες: η <span class="m">f</span> είναι <b>σύμμορφη</b>.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Σύμμορφες απεικονίσεις, με διαδραστικό:");
+// δύο ευθείες από το z0 (πάνω) και οι εικόνες τους μέσω της z² (κάτω), με τις γωνίες τους
+function mk(id, label) {
+  const g = $(id), o = {g};
+  svgEl(g, "text", {x: 80, y: 50, "font-size": 40, fill: "#8f8aa6", "font-weight": 600}).textContent = label;
+  o.l1 = svgEl(g, "path", {fill: "none", stroke: "#4e79a7", "stroke-width": 8});
+  o.l2 = svgEl(g, "path", {fill: "none", stroke: "#f28e2b", "stroke-width": 8});
+  o.arc = svgEl(g, "path", {fill: "none", stroke: "#241f35", "stroke-width": 5});
+  o.dot = svgEl(g, "circle", {cx: 540, cy: 270, r: 14, fill: "#241f35"});
+  o.lab = svgEl(g, "text", {x: 1000, y: 50, "text-anchor": "end", "font-size": 48, fill: "#241f35", "font-weight": 800});
+  return o;
+}
+const Z = mk("pz", "z"), W = mk("pw", "w = z²");
+const path = (pts, s) => "M" + pts.map(([x, y]) => `${(540 + s * x).toFixed(1)},${(270 - s * y).toFixed(1)}`).join("L");
+const arcd = (a, b, r) => { let d = ""; for (let k = 0; k <= 30; k++) { const t = a + (b - a) * k / 30; d += (k ? "L" : "M") + (540 + r * Math.cos(t)).toFixed(1) + "," + (270 - r * Math.sin(t)).toFixed(1); } return d; };
+const sq = (x, y) => [x * x - y * y, 2 * x * y];
+function frame(z0, t1, om, sZ, sW) {
+  const L = 1.1, N = 60, lines = [t1, t1 + om].map(t => d3range(N).map(j => { const s = -L + 2 * L * j / (N - 1); return [z0[0] + s * Math.cos(t), z0[1] + s * Math.sin(t)]; }));
+  Z.l1.setAttribute("d", path(lines[0].map(([x, y]) => [x - z0[0], y - z0[1]]), sZ));
+  Z.l2.setAttribute("d", path(lines[1].map(([x, y]) => [x - z0[0], y - z0[1]]), sZ));
+  Z.arc.setAttribute("d", arcd(t1, t1 + om, 70));
+  const w0 = sq(...z0), im = lines.map(l => l.map(p => { const w = sq(...p); return [w[0] - w0[0], w[1] - w0[1]]; }));
+  W.l1.setAttribute("d", path(im[0], sW)); W.l2.setAttribute("d", path(im[1], sW));
+  const dir = t => { const h = 1e-4, w = sq(z0[0] + h * Math.cos(t), z0[1] + h * Math.sin(t)); return Math.atan2(w[1] - w0[1], w[0] - w0[0]); };
+  let a1 = dir(t1), a2 = dir(t1 + om); while (a2 < a1) a2 += 2 * Math.PI;
+  W.arc.setAttribute("d", arcd(a1, a2, 70));
+  Z.lab.textContent = Math.round(om * 180 / Math.PI) + "°"; W.lab.textContent = Math.round((a2 - a1) * 180 / Math.PI) + "°";
+}
+function d3range(n) { return Array.from({length: n}, (_, i) => i); }
+const scenes = [["s1", 0, 5.5], ["s2", 5.5, 21], ["s3", 21, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.1 || (t > 21 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.2);
+  if (t < 15) {
+    // σημείο 1 + 0,5i: οι ευθείες στρέφονται, η γωνία των 60° μένει ίδια
+    frame([1, 0.5], (t - 6) * 0.25, Math.PI / 3, 200, 110);
+    $("h2").innerHTML = "Στο <span class='m'>z</span>₀ = 1 + 0,5<span class='m'>i</span>: η γωνία <b>μένει</b> ίδια.";
+  } else {
+    frame([0, 0], (t - 15) * 0.25, Math.PI / 3, 200, 160);
+    $("h2").innerHTML = "Στο 0, όπου <span class='m'>f</span>′ = 0: η γωνία <span class='red'>διπλασιάζεται</span>.";
+  }
+  $("r1").style.opacity = fadeIn(t, 22.5); $("r2").style.opacity = fadeIn(t, 24);
+};
+render(0);
+</script>
+</body></html>
