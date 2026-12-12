@@ -267,6 +267,20 @@ thumbs[["cauchy-theorem"]] <- function() {
   x1 <- 2.3; y1 <- -1.75; segments(x1 - 0.22, y1 - 0.22, x1 + 0.22, y1 + 0.22, col = col["red"], lwd = 7); segments(x1 - 0.22, y1 + 0.22, x1 + 0.22, y1 - 0.22, col = col["red"], lwd = 7)
 }
 
+thumbs[["cauchy-integral-formula"]] <- function() {
+  # αριστερά η f(z) = z³ − 0,4 με χρωματισμό πεδίου ορισμού· δεξιά ό,τι δίνει ο τύπος του Cauchy από τις τιμές στον κύκλο (0 έξω)
+  plot.new(); plot.window(c(-4.3, 4.3), c(-2.85, 2.85), asp = 1)
+  dc <- function(w) { m <- Mod(w); L <- 0.5 + 0.8 / pi * atan(0.7 * log(pmax(m, 1e-300)))
+    L <- L * (0.84 + 0.16 * (log2(pmax(m, 1e-300)) %% 1))
+    hsv((Arg(w) %% (2 * pi)) / (2 * pi), pmin(1, 2 * (1 - L)), pmin(1, 2 * L)) }
+  x <- seq(-1.5, 1.5, length.out = 300); z <- outer(rev(x), x, function(y, x) complex(real = x, imaginary = y))
+  w <- z^3 - 0.4; r <- 1.05
+  rasterImage(as.raster(matrix(dc(w), nrow(z))), -4.1, -1.8, -0.5, 1.8, interpolate = TRUE)
+  cl2 <- ifelse(Mod(z) < r, dc(w), "#241f35")
+  rasterImage(as.raster(matrix(cl2, nrow(z))), 0.5, -1.8, 4.1, 1.8, interpolate = TRUE)
+  for (cx in c(-2.3, 2.3)) circ(complex(real = cx), r * 1.2, col = "white", lwd = 5)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))

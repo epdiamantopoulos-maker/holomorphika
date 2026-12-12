@@ -1,0 +1,342 @@
+---
+title: "Cauchy's integral formula"
+description: "The values of a holomorphic function on a circle determine all of its values inside the circle, and with them all of its derivatives. The formula, its proof with the ML inequality, worked examples, and an interactive that rebuilds a function from its values on the boundary alone."
+date: 2027-02-25
+image: thumbnail.png
+categories: [Integration, R, Interactive]
+keywords: [Cauchy integral formula, Cauchy's integral formula for derivatives, mean value property, evaluating contour integrals, partial fractions, holomorphic functions]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+```
+
+In the [previous post](../cauchy-theorem/index.qmd) we saw that if $f$ is holomorphic inside a closed curve, its integral is $0$. But what if we divide $f$ by $z - \alpha$, where $\alpha$ is a point inside the curve? The function $f(z)/(z - \alpha)$ is no longer holomorphic at $\alpha$, and the integral is in general not $0$. It is something much more interesting: the value $f(\alpha)$, multiplied by $2\pi i$.
+
+## The formula
+
+> **Cauchy's integral formula.** Let $U \subseteq \mathbb{C}$ be open, $f : U \to \mathbb{C}$ holomorphic, and the closed disc $D = \{z : |z - z_0| \le r\}$ contained in $U$. If $\gamma = \partial D$ is the boundary circle, positively oriented, then for every $\alpha$ with $|\alpha - z_0| < r$:
+> $$
+> f(\alpha) = \frac{1}{2\pi i} \oint_\gamma \frac{f(z)}{z - \alpha}\,dz .
+> $$
+
+Let us pause on what this says. The right-hand side uses **only** the values of $f$ on the circle. So the values of a holomorphic function on the boundary of a disc completely determine its values throughout the interior. Nothing like this holds for real functions: a differentiable $g : \mathbb{R} \to \mathbb{R}$ can have $g(-1) = g(1) = 0$ and do whatever it likes in between.
+
+## Proof
+
+The function $g(z) = f(z)/(z - \alpha)$ is holomorphic everywhere inside the disc except at $\alpha$. By [deforming contours](../cauchy-theorem/index.qmd#deforming-contours), we can replace the circle $\gamma$ by a small circle $C_\varepsilon : |z - \alpha| = \varepsilon$, for any small enough $\varepsilon > 0$. We write
+
+$$
+\oint_{C_\varepsilon} \frac{f(z)}{z - \alpha}\,dz = f(\alpha) \oint_{C_\varepsilon} \frac{dz}{z - \alpha} + \oint_{C_\varepsilon} \frac{f(z) - f(\alpha)}{z - \alpha}\,dz .
+$$
+
+The first integral is $2\pi i$. For the second we use the [ML inequality](../contour-integrals/index.qmd#arc-length-and-the-ml-inequality): on $C_\varepsilon$ we have $|z - \alpha| = \varepsilon$ and the length is $2\pi\varepsilon$, so
+
+$$
+\left| \oint_{C_\varepsilon} \frac{f(z) - f(\alpha)}{z - \alpha}\,dz \right| \le \frac{\max_{C_\varepsilon} |f(z) - f(\alpha)|}{\varepsilon} \cdot 2\pi\varepsilon = 2\pi \max_{C_\varepsilon} |f(z) - f(\alpha)| .
+$$
+
+As $\varepsilon \to 0$, the right-hand side tends to $0$ because $f$ is continuous. But the left-hand side does not depend on $\varepsilon$, since all the circles $C_\varepsilon$ give the same integral. So it is $0$, and we are left with $\oint f(z)/(z - \alpha)\,dz = 2\pi i\,f(\alpha)$. $\blacksquare$
+
+The same proof works for every simple closed curve around $\alpha$ inside a simply connected domain where $f$ is holomorphic, not only for circles.
+
+## All the derivatives
+
+If we differentiate the formula with respect to $\alpha$ inside the integral, $\frac{d}{d\alpha}\frac{1}{z - \alpha} = \frac{1}{(z - \alpha)^2}$, and so on. One can show that this is allowed, and the result is:
+
+> **Corollary.** Under the same assumptions, $f$ has derivatives of every order inside the disc, and
+> $$
+> f^{(n)}(\alpha) = \frac{n!}{2\pi i} \oint_\gamma \frac{f(z)}{(z - \alpha)^{n + 1}}\,dz, \qquad n = 0, 1, 2, \dots
+> $$
+
+The conclusion is striking: **every holomorphic function is infinitely differentiable**. The existence of one derivative automatically guarantees all the others. In real analysis, $x|x|$ has a first derivative but no second derivative at $0$. In $\mathbb{C}$ this is impossible. This is the basis for the Taylor series of the next post.
+
+**The mean value property.** If we take $\alpha = z_0$, the centre of the circle, and write $z = z_0 + re^{it}$, $dz = ire^{it}\,dt$, the formula becomes
+
+$$
+f(z_0) = \frac{1}{2\pi} \int_0^{2\pi} f(z_0 + re^{it})\,dt .
+$$
+
+The value at the centre is the **average** of the values on the circle. The same holds for the real and imaginary parts, which are [harmonic functions](../harmonic-functions/index.qmd).
+
+## Evaluating integrals
+
+In practice the formula is used the other way round: to evaluate integrals. The method has three steps:
+
+1. find the points where the denominator vanishes and check which of them lie **inside** the curve,
+2. write the integral in the form $\oint f(z)/(z - \alpha)^{n+1}\,dz$, with $f$ holomorphic inside the curve,
+3. apply $\oint = \dfrac{2\pi i}{n!} f^{(n)}(\alpha)$.
+
+**Example 1.** $\displaystyle\oint_C \frac{z + 1}{z - 1}\,dz$, where $C$ is the circle with centre $2$ and radius $3$.
+The point $1$ is inside the circle, since $|1 - 2| = 1 < 3$. With $f(z) = z + 1$, holomorphic everywhere:
+
+$$
+\oint_C \frac{z + 1}{z - 1}\,dz = 2\pi i\,f(1) = 4\pi i .
+$$
+
+If instead $C$ is the circle with centre $0$ and radius $\tfrac12$, the point $1$ is outside. The function $(z + 1)/(z - 1)$ is holomorphic inside the circle, and by Cauchy's theorem the integral is $0$.
+
+**Example 2.** $\displaystyle\oint_{|z|=1} \frac{e^z + z}{z^2}\,dz$. Here $n = 1$, $\alpha = 0$ and $f(z) = e^z + z$, with $f'(z) = e^z + 1$:
+
+$$
+\oint_{|z|=1} \frac{e^z + z}{z^2}\,dz = \frac{2\pi i}{1!} f'(0) = 4\pi i .
+$$
+
+**Example 3.** $\displaystyle\oint_{|z|=1} \frac{z^4}{(2z + 1)^3}\,dz$. First take the $2$ out of the denominator: $(2z + 1)^3 = 8\left(z + \tfrac12\right)^3$. The point $-\tfrac12$ is inside the circle. With $f(z) = z^4/8$, $n = 2$ and $f''(z) = \tfrac32 z^2$:
+
+$$
+\oint_{|z|=1} \frac{z^4/8}{\left(z + \tfrac12\right)^3}\,dz = \frac{2\pi i}{2!} f''\!\left(-\tfrac12\right) = \pi i \cdot \frac38 = \frac{3\pi i}{8} .
+$$
+
+**Example 4: two points, partial fractions.** In the previous post we found numerically that $\oint_{|z - i|=1} \frac{dz}{z^2 + 1} = \pi$. Now we can explain it. Only $i$ is inside the circle, and $\frac{1}{z^2 + 1} = \frac{1/(z + i)}{z - i}$, with $f(z) = 1/(z + i)$ holomorphic inside the circle:
+
+$$
+\oint_{|z - i|=1} \frac{dz}{z^2 + 1} = 2\pi i\,f(i) = 2\pi i \cdot \frac{1}{2i} = \pi .
+$$
+
+When the curve encloses **both** points, we use partial fractions, $\frac{1}{z^2 + 1} = \frac{1}{2i}\left(\frac{1}{z - i} - \frac{1}{z + i}\right)$, and apply the formula to each term separately: $\frac{1}{2i}(2\pi i - 2\pi i) = 0$.
+
+## Try it: the function from its boundary
+
+On the left you see $f^{(n)}$ through [domain colouring](../visualizing-complex-functions/index.qmd). On the right you see the function
+
+$$
+\frac{n!}{2\pi i} \oint_{|z|=r} \frac{f(z)}{(z - w)^{n + 1}}\,dz ,
+$$
+
+computed at every point $w$ from just 256 values of $f$ on the white circle. Inside the circle the two pictures coincide. Outside, the integral is $0$ by Cauchy's theorem, and the picture is dark. Very close to the circle, blotches appear because 256 points are not enough for accurate numerical integration there.
+
+Click on either picture to choose the point $\alpha$ and see the values. Try $1/(z - 1.5)$ and increase the radius beyond $1.5$: the pole enters the circle and the formula no longer gives $f$.
+
+::: {.ix-panel}
+::: {.ix-title}
+Rebuilding a holomorphic function from its values on a circle
+:::
+
+```{ojs}
+//| echo: false
+viewof f20 = Inputs.select(Object.keys(funcs20), {label: "f(z)", value: "eᶻ"})
+viewof n20 = Inputs.range([0, 3], {step: 1, value: 0, label: "derivative n"})
+viewof r20 = Inputs.range([0.5, 2], {step: 0.05, value: 1.2, label: "radius r"})
+viewof a20 = Inputs.form({re: Inputs.range([-2, 2], {step: 0.05, value: 0.4, label: "Re α"}), im: Inputs.range([-2, 2], {step: 0.05, value: 0.3, label: "Im α"})})
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = funcs20[f20], D = F.d[n20], r = r20, al = C(a20.re, a20.im), n = n20;
+  const fact = [1, 1, 2, 6][n];
+  // Cauchy's formula with M points on the circle |z| = r (trapezoidal rule)
+  const nodes = M => d3.range(M).map(k => { const z = cpolar(r, 2 * Math.PI * (k + 0.5) / M); return {z, fz: F.f(z), dz: cmul(C(0, 2 * Math.PI / M), z)}; });
+  const formula = (w, nd) => {
+    let s = C(0, 0);
+    for (const q of nd) { let den = csub(q.z, w), p = den; for (let j = 0; j < n; j++) p = cmul(p, den); s = cadd(s, cdiv(cmul(q.fz, q.dz), p)); }
+    return cmul(s, C(0, -fact / (2 * Math.PI)));   // n!/(2πi) = −i·n!/(2π)
+  };
+  const nd = nodes(256), N = 150, L = 2.2;
+  const mk = () => html`<canvas width="${N}" height="${N}" style="width:100%;max-width:260px;image-rendering:auto;display:block;cursor:crosshair"></canvas>`;
+  const cv1 = mk(), cv2 = mk();
+  const paint = (cv, fn) => {
+    const ctx = cv.getContext("2d"), img = ctx.createImageData(N, N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const z = C(-L + (i + 0.5) * 2 * L / N, L - (j + 0.5) * 2 * L / N), [R, G, B] = domcol(fn(z)), k = 4 * (j * N + i);
+      img.data[k] = R; img.data[k + 1] = G; img.data[k + 2] = B; img.data[k + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    const P = z => [(z.re + L) / (2 * L) * N, (L - z.im) / (2 * L) * N];
+    ctx.lineWidth = 1.5; ctx.strokeStyle = "white"; ctx.beginPath(); ctx.arc(N / 2, N / 2, r / (2 * L) * N, 0, 2 * Math.PI); ctx.stroke();
+    const [ax, ay] = P(al); ctx.fillStyle = "white"; ctx.strokeStyle = "black"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(ax, ay, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    cv.onclick = ev => { const b = cv.getBoundingClientRect(), sn = v => Math.max(-2, Math.min(2, Math.round(v * 20) / 20));
+      viewof a20.value = {re: sn(-L + (ev.clientX - b.left) / b.width * 2 * L), im: sn(L - (ev.clientY - b.top) / b.height * 2 * L)};
+      viewof a20.dispatchEvent(new Event("input", {bubbles: true})); };
+  };
+  paint(cv1, D);
+  // outside the circle the result is 0; tiny rounding values are shown as 0
+  paint(cv2, w => { const v = formula(w, nd); return cabs(v) < 1e-9 ? C(0, 0) : v; });
+  // values at α, with many points for accuracy
+  const onC = Math.abs(cabs(al) - r) < 1e-9, poleIn = F.pole && cabs(F.pole) < r, poleOn = F.pole && Math.abs(cabs(F.pole) - r) < 1e-9;
+  const inside = cabs(al) < r, ex = D(al), fv = onC || poleOn ? null : formula(al, nodes(4096));
+  const why = onC ? "α is on the circle: the integral is undefined."
+    : poleOn ? "The pole 1.5 is on the circle: f is undefined there."
+    : poleIn ? "The pole 1.5 is inside the circle, so f is <b>not</b> holomorphic on the disc. The formula does not hold: the right picture no longer matches the left one."
+    : inside ? `α is inside the circle: the formula gives f${n ? "<sup>(" + n + ")</sup>" : ""}(α) from the values of f on the circle alone.`
+    : "α is outside the circle: f(z)/(z − α)<sup>n+1</sup> is holomorphic inside, so by Cauchy's theorem the formula gives <b>0</b>.";
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = why;
+  const lab = n ? `f<sup>(${n})</sup>(α)` : "f(α)";
+  const t1 = html`<td></td>`; t1.innerHTML = `exact value ${lab}`;
+  const t2 = html`<td></td>`; t2.innerHTML = n ? `${n}!/(2πi) ∮ f(z)/(z − α)<sup>${n + 1}</sup> dz` : "1/(2πi) ∮ f(z)/(z − α) dz";
+  const cap = s => html`<div style="text-align:center;font-size:0.85em;color:#555">${s}</div>`;
+  const c1 = html`<div></div>`; c1.innerHTML = n ? `f<sup>(${n})</sup>(z)` : "f(z)";
+  return html`<div class="ix-row"><div style="flex:0 1 260px">${cv1}${cap(c1)}</div><div style="flex:0 1 260px">${cv2}${cap("from the values on the circle")}</div></div>
+    <table class="ix-tbl"><tr><td>α</td><td>${cfmt(al, 2)}</td></tr>
+      <tr>${t1}<td>${cfmt(ex, 4)}</td></tr>
+      <tr>${t2}<td><b>${fv ? cfmt(fv, 4) : "—"}</b></td></tr></table>${note}`;
+}
+```
+:::
+
+## Checking in R
+
+We write the formula as an R function, on the circle $|z - z_0| = r$ with the trapezoidal rule, which is very accurate for periodic functions. Then we compare with the exact derivatives and check the examples.
+
+```{r}
+#| label: formula
+# n!/(2πi) ∮ f(z)/(z − α)^(n+1) dz on the circle |z − z0| = r, with M points
+cauchy <- function(f, alpha, n = 0, z0 = 0, r = 1, M = 2000) {
+  t <- 2 * pi * (seq_len(M) - 0.5) / M
+  z <- z0 + r * exp(1i * t)
+  dz <- 1i * r * exp(1i * t) * 2 * pi / M
+  factorial(n) / (2i * pi) * sum(f(z) / (z - alpha)^(n + 1) * dz)
+}
+a <- 0.4 + 0.3i
+# e^z: all derivatives equal e^z
+sapply(0:3, function(n) cauchy(exp, a, n)) - exp(a)
+# sin z: sin, cos, −sin, −cos
+sapply(0:3, function(n) cauchy(sin, a, n)) - c(sin(a), cos(a), -sin(a), -cos(a))
+# outside the circle the formula gives 0
+cauchy(exp, 1.5 + 0.5i)
+```
+
+```{r}
+#| label: examples
+# the integrals of the examples: ∮ = 2πi/n! · (the formula)
+oint <- function(g, z0, r, M = 4000) {
+  t <- 2 * pi * (seq_len(M) - 0.5) / M
+  z <- z0 + r * exp(1i * t)
+  sum(g(z) * 1i * r * exp(1i * t)) * 2 * pi / M
+}
+ex <- c(oint(function(z) (z + 1) / (z - 1), 2, 3),
+        oint(function(z) (z + 1) / (z - 1), 0, 0.5),
+        oint(function(z) (exp(z) + z) / z^2, 0, 1),
+        oint(function(z) z^4 / (2 * z + 1)^3, 0, 1),
+        oint(function(z) 1 / (z^2 + 1), 1i, 1))
+round(ex / pi, 6)   # in multiples of π
+```
+
+In multiples of $\pi$: $4i$, $0$, $4i$, $0.375i = \tfrac38 i$ and $1$, as we found.
+
+## Summary
+
+- **Integral formula:** $f(\alpha) = \dfrac{1}{2\pi i}\displaystyle\oint_\gamma \frac{f(z)}{z - \alpha}\,dz$ for every $\alpha$ inside $\gamma$. The values on the boundary determine all the values inside.
+- **Derivatives:** $f^{(n)}(\alpha) = \dfrac{n!}{2\pi i}\displaystyle\oint_\gamma \frac{f(z)}{(z - \alpha)^{n+1}}\,dz$. Every holomorphic function is infinitely differentiable.
+- **Mean value:** the value at the centre of a circle is the average of the values on the circle.
+- **Evaluation:** find which zeros of the denominator lie inside the curve, write $f(z)/(z - \alpha)^{n+1}$ and apply $\frac{2\pi i}{n!}f^{(n)}(\alpha)$. With several points, use partial fractions.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz20 = [
+  {q: "What is ∮<sub>|z|=2</sub> e<sup>z</sup>/(z − 1) dz?",
+   opts: ["0", "2πi", "2πie", "e"], ans: 2,
+   why: "1 is inside the circle: 2πi · f(1) with f(z) = e<sup>z</sup>."},
+  {q: "What is ∮<sub>|z|=2</sub> e<sup>z</sup>/(z − 3) dz?",
+   opts: ["0", "2πi", "2πie<sup>3</sup>", "e<sup>3</sup>"], ans: 0,
+   why: "3 is outside the circle, so the integrand is holomorphic inside and Cauchy's theorem gives 0."},
+  {q: "What is ∮<sub>|z|=1</sub> cos z / z<sup>3</sup> dz?",
+   opts: ["0", "πi", "−πi", "2πi"], ans: 2,
+   why: "n = 2: (2πi/2!) · f″(0) with f = cos z, f″(0) = −cos 0 = −1. So −πi."},
+  {q: "If f is holomorphic, what is (1/2π) ∫<sub>0</sub><sup>2π</sup> f(z<sub>0</sub> + re<sup>it</sup>) dt?",
+   opts: ["0", "f(z<sub>0</sub>)", "f′(z<sub>0</sub>)", "2πi f(z<sub>0</sub>)"], ans: 1,
+   why: "This is the mean value property: the average of the values on the circle equals the value at the centre."},
+  {q: "Which of these holds for every holomorphic function on an open set?",
+   opts: ["It is bounded", "It is infinitely differentiable", "It has no zeros", "It is a polynomial"], ans: 1,
+   why: "By the formula for derivatives, f<sup>(n)</sup> exists for every n."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz20.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz20.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Compute $\displaystyle\oint_\gamma \frac{2z - 1}{z^2 - z}\,dz$, where $\gamma$ is the circle $|z| = \tfrac12$, positively oriented. Then compute the same integral over the circle $|z| = 2$.
+
+**3.** If $\gamma(\theta) = 3 + 2e^{i\theta}$, $0 \le \theta \le 2\pi$, compute $\displaystyle\oint_\gamma \frac{z^3 + 2z^2 + 1}{(z - 2)^2}\,dz$.
+
+**4.** If $\gamma(t) = e^{it}$, $t \in [0, 2\pi]$, compute $\displaystyle\oint_\gamma \frac{e^{\cos z^2}}{z^2 - 5z}\,dz$.
+
+**5.** If $\gamma(t) = 3e^{-it}$, $t \in [0, 2\pi]$, compute $\displaystyle\oint_\gamma \frac{z^3 + 1}{z - 1}\,dz$. *Mind the orientation.*
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. $z^2 - z = z(z - 1)$. On the circle $|z| = \tfrac12$ only $0$ is inside. With $f(z) = \frac{2z - 1}{z - 1}$: $2\pi i\,f(0) = 2\pi i$. On the circle $|z| = 2$ both points are inside. With partial fractions, $\frac{2z - 1}{z(z - 1)} = \frac1z + \frac{1}{z - 1}$, and the integral is $2\pi i + 2\pi i = 4\pi i$.
+3. The circle has centre $3$ and radius $2$, so it contains $2$. With $f(z) = z^3 + 2z^2 + 1$, $n = 1$ and $f'(z) = 3z^2 + 4z$: $2\pi i\,f'(2) = 2\pi i \cdot 20 = 40\pi i$.
+4. $z^2 - 5z = z(z - 5)$. Only $0$ is inside. With $f(z) = \frac{e^{\cos z^2}}{z - 5}$: $2\pi i\,f(0) = 2\pi i \cdot \frac{e}{-5} = -\frac{2\pi i e}{5}$.
+5. $\gamma$ runs around the circle $|z| = 3$ in the **negative** direction, so the integral changes sign. The point $1$ is inside, and with $f(z) = z^3 + 1$: $-2\pi i\,f(1) = -4\pi i$.
+:::
+
+---
+
+**Next post:** *Taylor series: why holomorphic functions are infinitely differentiable.*
+
+```{ojs}
+//| echo: false
+// functions of the interactive: f and its derivatives (n = 0, …, 3)
+funcs20 = {
+  const sin = z => C(Math.sin(z.re) * Math.cosh(z.im), Math.cos(z.re) * Math.sinh(z.im));
+  const cos = z => C(Math.cos(z.re) * Math.cosh(z.im), -Math.sin(z.re) * Math.sinh(z.im));
+  const neg = g => z => { const w = g(z); return C(-w.re, -w.im); };
+  const exp = z => cpolar(Math.exp(z.re), z.im);
+  const p = C(1.5, 0), inv = k => z => { let d = csub(z, p), q = d; for (let j = 0; j < k; j++) q = cmul(q, d); return cdiv(C([1, -1, 2, -6][k], 0), q); };
+  return {
+    "eᶻ": {f: exp, d: [exp, exp, exp, exp]},
+    "sin z": {f: sin, d: [sin, cos, neg(sin), neg(cos)]},
+    "z³": {f: z => cmul(z, cmul(z, z)), d: [z => cmul(z, cmul(z, z)), z => cmul(C(3, 0), cmul(z, z)), z => cmul(C(6, 0), z), z => C(6, 0)]},
+    "1/(z − 1.5)": {f: inv(0), d: [inv(0), inv(1), inv(2), inv(3)], pole: p}
+  };
+}
+// colour for the value w: hue = Arg w, lightness from |w|, contours at |w| = 2^k
+domcol = w => {
+  const m = cabs(w);
+  if (!isFinite(m)) return [255, 255, 255];
+  const h = ((Math.atan2(w.im, w.re) / (2 * Math.PI)) % 1 + 1) % 1;
+  let L = 0.5 + 0.8 / Math.PI * Math.atan(0.7 * Math.log(Math.max(m, 1e-300)));
+  L *= 0.84 + 0.16 * (((Math.log2(Math.max(m, 1e-300)) % 1) + 1) % 1);
+  const s = Math.min(1, 2 * (1 - L)), v = Math.min(1, 2 * L);
+  const f = n => { const k = (n + h * 6) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+  return [f(5), f(3), f(1)].map(x => Math.round(255 * x));
+}
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
