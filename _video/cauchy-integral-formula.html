@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:300px">Ξέρεις μια ολόμορφη συνάρτηση μόνο πάνω σε έναν κύκλο.</div>
+  <div class="big hl" id="q1" style="top:880px">Τότε ξέρεις κάθε τιμή της μέσα του.</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" id="h2" style="top:230px">&nbsp;</div>
+  <canvas id="cv" width="560" height="560" style="position:absolute;left:190px;top:470px;width:700px;height:700px"></canvas>
+  <div class="mid" id="fm" style="top:1235px;font-size:58px;white-space:nowrap"><span class="m">f</span>(α) = <span style="font-size:0.8em">1/(2π<span class="m">i</span>)</span> ∮ <span class="m">f</span>(<span class="m">z</span>) / (<span class="m">z</span> − α) d<span class="m">z</span></div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:300px">Και με τον ίδιο τρόπο, <b>όλες</b> οι παράγωγοι:</div>
+  <div class="mid" id="r1" style="top:520px">κάθε ολόμορφη συνάρτηση είναι <span class="hl">άπειρες φορές παραγωγίσιμη</span>.</div>
+  <div class="mid" id="r2" style="top:860px">Στους πραγματικούς αριθμούς κάτι τέτοιο <b>δεν</b> ισχύει.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Ο ολοκληρωτικός τύπος του Cauchy, με διαδραστικό:");
+// χρωματισμός πεδίου ορισμού της f(z) = z³ − 0,4 στο [−1,6, 1,6]², υπολογισμένος μία φορά
+const N = 560, Lb = 1.6, R = 1.15, ctx = $("cv").getContext("2d"), full = new Uint8ClampedArray(4 * N * N), rad = new Float32Array(N * N);
+function domcol(re, im) {
+  const m = Math.hypot(re, im), h = ((Math.atan2(im, re) / (2 * Math.PI)) % 1 + 1) % 1;
+  let L = 0.5 + 0.8 / Math.PI * Math.atan(0.7 * Math.log(Math.max(m, 1e-300)));
+  L *= 0.84 + 0.16 * (((Math.log2(Math.max(m, 1e-300)) % 1) + 1) % 1);
+  const s = Math.min(1, 2 * (1 - L)), v = Math.min(1, 2 * L), f = n => { const k = (n + h * 6) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+  return [f(5), f(3), f(1)].map(x => Math.round(255 * x));
+}
+for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+  const x = -Lb + (i + 0.5) * 2 * Lb / N, y = Lb - (j + 0.5) * 2 * Lb / N;
+  const re = x * x * x - 3 * x * y * y - 0.4, im = 3 * x * x * y - y * y * y, c = domcol(re, im), k = j * N + i;
+  full.set([c[0], c[1], c[2], 255], 4 * k); rad[k] = Math.hypot(x, y);
+}
+const img = ctx.createImageData(N, N), toPx = v => (v + Lb) / (2 * Lb) * N;
+// rho: εμφανίζονται τα σημεία με ρ ≤ |z| ≤ R, συν μια λωρίδα πάνω στον κύκλο
+function frame(rho, alpha) {
+  const d = img.data;
+  for (let k = 0; k < N * N; k++) {
+    const r = rad[k], show = (r <= R && r >= rho) || Math.abs(r - R) < 0.05;
+    if (show) { d[4 * k] = full[4 * k]; d[4 * k + 1] = full[4 * k + 1]; d[4 * k + 2] = full[4 * k + 2]; }
+    else { d[4 * k] = 36; d[4 * k + 1] = 31; d[4 * k + 2] = 53; }
+    d[4 * k + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  ctx.strokeStyle = "white"; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(N / 2, N / 2, R / (2 * Lb) * N, 0, 2 * Math.PI); ctx.stroke();
+  if (alpha) {
+    ctx.fillStyle = "white"; ctx.strokeStyle = "#241f35"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(toPx(alpha[0]), toPx(-alpha[1]), 13, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "white"; ctx.font = "italic 40px DejaVu Serif"; ctx.fillText("α", toPx(alpha[0]) + 18, toPx(-alpha[1]) - 14);
+  }
+}
+const scenes = [["s1", 0, 5.5], ["s2", 5.5, 22.5], ["s3", 22.5, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.1 || (t > 22.5 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.4);
+  const rho = lerp(R, 0, ease((t - 9.5) / 5.5));
+  const a = t > 15.5 ? [0.55 * Math.cos(0.9 * (t - 15.5)), 0.55 * Math.sin(0.9 * (t - 15.5)) * 0.8] : null;
+  frame(rho, a);
+  $("h2").innerHTML = t < 9.5 ? "Αυτά ξέρουμε: τις τιμές της <span class='m'>f</span> πάνω στον κύκλο."
+    : t < 15.5 ? "Ο τύπος του Cauchy συμπληρώνει <b>όλο</b> το εσωτερικό."
+    : "Για κάθε σημείο α μέσα στον κύκλο:";
+  $("fm").style.opacity = fadeIn(t, 15.6);
+  $("r1").style.opacity = fadeIn(t, 23.3); $("r2").style.opacity = fadeIn(t, 24.8);
+};
+render(0);
+</script>
+</body></html>
