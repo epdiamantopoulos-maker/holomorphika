@@ -1,0 +1,334 @@
+---
+title: "Real integrals with complex tools, part 1"
+description: "How the residue theorem evaluates real integrals: trigonometric ones over [0, 2π] with the substitution z = e^(iθ), and rational ones over (−∞, +∞) with a growing semicircle. With the Cauchy principal value, worked examples, and an interactive where you watch the arc fade away."
+date: 2027-03-11
+image: thumbnail.png
+categories: [Residues, Applications, R, Interactive]
+keywords: [evaluating real integrals, residues, contour integration, trigonometric integrals, improper integral, Cauchy principal value, semicircular contour, rational functions, 1/(1 + x⁴)]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+```
+
+What is $\displaystyle\int_{-\infty}^{\infty} \frac{dx}{1 + x^4}$? With the methods of real analysis, the computation needs a factorisation of $1 + x^4$, partial fractions and a fair amount of patience. With the [residue theorem](../residue-theorem/index.qmd), the answer $\frac{\pi}{\sqrt2}$ comes out in a few lines. The idea is to view the real integral as **part** of a contour integral in the complex plane, close the curve, and count the poles it encloses. In this post we look at the two most common categories.
+
+## Category 1: trigonometric integrals over [0, 2π]
+
+Integrals of the form
+
+$$
+\int_0^{2\pi} F(\cos\theta, \sin\theta)\,d\theta ,
+$$
+
+where $F$ is a rational function. The interval $[0, 2\pi]$ is exactly one trip around the unit circle. Put $z = e^{i\theta}$. Then $dz = ie^{i\theta}\,d\theta$, and by [Euler's formula](../polar-form-euler/index.qmd):
+
+$$
+\cos\theta = \frac12\left(z + \frac1z\right), \qquad \sin\theta = \frac{1}{2i}\left(z - \frac1z\right), \qquad d\theta = \frac{dz}{iz} .
+$$
+
+The integral becomes $\oint_{|z|=1} g(z)\,dz$ for some rational function $g$. From there:
+
+1. find the poles of $g$ **inside** the unit disc,
+2. compute the residues,
+3. apply the theorem.
+
+**Example.** $\displaystyle\int_0^{2\pi} \frac{d\theta}{2 + \cos\theta}$. With the substitution,
+
+$$
+\int_0^{2\pi} \frac{d\theta}{2 + \cos\theta} = \oint_{|z|=1} \frac{1}{2 + \frac{z^2 + 1}{2z}} \cdot \frac{dz}{iz} = \frac{2}{i} \oint_{|z|=1} \frac{dz}{z^2 + 4z + 1} .
+$$
+
+The poles are the roots of $z^2 + 4z + 1$, namely $z = -2 \pm \sqrt3$. Only $z_0 = -2 + \sqrt3 \approx -0.27$ lies inside the unit circle. It is a simple pole, with
+
+$$
+\operatorname{Res}\!\left(\frac{1}{z^2 + 4z + 1}, z_0\right) = \frac{1}{2z_0 + 4} = \frac{1}{2\sqrt3} .
+$$
+
+So
+
+$$
+\int_0^{2\pi} \frac{d\theta}{2 + \cos\theta} = \frac{2}{i} \cdot 2\pi i \cdot \frac{1}{2\sqrt3} = \frac{2\pi}{\sqrt3} = \frac{2\pi\sqrt3}{3} .
+$$
+
+The same integral can also be done with the substitution $t = \tan(\theta/2)$, but with far more algebra.
+
+## Category 2: integrals over (−∞, +∞)
+
+### The Cauchy principal value
+
+The improper integral $\int_{-\infty}^{\infty} f(x)\,dx$ exists when the **double** limit $\lim_{\alpha \to -\infty}\lim_{\beta \to +\infty} \int_\alpha^\beta f(x)\,dx$ exists, that is, when the two "halves" $\int_{-\infty}^{c}$ and $\int_{c}^{\infty}$ converge separately. The residue method, however, gives a **symmetric** limit,
+
+$$
+\operatorname{PV}\!\int_{-\infty}^{\infty} f(x)\,dx = \lim_{R \to \infty} \int_{-R}^{R} f(x)\,dx ,
+$$
+
+called the **Cauchy principal value**. If the improper integral exists, the two values agree. But the principal value can exist even when the integral does not. For example, $\operatorname{PV}\!\int_{-\infty}^{\infty} x\,dx = \lim_R \left[\frac{x^2}{2}\right]_{-R}^{R} = 0$, while $\int_0^\infty x\,dx$ diverges. From here on we assume the integral exists, so the principal value is its value.
+
+### The semicircle
+
+Close the interval $[-R, R]$ with the semicircle $\gamma_R(t) = Re^{it}$, $0 \le t \le \pi$, in the upper half-plane. For $R$ large enough, the closed curve encloses all the poles of $f$ with $\operatorname{Im} z > 0$, and by the theorem:
+
+$$
+\int_{-R}^{R} f(x)\,dx + \int_{\gamma_R} f(z)\,dz = 2\pi i \sum_{\operatorname{Im} z_k > 0} \operatorname{Res}(f, z_k) .
+$$
+
+If we show that the integral over the arc tends to $0$ as $R \to \infty$, then the integral we want is the right-hand side. For rational functions this is guaranteed by the [ML inequality](../contour-integrals/index.qmd#arc-length-and-the-ml-inequality):
+
+> **Proposition.** If $f = P/Q$, with $P, Q$ polynomials, $\deg Q \ge \deg P + 2$ and $Q$ having no zeros on the real axis, then
+> $$
+> \int_{-\infty}^{\infty} \frac{P(x)}{Q(x)}\,dx = 2\pi i \sum_{\operatorname{Im} z_k > 0} \operatorname{Res}\!\left(\frac{P}{Q}, z_k\right) .
+> $$
+
+Indeed, on the arc $|f(z)| \le c/R^2$ for large $R$, and the arc has length $\pi R$. So the integral over the arc is at most $\pi c / R \to 0$.
+
+**Example.** $\displaystyle\int_{-\infty}^{\infty} \frac{x^2}{1 + x^4}\,dx$. The function $f(z) = \frac{z^2}{1 + z^4}$ has four simple poles, the roots of $z^4 = -1$:
+
+$$
+z_k = e^{i(\pi/4 + k\pi/2)}, \qquad k = 0, 1, 2, 3,
+$$
+
+one in each quadrant. In the upper half-plane are $z_0 = e^{i\pi/4}$ and $z_1 = e^{3i\pi/4}$. Using the $g/h'$ rule and $z_k^4 = -1$:
+
+$$
+\operatorname{Res}(f, z_k) = \frac{z_k^2}{4z_k^3} = \frac{1}{4z_k} = \frac14 e^{-i(\pi/4 + k\pi/2)} .
+$$
+
+The sum for $k = 0, 1$ is $\frac14\left(e^{-i\pi/4} + e^{-3i\pi/4}\right) = \frac14 \cdot (-i\sqrt2)$, so
+
+$$
+\int_{-\infty}^{\infty} \frac{x^2}{1 + x^4}\,dx = 2\pi i \cdot \left(-\frac{i\sqrt2}{4}\right) = \frac{\pi\sqrt2}{2} .
+$$
+
+For the arc: $|1 + R^4 e^{4it}| \ge R^4 - 1$, so
+
+$$
+\left|\int_{\gamma_R} \frac{z^2}{1 + z^4}\,dz\right| \le \int_0^\pi \frac{R^2 \cdot R}{R^4 - 1}\,dt = \frac{\pi R^3}{R^4 - 1} \xrightarrow[R \to \infty]{} 0 .
+$$
+
+**Even functions.** If $f$ is even, $f(-x) = f(x)$, then $\int_0^\infty f(x)\,dx = \frac12 \int_{-\infty}^{\infty} f(x)\,dx$, so the same method also handles integrals over $[0, \infty)$.
+
+**Why $\deg Q \ge \deg P + 2$ is needed.** For $\frac{z}{1 + z^2}$ the degrees differ by only $1$. The integral over the arc does **not** vanish: it tends to $\pi i$. The principal value is $0$, since the function is odd, while the improper integral diverges. Try it in the interactive.
+
+## Try it: the arc that fades away
+
+Choose a function and increase $R$. The path consists of the segment $[-R, R]$ and the semicircle of radius $R$. The table shows the two integrals, computed numerically, and $2\pi i \sum \operatorname{Res}$ over the poles inside the path. The poles are marked with ×, red for those inside.
+
+As $R$ grows, the arc integral tends to $0$ and the segment integral approaches the exact value. For $x/(1 + x^2)$ the arc does **not** fade away.
+
+::: {.ix-panel}
+::: {.ix-title}
+A semicircular path for integrals over (−∞, +∞)
+:::
+
+```{ojs}
+//| echo: false
+viewof f24 = Inputs.select(Object.keys(funcs24), {label: "f(x)", value: "x²/(1 + x⁴)"})
+viewof R24 = Inputs.range([0.5, 20], {step: 0.1, value: 2, label: "R"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = funcs24[f24], R = R24;
+  // Simpson on [a, b] for a complex function of a real variable
+  const simpson = (g, a, b, n) => { const h = (b - a) / n; let s = C(0, 0);
+    for (let j = 0; j <= n; j++) { const w = j === 0 || j === n ? 1 : j % 2 ? 4 : 2; s = cadd(s, cmul(C(w * h / 3, 0), g(a + j * h))); } return s; };
+  const onArc = F.poles.some(p => Math.abs(cabs(p) - R) < 1e-9);
+  const seg = simpson(x => F.f(C(x, 0)), -R, R, 4000);
+  const arc = onArc ? null : simpson(t => cmul(F.f(cpolar(R, t)), cmul(C(0, R), cpolar(1, t))), 0, Math.PI, 2000);
+  // residue numerically: (1/2πi) ∮ f over a small circle
+  const res = p => { let s = C(0, 0); const M = 400, r = 1e-3; for (let k = 0; k < M; k++) { const e = cpolar(r, 2 * Math.PI * (k + 0.5) / M); s = cadd(s, cmul(F.f(cadd(p, e)), cmul(C(0, 2 * Math.PI / M), e))); } return cdiv(s, C(0, 2 * Math.PI)); };
+  const ins = F.poles.filter(p => p.im > 0 && cabs(p) < R);
+  const T = cmul(C(0, 2 * Math.PI), ins.reduce((s, p) => cadd(s, res(p)), C(0, 0)));
+  // drawing: half-plane with a scale that adapts to R
+  const W = 340, H = 220, L = Math.max(2.2, 1.15 * R), k = (W / 2 - 10) / L, X = x => W / 2 + k * x, Y = y => H - 30 - k * y;
+  const g = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).style("width", "100%").style("max-width", W + "px");
+  g.append("line").attr("x1", 0).attr("x2", W).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#999");
+  g.append("line").attr("x1", X(0)).attr("x2", X(0)).attr("y1", 0).attr("y2", H).attr("stroke", "#999");
+  const pts = d3.range(0, 101).map(j => cpolar(R, Math.PI * j / 100));
+  g.append("path").attr("d", `M${X(-R)},${Y(0)}L${X(R)},${Y(0)}` + pts.map(p => `L${X(p.re)},${Y(p.im)}`).join("") + "Z")
+    .attr("fill", "#f28e2b").attr("fill-opacity", 0.1).attr("stroke", "#f28e2b").attr("stroke-width", 3);
+  g.append("path").attr("d", "M-7,-6L7,0L-7,6Z").attr("fill", "#f28e2b").attr("transform", `translate(${X(R / 2)},${Y(0)})`);
+  g.append("path").attr("d", "M-7,-6L7,0L-7,6Z").attr("fill", "#f28e2b").attr("transform", `translate(${X(0)},${Y(R)}) rotate(180)`);
+  F.poles.filter(p => Math.abs(p.re) < L && p.im > -30 / k).forEach(p => {
+    const c = ins.includes(p) ? "#c62828" : "#999";
+    g.append("path").attr("d", `M${X(p.re) - 5},${Y(p.im) - 5}L${X(p.re) + 5},${Y(p.im) + 5}M${X(p.re) - 5},${Y(p.im) + 5}L${X(p.re) + 5},${Y(p.im) - 5}`).attr("stroke", c).attr("stroke-width", 2.5);
+  });
+  g.append("text").attr("x", X(R)).attr("y", Y(0) + 16).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", "#777").text("R");
+  g.append("text").attr("x", X(-R)).attr("y", Y(0) + 16).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", "#777").text("−R");
+  const cl = z => C(Math.abs(z.re) < 5e-7 ? 0 : z.re, Math.abs(z.im) < 5e-7 ? 0 : z.im);
+  const why = onArc ? "A pole lies on the arc: change R a little."
+    : F.bad ? "Here deg Q = deg P + 1: the arc does not fade away, it tends to πi. The principal value of the segment is 0, while the improper integral diverges."
+    : `As R grows, the arc tends to 0 and the segment to the exact value ${F.exact}.`;
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = why;
+  const td = s => { const t = html`<td></td>`; t.innerHTML = s; return t; };
+  return html`<div class="ix-row"><div style="flex:0 1 340px">${g.node()}</div></div>
+    <table class="ix-tbl">
+      <tr>${td("∫<sub>−R</sub><sup>R</sup> f(x) dx")}<td><b>${cfmt(cl(seg), 5)}</b></td></tr>
+      <tr>${td("∫ over the arc")}<td>${onArc ? "—" : cfmt(cl(arc), 5)}</td></tr>
+      <tr><td>sum</td><td>${onArc ? "—" : cfmt(cl(cadd(seg, arc)), 5)}</td></tr>
+      <tr>${td("2πi Σ Res (poles inside)")}<td>${onArc ? "—" : cfmt(cl(T), 5)}</td></tr></table>${note}`;
+}
+```
+:::
+
+## Checking in R
+
+For rational functions with simple poles the whole method fits in a few lines: `polyroot` finds the roots of the denominator, we keep those with positive imaginary part, and add up $P(z_k)/Q'(z_k)$. The polynomials are given by their coefficients, from the constant term upwards:
+
+```{r}
+#| label: rational
+# ∫ P/Q over (−∞, ∞) with residues in the upper half-plane (simple poles)
+pq_integral <- function(p, q) {
+  val <- function(cf, z) sapply(z, function(w) sum(cf * w^(seq_along(cf) - 1)))
+  dq <- q[-1] * seq_along(q[-1])          # coefficients of Q′
+  up <- polyroot(q)[Im(polyroot(q)) > 0]
+  2i * pi * sum(val(p, up) / val(dq, up))
+}
+# x²/(1 + x⁴), 1/(1 + x⁴), 1/(x² + 2x + 2)
+ex <- list(list(c(0, 0, 1), c(1, 0, 0, 0, 1), function(x) x^2 / (1 + x^4)),
+           list(1, c(1, 0, 0, 0, 1), function(x) 1 / (1 + x^4)),
+           list(1, c(2, 2, 1), function(x) 1 / (x^2 + 2 * x + 2)))
+t(sapply(ex, function(e) c(residues = Re(pq_integral(e[[1]], e[[2]])),
+                           integrate = integrate(e[[3]], -Inf, Inf)$value)))
+```
+
+And for category 1, the example and exercise 2:
+
+```{r}
+#| label: trig
+c(integrate(function(t) 1 / (2 + cos(t)), 0, 2 * pi)$value, 2 * pi / sqrt(3))
+c(integrate(function(t) cos(t) / (5 + 3 * cos(t)), 0, 2 * pi)$value, -pi / 6)
+```
+
+## Summary
+
+- **Category 1:** for $\int_0^{2\pi} F(\cos\theta, \sin\theta)\,d\theta$ put $z = e^{i\theta}$, $\cos\theta = \frac12(z + \frac1z)$, $\sin\theta = \frac{1}{2i}(z - \frac1z)$, $d\theta = \frac{dz}{iz}$, and add up the residues **inside the unit disc**.
+- **Category 2:** for $\int_{-\infty}^{\infty} P/Q$, with $\deg Q \ge \deg P + 2$ and no real zeros of $Q$, close with a semicircle. The arc vanishes by the ML inequality, and the integral is $2\pi i$ times the sum of the residues **in the upper half-plane**.
+- The method gives the **Cauchy principal value**, which agrees with the improper integral whenever the latter exists.
+
+In the next post we add trigonometric factors, as in $\int \frac{\cos x}{x^2 + 1}\,dx$. There the ML inequality is not enough, and we need Jordan's lemma.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz24 = [
+  {q: "With the substitution z = e<sup>iθ</sup>, what is dθ?",
+   opts: ["dz", "i dz", "dz/(iz)", "z dz"], ans: 2,
+   why: "dz = ie<sup>iθ</sup> dθ = iz dθ, so dθ = dz/(iz)."},
+  {q: "In the semicircle method, which poles count?",
+   opts: ["All of them", "Those in the upper half-plane", "Those in the lower half-plane", "Those in the unit disc"], ans: 1,
+   why: "The semicircle closes [−R, R] in the upper half-plane, so it encloses only the poles with Im z > 0."},
+  {q: "What is ∫<sub>−∞</sub><sup>∞</sup> dx/(1 + x<sup>2</sup>)?",
+   opts: ["1", "π/2", "π", "2π"], ans: 2,
+   why: "The only pole in the upper half-plane is i, with Res = 1/(2i). So 2πi · 1/(2i) = π."},
+  {q: "Which condition guarantees that the integral of P/Q over the arc tends to 0?",
+   opts: ["deg Q ≥ deg P", "deg Q ≥ deg P + 1", "deg Q ≥ deg P + 2", "deg P ≥ deg Q"], ans: 2,
+   why: "Then |P/Q| ≤ c/R<sup>2</sup> on the arc, and with length πR the ML inequality gives πc/R → 0."},
+  {q: "What is the principal value PV ∫<sub>−∞</sub><sup>∞</sup> x dx?",
+   opts: ["0", "∞", "It does not exist", "1/2"], ans: 0,
+   why: "∫<sub>−R</sub><sup>R</sup> x dx = 0 for every R. The improper integral, however, diverges."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz24.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz24.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Compute
+$$
+\int_0^{2\pi} \frac{\cos x}{5 + 3\cos x}\,dx \qquad \text{and} \qquad \int_0^{2\pi} \frac{\sin x}{5 + 3\cos x}\,dx .
+$$
+
+**3.** Compute $\displaystyle\int_0^{2\pi} \frac{dx}{e^{ix}(5 + 3\cos x)}$.
+
+**4.** Show that $\displaystyle\int_{-\infty}^{\infty} \frac{dx}{(1 + x^2)^2} = \frac{\pi}{2}$.
+
+**5.** Show that $\displaystyle\int_{-\infty}^{\infty} \frac{dx}{1 + x^4} = \frac{\pi\sqrt2}{2}$.
+
+**6.** Compute $\displaystyle\int_0^{\infty} \frac{dx}{(x^2 + a^2)^2}$, for $a > 0$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. Write $\frac{\cos x}{5 + 3\cos x} = \frac13\left(1 - \frac{5}{5 + 3\cos x}\right)$. With the method of category 1, as in the example, $\int_0^{2\pi} \frac{dx}{5 + 3\cos x} = \frac{2\pi}{4} = \frac{\pi}{2}$: the pole inside the disc is $-\frac13$. So the first integral is $\frac13\left(2\pi - \frac{5\pi}{2}\right) = -\frac{\pi}{6}$. The second is $0$, because the integrand is odd about $x = \pi$: the substitution $x \mapsto 2\pi - x$ changes its sign.
+3. With $z = e^{ix}$ it becomes
+$$
+\frac{2}{i}\oint_{|z|=1} \frac{dz}{z(3z^2 + 10z + 3)} = \frac{2}{3i}\oint_{|z|=1} \frac{dz}{z\left(z + \frac13\right)(z + 3)} .
+$$
+Inside the circle are the poles $0$ and $-\frac13$, with residues $\frac{1}{(1/3) \cdot 3} = 1$ and $\frac{1}{(-1/3)(8/3)} = -\frac98$. So $\frac{2}{3i} \cdot 2\pi i \left(1 - \frac98\right) = -\frac{\pi}{6}$. This agrees with exercise 2, since $e^{-ix} = \cos x - i\sin x$.
+4. The only pole in the upper half-plane is $i$, of order $2$:
+$$
+\operatorname{Res}\!\left(\frac{1}{(z^2 + 1)^2}, i\right) = \lim_{z \to i} \frac{d}{dz} \frac{1}{(z + i)^2} = \frac{-2}{(2i)^3} = \frac{1}{4i} ,
+$$
+so $2\pi i \cdot \frac{1}{4i} = \frac{\pi}{2}$.
+5. The poles in the upper half-plane are $e^{i\pi/4}$ and $e^{3i\pi/4}$, with $\operatorname{Res} = \frac{1}{4z_k^3} = -\frac{z_k}{4}$, since $z_k^4 = -1$. The sum is $-\frac14\left(e^{i\pi/4} + e^{3i\pi/4}\right) = -\frac{i\sqrt2}{4}$, so $2\pi i \cdot \left(-\frac{i\sqrt2}{4}\right) = \frac{\pi\sqrt2}{2}$.
+6. The function is even, so $\int_0^\infty = \frac12\int_{-\infty}^{\infty}$. A pole of order $2$ at $ia$:
+$$
+\operatorname{Res} = \lim_{z \to ia} \frac{d}{dz}\frac{1}{(z + ia)^2} = \frac{-2}{(2ia)^3} = \frac{1}{4ia^3} ,
+$$
+so $\int_{-\infty}^{\infty} = \frac{2\pi i}{4ia^3} = \frac{\pi}{2a^3}$ and $\int_0^\infty = \frac{\pi}{4a^3}$.
+:::
+
+---
+
+**Next post:** *Real integrals, part 2: Jordan's lemma.*
+
+```{ojs}
+//| echo: false
+// functions of the interactive, their poles and the exact value
+funcs24 = {
+  const one = C(1, 0), pw = (z, n) => { let p = one; for (let j = 0; j < n; j++) p = cmul(p, z); return p; };
+  const r4 = [1, 3, 5, 7].map(k => cpolar(1, k * Math.PI / 4));
+  return {
+    "x²/(1 + x⁴)": {f: z => cdiv(cmul(z, z), cadd(one, pw(z, 4))), poles: r4, exact: "π√2/2 ≈ 2.22144"},
+    "1/(1 + x⁴)": {f: z => cdiv(one, cadd(one, pw(z, 4))), poles: r4, exact: "π√2/2 ≈ 2.22144"},
+    "1/(1 + x²)²": {f: z => cdiv(one, pw(cadd(one, cmul(z, z)), 2)), poles: [C(0, 1), C(0, -1)], exact: "π/2 ≈ 1.5708"},
+    "1/(x² + 2x + 2)": {f: z => cdiv(one, cadd(cadd(cmul(z, z), cmul(C(2, 0), z)), C(2, 0))), poles: [C(-1, 1), C(-1, -1)], exact: "π ≈ 3.14159"},
+    "x/(1 + x²)": {f: z => cdiv(z, cadd(one, cmul(z, z))), poles: [C(0, 1), C(0, -1)], exact: "—", bad: true}
+  };
+}
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

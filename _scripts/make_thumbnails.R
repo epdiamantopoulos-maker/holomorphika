@@ -330,6 +330,21 @@ thumbs[["residue-theorem"]] <- function() {
   xx(3.6 - 1.9i, a(ink, 0.45))
 }
 
+thumbs[["real-integrals-residues-1"]] <- function() {
+  # ημικυκλικό μονοπάτι με τους δύο πόλους της 1/(1 + z⁴) στο άνω ημιεπίπεδο (κόκκινοι) και τους δύο στο κάτω (γκρι)
+  plot.new(); plot.window(c(-4.3, 4.3), c(-2.85, 2.85), asp = 1)
+  oy <- -1.1; R <- 3.2; s <- 1.6
+  segments(-4.2, oy, 4.2, oy, col = a(ink, 0.35), lwd = 2); segments(0, oy - 1.6, 0, oy + 3.7, col = a(ink, 0.35), lwd = 2)
+  t <- seq(0, pi, length.out = 300)
+  polygon(c(R * cos(t), -R), c(oy + R * sin(t), oy), col = a(col["orange"], 0.12), border = NA)
+  lines(R * cos(t), oy + R * sin(t), col = col["orange"], lwd = 6); segments(-R, oy, R, oy, col = col["orange"], lwd = 6)
+  arrows(1.2, oy, 1.7, oy, col = col["orange"], lwd = 6, length = 0.18)
+  arrows(0.25, oy + R, -0.25, oy + R, col = col["orange"], lwd = 6, length = 0.18)
+  xx <- function(x, y, cl) { segments(x - 0.2, y - 0.2, x + 0.2, y + 0.2, col = cl, lwd = 7); segments(x - 0.2, y + 0.2, x + 0.2, y - 0.2, col = cl, lwd = 7) }
+  for (k in c(1, 3)) xx(s * cos(k * pi / 4), oy + s * sin(k * pi / 4), col["red"])
+  for (k in c(5, 7)) xx(s * cos(k * pi / 4), oy + s * sin(k * pi / 4), a(ink, 0.4))
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))
