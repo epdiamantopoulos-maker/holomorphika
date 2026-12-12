@@ -1,0 +1,402 @@
+---
+title: "Contour integrals and the ML inequality"
+description: "How to integrate a complex function along a curve: the definition with Riemann sums, computing with a parametrization, antiderivatives, why ∮ dz/z = 2πi, arc length and the ML inequality. With an interactive where you watch the Riemann sum walk towards the value of the integral."
+date: 2027-02-18
+image: thumbnail.png
+categories: [Integration, R, Interactive]
+keywords: [contour integral, complex line integral, path integral, parametrization, antiderivative, arc length, ML inequality, estimation lemma, integral of 1/z]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) formatC(x, format = "f", digits = d)
+ci <- function(f, g, dg, a, b) complex(
+  real = integrate(function(t) Re(f(g(t)) * dg(t)), a, b, rel.tol = 1e-10)$value,
+  imaginary = integrate(function(t) Im(f(g(t)) * dg(t)), a, b, rel.tol = 1e-10)$value)
+ml_true <- Mod(ci(function(z) exp(2 * z) / (6 * z^5), function(t) exp(1i * t), function(t) 1i * exp(1i * t), 0, 2 * pi))
+ml_bound <- pi * exp(2) / 3
+```
+
+So far we have been differentiating. With this post integration begins, and it is the heart of complex analysis: within a few posts we will see that integrals over closed curves hold almost all the information about a holomorphic function. The first question is simple: what does it mean to integrate a complex function?
+
+## From an interval to a curve
+
+For a real integral we split $[\alpha, \beta]$ into pieces of length $\Delta x$ and add up the terms $f(\xi_k)\,\Delta x$. In the complex plane there is no single route from one point to another, so we integrate along a **curve** $L$, given by a parametrization
+
+$$
+\gamma(t) = x(t) + i\,y(t), \qquad t \in [\alpha, \beta] .
+$$
+
+> **Definition.** Let $\alpha = t_0 < t_1 < \dots < t_n = \beta$ be a partition and $\Delta\gamma(t_k) = \gamma(t_{k+1}) - \gamma(t_k)$. The **contour integral** of $f$ along $L$ is
+> $$
+> \int_L f(z)\,dz = \lim_{n \to \infty} \sum_{k=0}^{n-1} f\big(\gamma(t_k)\big)\,\Delta\gamma(t_k),
+> $$
+> provided the limit exists.
+
+Each term of the sum is a product of two complex numbers: the value of $f$ and a small step $\Delta\gamma$ along the curve. The function $f$ rotates and stretches each step, and the integral is where we end up if we place all these steps one after the other. This is exactly what the interactive below shows.
+
+## Computing with a parametrization
+
+If $\gamma$ is continuously differentiable (the curve is **smooth**), then $\Delta\gamma(t_k) \approx \gamma'(t_k)\,\Delta t$ and the sum becomes a Riemann sum of an ordinary integral:
+
+$$
+\int_L f(z)\,dz = \int_\alpha^\beta f\big(\gamma(t)\big)\,\gamma'(t)\,dt .
+$$
+
+Symbolically, $dz = \gamma'(t)\,dt = dx + i\,dy$. The integral is linear: $\int_\gamma (af + bg)\,dz = a\int_\gamma f\,dz + b\int_\gamma g\,dz$.
+
+**The most important example.** On the unit circle $\gamma(t) = e^{it}$, $t \in [0, 2\pi]$, we have $\gamma'(t) = ie^{it}$, so
+
+$$
+\oint_{|z|=1} \frac{dz}{z} = \int_0^{2\pi} \frac{ie^{it}}{e^{it}}\,dt = \int_0^{2\pi} i\,dt = 2\pi i .
+$$
+
+The symbol $\oint$ indicates a closed curve. We will meet $2\pi i$ again and again.
+
+**The route can matter.** We integrate $\bar z$ from $0$ to $1 + i$ in two ways.
+
+- Along the segment $\gamma(t) = (1 + i)t$: $\bar z = (1 - i)t$, $dz = (1 + i)\,dt$, so $\displaystyle\int_0^1 (1 - i)(1 + i)\,t\,dt = 2 \cdot \tfrac12 = 1$.
+- Along the broken line $0 \to 1 \to 1 + i$: the first piece gives $\int_0^1 t\,dt = \tfrac12$. On the second, $z = 1 + it$, $\bar z = 1 - it$, $dz = i\,dt$, so $\int_0^1 (1 - it)\,i\,dt = i + \tfrac12$. Total $1 + i$.
+
+Same endpoints, different result. For $z^2$ the two integrals would be equal. The difference, as we will see right away, is that $z^2$ has an antiderivative.
+
+## Paths: parametrization and orientation
+
+The integral **does not depend on the parametrization**: if $\omega : [\kappa, \lambda] \to [\alpha, \beta]$ is differentiable with $\omega(\kappa) = \alpha$ and $\omega(\lambda) = \beta$, then $\int_{\gamma \circ \omega} f\,dz = \int_\gamma f\,dz$. The proof is the substitution $s = \omega(t)$. So a path is determined by its shape, its orientation and, if it is closed, how many times it winds around. We are also free to choose the parameter interval.
+
+Two operations on paths:
+
+- **Sum:** if $\gamma_2$ starts where $\gamma_1$ ends, then $\gamma_1 + \gamma_2$ traverses them in turn, and $\int_{\gamma_1 + \gamma_2} f\,dz = \int_{\gamma_1} f\,dz + \int_{\gamma_2} f\,dz$. This is how we integrate along broken lines and polygons, as above.
+- **Reverse:** $-\gamma(t) = \gamma(\alpha + \beta - t)$ traverses the same curve backwards, and $\int_{-\gamma} f\,dz = -\int_\gamma f\,dz$.
+
+## Antiderivatives
+
+A function $F$ is an **antiderivative** (primitive) of $f$ on an open set $U$ if $F'(z) = f(z)$ for every $z \in U$. If $f$ has an antiderivative, the chain rule gives $\frac{d}{dt}F(\gamma(t)) = f(\gamma(t))\,\gamma'(t)$, so
+
+$$
+\int_\gamma f(z)\,dz = F\big(\gamma(\beta)\big) - F\big(\gamma(\alpha)\big) .
+$$
+
+This is the fundamental theorem of calculus in the complex plane, with two important consequences:
+
+1. the integral depends only on the **endpoints**, not on the route,
+2. the integral over every **closed** path is $0$.
+
+For example, for any route from $1$ to $2 + i$:
+
+$$
+\int_L z^2\,dz = \left[\frac{z^3}{3}\right]_{1}^{2 + i} = \frac{(2 + i)^3 - 1}{3} = \frac{1 + 11i}{3} .
+$$
+
+There is an essential difference from real analysis. There a function can have an antiderivative without even being continuous. In $\mathbb{C}$, if $f$ has an antiderivative $F$, then $F$ is holomorphic, hence, as we will see, infinitely differentiable, and so is $f = F'$. The function $\bar z$ is not holomorphic, so it has no antiderivative. That is why its integral depends on the route.
+
+## 1/z and the logarithm
+
+The function $1/z$ is holomorphic on $\mathbb{C} \setminus \{0\}$, but $\oint_{|z|=1} dz/z = 2\pi i \neq 0$ shows that it **has no antiderivative on all of $\mathbb{C} \setminus \{0\}$**. It does have one locally: the [principal logarithm](../complex-logarithm/index.qmd) $\operatorname{Log} z$ is an antiderivative on $\mathbb{C} \setminus (-\infty, 0]$. So for every route from $1$ to $i$ that does not cross the negative real axis,
+
+$$
+\int_L \frac{dz}{z} = \operatorname{Log} i - \operatorname{Log} 1 = \frac{\pi i}{2} .
+$$
+
+But if we go from $1$ to $i$ along the unit circle in the **negative** direction, we pass through $-1$. There we need a different branch of the logarithm, with $\pi/2 < \arg z < 5\pi/2$, where $\arg 1 = 2\pi$ and $\arg i \to \pi/2$:
+
+$$
+\int_L \frac{dz}{z} = \frac{\pi i}{2} - 2\pi i = -\frac{3\pi i}{2} .
+$$
+
+The two arcs together, one of them reversed, form the circle: $\frac{\pi i}{2} - \left(-\frac{3\pi i}{2}\right) = 2\pi i$.
+
+## Arc length and the ML inequality
+
+The **length** of a path $\gamma(t) = x(t) + iy(t)$, $t \in [\alpha, \beta]$, is
+
+$$
+\ell(\gamma) = \int_\alpha^\beta |\gamma'(t)|\,dt = \int_\alpha^\beta \sqrt{x'(t)^2 + y'(t)^2}\,dt .
+$$
+
+For the circle $\gamma(t) = z_0 + re^{it}$, $t \in [0, 2\pi]$, we get $|\gamma'(t)| = r$ and $\ell(\gamma) = 2\pi r$, as expected.
+
+Often we do not need the exact value of an integral but an upper bound for its modulus, for example to show that it tends to $0$.
+
+> **Theorem (ML inequality).** If $\gamma$ has finite length $L = \ell(\gamma)$, $f$ is continuous on $\gamma$ and $|f(z)| \le M$ for every $z$ on $\gamma$, then
+> $$
+> \left| \int_\gamma f(z)\,dz \right| \le M \cdot L .
+> $$
+
+*Proof.* The modulus of an integral does not exceed the integral of the modulus, so
+
+$$
+\begin{aligned}
+\left| \int_\gamma f(z)\,dz \right|
+&= \left| \int_\alpha^\beta f\big(\gamma(t)\big)\,\gamma'(t)\,dt \right| \\
+&\le \int_\alpha^\beta \big|f\big(\gamma(t)\big)\big|\,|\gamma'(t)|\,dt \\
+&\le M \int_\alpha^\beta |\gamma'(t)|\,dt = M \cdot L . \qquad \blacksquare
+\end{aligned}
+$$
+
+**Example.** On the unit circle $|e^{2z}| = e^{2x} \le e^2$ and $|6z^5| = 6$, so $M = e^2/6$, $L = 2\pi$ and
+
+$$
+\left| \oint_{|z|=1} \frac{e^{2z}}{6z^5}\,dz \right| \le \frac{e^2}{6} \cdot 2\pi = \frac{\pi e^2}{3} \approx `r fmt(ml_bound)` .
+$$
+
+The actual modulus is about `r fmt(ml_true, 3)`: the bound is correct but loose. The power of the ML inequality shows in limits.
+
+**Corollary.** If $f$ is continuous and bounded on $\mathbb{C}$, $|f(z)| \le M$, and $\gamma_R(t) = Re^{it}$, $t \in [0, 2\pi]$, then for every $w \in \mathbb{C}$
+
+$$
+\lim_{R \to +\infty} \oint_{\gamma_R} \frac{f(z)}{(z - w)^2}\,dz = 0 .
+$$
+
+Indeed, for $R > |w|$ and $|z| = R$ we have $|z - w| \ge R - |w|$, so by the ML inequality the modulus of the integral is at most
+
+$$
+\frac{M}{(R - |w|)^2} \cdot 2\pi R \xrightarrow[R \to \infty]{} 0 .
+$$
+
+We will use this argument to prove Liouville's theorem and to evaluate improper integrals with residues.
+
+## Try it: the Riemann sum takes a walk
+
+Choose a function and a path. On the left you see the path, the partition points and the chords $\Delta\gamma$. On the right, each term $f(z_k)\,\Delta z_k$ is added as one step: the walk starts at $0$ and ends at the Riemann sum $S_n$. The red circle is the exact value of the integral. Increase $n$ to watch the convergence.
+
+Start with $\bar z$ on the segment, which gives $1$, and switch to the broken line, which gives $1 + i$. Then try $z^2$ on the same two paths.
+
+::: {.ix-panel}
+::: {.ix-title}
+The contour integral as a limit of Riemann sums
+:::
+
+```{ojs}
+//| echo: false
+viewof f18 = Inputs.select(Object.keys(funcs18), {label: "f(z)", value: "z̄"})
+viewof p18 = Inputs.select(Object.keys(paths18), {label: "Path", value: "segment 0 → 1 + i"})
+viewof n18 = Inputs.range([2, 200], {step: 1, value: 8, label: "n"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const f = funcs18[f18], P = paths18[p18], np = P.pieces.length;
+  // γ(s), s ∈ [0, number of pieces]
+  const gam = s => { const j = Math.min(Math.floor(s), np - 1); return P.pieces[j].g(s - j); };
+  const bad = f18 === "1/z" && P.through0;
+  // Riemann sum with left endpoints and the walk of partial sums
+  const zs = d3.range(n18 + 1).map(k => gam(np * k / n18));
+  const walk = [C(0, 0)];
+  if (!bad) for (let k = 0; k < n18; k++) walk.push(cadd(walk[k], cmul(f(zs[k]), csub(zs[k + 1], zs[k]))));
+  const S = walk[walk.length - 1];
+  // exact value: Simpson on each smooth piece
+  let I = C(0, 0);
+  if (!bad) for (const pc of P.pieces) {
+    const m = 600, h = 1 / m;
+    for (let j = 0; j <= m; j++) { const w = j === 0 || j === m ? 1 : j % 2 ? 4 : 2, t = j * h;
+      I = cadd(I, cmul(C(w * h / 3, 0), cmul(f(pc.g(t)), pc.dg(t)))); }
+  }
+  const fine = d3.range(1201).map(k => gam(np * k / 1200));
+  const M = bad ? NaN : d3.max(fine, z => cabs(f(z)));
+  // drawing: z-plane on the left, partial sums on the right
+  const S0 = 300;
+  const box = (cx, cy, span) => { const k = S0 / span; return [z => S0 / 2 + k * (z.re - cx), z => S0 / 2 - k * (z.im - cy), k]; };
+  const panel = (title, X, Y, span, cx, cy) => {
+    const g = d3.create("svg").attr("viewBox", `0 0 ${S0} ${S0}`).style("width", "100%").style("max-width", S0 + "px");
+    const step = span > 6 ? 2 : span > 2.5 ? 1 : 0.5;
+    for (let v = Math.ceil((cx - span / 2) / step) * step; v <= cx + span / 2; v += step)
+      g.append("line").attr("x1", X(C(v, 0))).attr("x2", X(C(v, 0))).attr("y1", 0).attr("y2", S0).attr("stroke", Math.abs(v) < 1e-9 ? "#999" : "#eee");
+    for (let v = Math.ceil((cy - span / 2) / step) * step; v <= cy + span / 2; v += step)
+      g.append("line").attr("y1", Y(C(0, v))).attr("y2", Y(C(0, v))).attr("x1", 0).attr("x2", S0).attr("stroke", Math.abs(v) < 1e-9 ? "#999" : "#eee");
+    g.append("text").attr("x", 6).attr("y", 14).attr("font-size", 12).attr("fill", "#777").text(title);
+    return g;
+  };
+  const [X1, Y1] = box(0, 0, 3), g1 = panel("z-plane: path", X1, Y1, 3, 0, 0);
+  const line = d3.line().x(X1).y(Y1);
+  g1.append("path").attr("d", line(fine)).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 3);
+  // direction arrows at the middle of each piece
+  P.pieces.forEach(pc => { const a = pc.g(0.5), d = pc.dg(0.5), ang = Math.atan2(-d.im, d.re) * 180 / Math.PI;
+    g1.append("path").attr("d", "M-7,-6L7,0L-7,6Z").attr("fill", "#4e79a7").attr("transform", `translate(${X1(a)},${Y1(a)}) rotate(${ang})`); });
+  g1.append("path").attr("d", line(zs)).attr("fill", "none").attr("stroke", "#f28e2b").attr("stroke-width", 1.5);
+  zs.forEach(z => g1.append("circle").attr("cx", X1(z)).attr("cy", Y1(z)).attr("r", n18 > 60 ? 1.5 : 3).attr("fill", "#f28e2b"));
+  g1.append("circle").attr("cx", X1(C(0, 0))).attr("cy", Y1(C(0, 0))).attr("r", 3).attr("fill", "#333");
+  let g2;
+  if (!bad) {
+    const pts = walk.concat([I]), xs = pts.map(p => p.re), ys = pts.map(p => p.im);
+    const cx = (d3.min(xs) + d3.max(xs)) / 2, cy = (d3.min(ys) + d3.max(ys)) / 2;
+    const span = Math.max(1, 1.25 * Math.max(d3.max(xs) - d3.min(xs), d3.max(ys) - d3.min(ys)));
+    const [X2, Y2] = box(cx, cy, span);
+    g2 = panel("partial sums", X2, Y2, span, cx, cy);
+    const col = d3.scaleSequential(d3.interpolateViridis).domain([0, n18]);
+    for (let k = 0; k < n18; k++) g2.append("line").attr("x1", X2(walk[k])).attr("y1", Y2(walk[k])).attr("x2", X2(walk[k + 1])).attr("y2", Y2(walk[k + 1]))
+      .attr("stroke", col(k)).attr("stroke-width", 2.5).attr("stroke-linecap", "round");
+    g2.append("circle").attr("cx", X2(C(0, 0))).attr("cy", Y2(C(0, 0))).attr("r", 4).attr("fill", "#333");
+    g2.append("circle").attr("cx", X2(S)).attr("cy", Y2(S)).attr("r", 4.5).attr("fill", "#f28e2b");
+    g2.append("circle").attr("cx", X2(I)).attr("cy", Y2(I)).attr("r", 8).attr("fill", "none").attr("stroke", "#c62828").attr("stroke-width", 2.5);
+  } else g2 = d3.create("div");
+  const hasF = f18 === "z²" || f18 === "eᶻ";
+  const why = bad ? "The path passes through 0, where 1/z is undefined. Choose an arc or the circle."
+    : f18 === "z̄" ? "z̄ is not holomorphic and has no antiderivative: the value <b>depends on the route</b>. On a closed path it gives 2i times the enclosed area."
+    : hasF && P.closed ? "f has an antiderivative and the path is closed: the integral is <b>0</b>."
+    : hasF ? `f has an antiderivative F, so ∫ = F(end) − F(start): <b>the same value for every route</b> with the same endpoints.`
+    : P.closed ? "1/z has no antiderivative on ℂ ∖ {0}: around 0 the integral is <b>2πi</b>, not 0."
+    : "The logarithm is an antiderivative of 1/z only locally: the two arcs from 1 to i give πi/2 and −3πi/2, which <b>differ by 2πi</b>.";
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = why;
+  const fm = x => x.toLocaleString("en-GB", {maximumFractionDigits: 4});
+  const rows = bad ? html`<span></span>` : html`<table class="ix-tbl">
+    <tr><td>Riemann sum S<sub>n</sub></td><td>${cfmt(S, 4)}</td></tr>
+    <tr><td>exact value ∫<sub>γ</sub> f(z) dz</td><td><b>${cfmt(I, 4)}</b></td></tr>
+    <tr><td>error |S<sub>n</sub> − ∫|</td><td>${fm(cabs(csub(S, I)))}</td></tr>
+    <tr><td>ML: |∫| ≤ M · L</td><td>${fm(cabs(I))} ≤ ${fm(M)} · ${fm(P.L)} = ${fm(M * P.L)}</td></tr></table>`;
+  return html`<div class="ix-row"><div style="flex:0 1 300px">${g1.node()}</div><div style="flex:0 1 300px">${g2.node()}</div></div>${rows}${note}`;
+}
+```
+:::
+
+## Checking in R
+
+R's `integrate` works with real functions, so we integrate the real and imaginary parts of $f(\gamma(t))\,\gamma'(t)$ separately:
+
+```{r}
+#| label: contour
+# contour integral with parametrization γ(t), t ∈ [a, b]
+contour <- function(f, g, dg, a, b) {
+  h <- function(t) f(g(t)) * dg(t)
+  complex(real = integrate(function(t) Re(h(t)), a, b)$value,
+          imaginary = integrate(function(t) Im(h(t)), a, b)$value)
+}
+# ∮ dz/z on the unit circle
+contour(function(z) 1 / z, function(t) exp(1i * t), function(t) 1i * exp(1i * t), 0, 2 * pi)
+
+# z̄ from 0 to 1 + i: segment and broken line
+cj <- function(z) Conj(z)
+seg <- contour(cj, function(t) (1 + 1i) * t, function(t) rep(1 + 1i, length(t)), 0, 1)
+br <- contour(cj, function(t) t, function(t) rep(1, length(t)), 0, 1) +
+      contour(cj, function(t) 1 + 1i * t, function(t) rep(1i, length(t)), 0, 1)
+c(seg, br)
+
+# z² from 1 to 2 + i, along a line and along a parabola: same value
+contour(function(z) z^2, function(t) 1 + t * (1 + 1i), function(t) rep(1 + 1i, length(t)), 0, 1)
+contour(function(z) z^2, function(t) 1 + t + 1i * t^2, function(t) 1 + 2i * t, 0, 1)
+((2 + 1i)^3 - 1) / 3
+```
+
+The `rep(…, length(t))` is needed because `integrate` calls the function with a vector of values of $t$, and a constant derivative must have the same length.
+
+## Summary
+
+- The contour integral is the limit of the sums $\sum f(\gamma(t_k))\,\Delta\gamma(t_k)$ and, for a smooth curve, equals $\int_\alpha^\beta f(\gamma(t))\,\gamma'(t)\,dt$.
+- It does not depend on the parametrization, changes sign with the orientation and adds over consecutive paths.
+- If $f$ has an antiderivative $F$, the integral is $F(\text{end}) - F(\text{start})$ and vanishes over every closed path.
+- $\oint_{|z|=1} dz/z = 2\pi i$: $1/z$ has no antiderivative on $\mathbb{C} \setminus \{0\}$.
+- ML inequality: $\left|\int_\gamma f\,dz\right| \le M \cdot L$, the basic tool for showing that an integral tends to $0$.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz18 = [
+  {q: "What is ∮ dz/z over the unit circle, positively oriented?",
+   opts: ["0", "2π", "2πi", "πi"], ans: 2,
+   why: "With z = e<sup>it</sup>: dz/z = i dt, and integrating from 0 to 2π gives 2πi."},
+  {q: "f has an antiderivative on an open set containing a closed path γ. What holds?",
+   opts: ["∫<sub>γ</sub> f dz = 0", "∫<sub>γ</sub> f dz = 2πi", "It depends on the orientation", "It is undefined"], ans: 0,
+   why: "∫<sub>γ</sub> f dz = F(end) − F(start), and on a closed path the start coincides with the end."},
+  {q: "If ∫<sub>γ</sub> f dz = 3 − i, what is ∫<sub>−γ</sub> f dz?",
+   opts: ["3 − i", "−3 + i", "3 + i", "0"], ans: 1,
+   why: "The reversed path changes the sign of the integral."},
+  {q: "On a path of length 2 we have |f(z)| ≤ 3. What can we say?",
+   opts: ["|∫<sub>γ</sub> f dz| = 6", "|∫<sub>γ</sub> f dz| ≤ 6", "|∫<sub>γ</sub> f dz| ≤ 1.5", "|∫<sub>γ</sub> f dz| ≥ 6"], ans: 1,
+   why: "ML inequality with M = 3 and L = 2: the modulus is at most 6."},
+  {q: "For which function does the integral from 0 to 1 + i depend on the route?",
+   opts: ["z<sup>2</sup>", "e<sup>z</sup>", "z̄", "3z + 1"], ans: 2,
+   why: "The other three have antiderivatives on ℂ. z̄ is not holomorphic, so it has no antiderivative."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz18.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz18.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Compute $\int_\gamma z^2\,dz$, where $\gamma$ is the path from $0$ to $i$ and then from $i$ to $1 + i$.
+
+**3.** Compute $\oint_\gamma \bar z\,dz$, where $\gamma$ is the triangle with vertices $0$, $1$, $i$, positively oriented.
+
+**4.** Compute $\int_L z e^{z^2}\,dz$ for any route $L$ from $1$ to $i$.
+
+**5.** Show that $\oint_\gamma P(z)\,dz = 0$ for every polynomial $P$, where $\gamma$ is the unit circle.
+
+**6.** Show that $\left|\oint_\gamma \dfrac{\cos z}{z}\,dz\right| \le 2\pi e$, where $\gamma$ is the unit circle.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. $z^2$ has the antiderivative $z^3/3$, so the route does not matter: $\dfrac{(1 + i)^3}{3} = \dfrac{-2 + 2i}{3}$.
+3. Side $0 \to 1$: $\int_0^1 t\,dt = \tfrac12$. Side $1 \to i$: $z = 1 + t(i - 1)$, $\bar z = 1 - t(1 + i)$, $dz = (i - 1)\,dt$, and the integral is $(i - 1)\big(1 - \tfrac{1 + i}{2}\big) = i$. Side $i \to 0$: $z = i(1 - t)$, $\bar z \, dz = -(1 - t)\,dt$, integral $-\tfrac12$. Total $i$, that is $2i$ times the area $\tfrac12$ of the triangle.
+4. An antiderivative is $e^{z^2}/2$: $\dfrac{e^{i^2} - e^{1}}{2} = \dfrac{e^{-1} - e}{2} = -\sinh 1 \approx -1.175$.
+5. Every polynomial has a polynomial antiderivative, and the circle is a closed path. Alternatively, with $z = e^{it}$: $\oint z^n\,dz = i\int_0^{2\pi} e^{i(n + 1)t}\,dt = 0$ for every $n \ge 0$.
+6. With $z = x + iy$, $|\cos z| = \tfrac12|e^{iz} + e^{-iz}| \le \tfrac12(e^{-y} + e^{y}) \le e$, because $|y| \le 1$. Also $|1/z| = 1$, so $M = e$, $L = 2\pi$ and $M \cdot L = 2\pi e$.
+:::
+
+---
+
+**Next post:** *Cauchy's integral theorem.*
+
+```{ojs}
+//| echo: false
+// functions and paths of the interactive; each piece has parameter t ∈ [0, 1]
+funcs18 = ({
+  "z̄": z => C(z.re, -z.im),
+  "z²": z => cmul(z, z),
+  "eᶻ": z => cpolar(Math.exp(z.re), z.im),
+  "1/z": z => cdiv(C(1, 0), z)
+})
+seg18 = (a, b) => ({g: t => cadd(a, cmul(csub(b, a), C(t, 0))), dg: t => csub(b, a)})
+arc18 = (t0, t1) => ({g: t => cpolar(1, t0 + (t1 - t0) * t), dg: t => cmul(C(0, t1 - t0), cpolar(1, t0 + (t1 - t0) * t))})
+paths18 = ({
+  "segment 0 → 1 + i": {pieces: [seg18(C(0, 0), C(1, 1))], L: Math.SQRT2, closed: false, through0: true},
+  "broken line 0 → 1 → 1 + i": {pieces: [seg18(C(0, 0), C(1, 0)), seg18(C(1, 0), C(1, 1))], L: 2, closed: false, through0: true},
+  "arc 1 → i, positive direction": {pieces: [arc18(0, Math.PI / 2)], L: Math.PI / 2, closed: false, through0: false},
+  "arc 1 → i, negative direction": {pieces: [arc18(0, -3 * Math.PI / 2)], L: 3 * Math.PI / 2, closed: false, through0: false},
+  "unit circle": {pieces: [arc18(0, 2 * Math.PI)], L: 2 * Math.PI, closed: true, through0: false},
+  "triangle 0 → 1 → i → 0": {pieces: [seg18(C(0, 0), C(1, 0)), seg18(C(1, 0), C(0, 1)), seg18(C(0, 1), C(0, 0))], L: 2 + Math.SQRT2, closed: true, through0: true}
+})
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

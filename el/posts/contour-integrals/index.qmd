@@ -1,0 +1,402 @@
+---
+title: "Επικαμπύλιο ολοκλήρωμα και ανισότητα ML"
+description: "Πώς ολοκληρώνουμε μια μιγαδική συνάρτηση πάνω σε μια καμπύλη: ο ορισμός με αθροίσματα Riemann, ο υπολογισμός με παραμετροποίηση, η παράγουσα, γιατί το ∮ dz/z = 2πi, το μήκος καμπύλης και η ανισότητα ML. Με διαδραστικό όπου βλέπετε το άθροισμα να «περπατά» προς την τιμή του ολοκληρώματος."
+date: 2027-02-18
+image: thumbnail.png
+categories: [Ολοκλήρωση, R, Διαδραστικό]
+keywords: [επικαμπύλιο ολοκλήρωμα, μιγαδικό ολοκλήρωμα, contour integral, παραμετροποίηση, παράγουσα, μήκος καμπύλης, ανισότητα ML, ML inequality, ολοκλήρωμα 1/z]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+ci <- function(f, g, dg, a, b) complex(
+  real = integrate(function(t) Re(f(g(t)) * dg(t)), a, b, rel.tol = 1e-10)$value,
+  imaginary = integrate(function(t) Im(f(g(t)) * dg(t)), a, b, rel.tol = 1e-10)$value)
+ml_true <- Mod(ci(function(z) exp(2 * z) / (6 * z^5), function(t) exp(1i * t), function(t) 1i * exp(1i * t), 0, 2 * pi))
+ml_bound <- pi * exp(2) / 3
+```
+
+Μέχρι τώρα παραγωγίζαμε. Από αυτό το άρθρο αρχίζει η ολοκλήρωση, που είναι η καρδιά της μιγαδικής ανάλυσης: σε λίγα άρθρα θα δούμε ότι τα ολοκληρώματα πάνω σε κλειστές καμπύλες κρύβουν σχεδόν όλη την πληροφορία για μια ολόμορφη συνάρτηση. Το πρώτο ερώτημα είναι απλό: τι σημαίνει να ολοκληρώσουμε μια μιγαδική συνάρτηση;
+
+## Από το διάστημα στην καμπύλη
+
+Στο πραγματικό ολοκλήρωμα χωρίζουμε το $[\alpha, \beta]$ σε κομμάτια μήκους $\Delta x$ και αθροίζουμε τα $f(\xi_k)\,\Delta x$. Στο μιγαδικό επίπεδο δεν έχουμε μία μόνο διαδρομή από ένα σημείο σε ένα άλλο, οπότε ολοκληρώνουμε πάνω σε μια **καμπύλη** $L$, που δίνεται από μια παραμετροποίηση
+
+$$
+\gamma(t) = x(t) + i\,y(t), \qquad t \in [\alpha, \beta] .
+$$
+
+> **Ορισμός.** Έστω $\alpha = t_0 < t_1 < \dots < t_n = \beta$ μια διαμέριση και $\Delta\gamma(t_k) = \gamma(t_{k+1}) - \gamma(t_k)$. Το **επικαμπύλιο ολοκλήρωμα** της $f$ πάνω στην $L$ είναι
+> $$
+> \int_L f(z)\,dz = \lim_{n \to \infty} \sum_{k=0}^{n-1} f\big(\gamma(t_k)\big)\,\Delta\gamma(t_k),
+> $$
+> εφόσον το όριο υπάρχει.
+
+Κάθε όρος του αθροίσματος είναι γινόμενο δύο μιγαδικών: της τιμής της $f$ και του μικρού βήματος $\Delta\gamma$ πάνω στην καμπύλη. Η $f$ στρέφει και τεντώνει κάθε βήμα, και το ολοκλήρωμα είναι το σημείο όπου καταλήγουμε αν βάλουμε όλα αυτά τα βήματα το ένα μετά το άλλο. Αυτό ακριβώς δείχνει το διαδραστικό πιο κάτω.
+
+## Υπολογισμός με παραμετροποίηση
+
+Αν η $\gamma$ είναι συνεχώς παραγωγίσιμη (η καμπύλη είναι **λεία**), τότε $\Delta\gamma(t_k) \approx \gamma'(t_k)\,\Delta t$ και το άθροισμα γίνεται άθροισμα Riemann ενός συνηθισμένου ολοκληρώματος:
+
+$$
+\int_L f(z)\,dz = \int_\alpha^\beta f\big(\gamma(t)\big)\,\gamma'(t)\,dt .
+$$
+
+Συμβολικά, $dz = \gamma'(t)\,dt = dx + i\,dy$. Το ολοκλήρωμα είναι γραμμικό, $\int_\gamma (af + bg)\,dz = a\int_\gamma f\,dz + b\int_\gamma g\,dz$.
+
+**Το πιο σημαντικό παράδειγμα.** Στον μοναδιαίο κύκλο $\gamma(t) = e^{it}$, $t \in [0, 2\pi]$, είναι $\gamma'(t) = ie^{it}$, άρα
+
+$$
+\oint_{|z|=1} \frac{dz}{z} = \int_0^{2\pi} \frac{ie^{it}}{e^{it}}\,dt = \int_0^{2\pi} i\,dt = 2\pi i .
+$$
+
+Το $\oint$ δηλώνει ότι η καμπύλη είναι κλειστή. Θα συναντήσουμε το $2\pi i$ ξανά και ξανά.
+
+**Η διαδρομή μπορεί να μετράει.** Ολοκληρώνουμε τη $\bar z$ από το $0$ στο $1 + i$ με δύο τρόπους.
+
+- Στο ευθύγραμμο τμήμα $\gamma(t) = (1 + i)t$: $\bar z = (1 - i)t$, $dz = (1 + i)\,dt$, άρα $\displaystyle\int_0^1 (1 - i)(1 + i)\,t\,dt = 2 \cdot \tfrac12 = 1$.
+- Στην τεθλασμένη $0 \to 1 \to 1 + i$: το πρώτο τμήμα δίνει $\int_0^1 t\,dt = \tfrac12$. Στο δεύτερο, $z = 1 + it$, $\bar z = 1 - it$, $dz = i\,dt$, άρα $\int_0^1 (1 - it)\,i\,dt = i + \tfrac12$. Σύνολο $1 + i$.
+
+Ίδια άκρα, διαφορετικό αποτέλεσμα. Για τη $z^2$ τα δύο ολοκληρώματα θα ήταν ίσα. Η διαφορά, όπως θα δούμε αμέσως, είναι ότι η $z^2$ έχει παράγουσα.
+
+## Μονοπάτια: παραμετροποίηση και φορά
+
+Το ολοκλήρωμα **δεν εξαρτάται από την παραμετροποίηση**: αν $\omega : [\kappa, \lambda] \to [\alpha, \beta]$ παραγωγίσιμη με $\omega(\kappa) = \alpha$ και $\omega(\lambda) = \beta$, τότε $\int_{\gamma \circ \omega} f\,dz = \int_\gamma f\,dz$. Η απόδειξη είναι η αλλαγή μεταβλητής $s = \omega(t)$. Άρα ένα μονοπάτι καθορίζεται από το σχήμα του, τη φορά του και, αν είναι κλειστό, το πόσες φορές γυρίζει. Μπορούμε επίσης να διαλέγουμε ελεύθερα το διάστημα της παραμέτρου.
+
+Δύο πράξεις με μονοπάτια:
+
+- **Άθροισμα:** αν το $\gamma_2$ ξεκινά εκεί που τελειώνει το $\gamma_1$, το $\gamma_1 + \gamma_2$ τα διατρέχει διαδοχικά και $\int_{\gamma_1 + \gamma_2} f\,dz = \int_{\gamma_1} f\,dz + \int_{\gamma_2} f\,dz$. Έτσι ολοκληρώνουμε σε τεθλασμένες και πολύγωνα, όπως παραπάνω.
+- **Αντίθετο:** το $-\gamma(t) = \gamma(\alpha + \beta - t)$ διατρέχει την ίδια καμπύλη ανάποδα, και $\int_{-\gamma} f\,dz = -\int_\gamma f\,dz$.
+
+## Η παράγουσα
+
+Μια $F$ λέγεται **παράγουσα** της $f$ σε ένα ανοικτό σύνολο $U$ αν $F'(z) = f(z)$ για κάθε $z \in U$. Αν η $f$ έχει παράγουσα, ο κανόνας της αλυσίδας δίνει $\frac{d}{dt}F(\gamma(t)) = f(\gamma(t))\,\gamma'(t)$, άρα
+
+$$
+\int_\gamma f(z)\,dz = F\big(\gamma(\beta)\big) - F\big(\gamma(\alpha)\big) .
+$$
+
+Αυτό είναι το θεμελιώδες θεώρημα του λογισμού στο μιγαδικό επίπεδο, με δύο σημαντικές συνέπειες:
+
+1. το ολοκλήρωμα εξαρτάται μόνο από τα **άκρα** και όχι από τη διαδρομή,
+2. σε κάθε **κλειστό** μονοπάτι το ολοκλήρωμα είναι $0$.
+
+Για παράδειγμα, για οποιαδήποτε διαδρομή από το $1$ στο $2 + i$:
+
+$$
+\int_L z^2\,dz = \left[\frac{z^3}{3}\right]_{1}^{2 + i} = \frac{(2 + i)^3 - 1}{3} = \frac{1 + 11i}{3} .
+$$
+
+Υπάρχει μια ουσιώδης διαφορά από την πραγματική ανάλυση. Εκεί μια συνάρτηση μπορεί να έχει παράγουσα χωρίς να είναι καν συνεχής. Στο $\mathbb{C}$, αν η $f$ έχει παράγουσα $F$, τότε η $F$ είναι ολόμορφη, άρα, όπως θα δούμε, άπειρες φορές παραγωγίσιμη, και το ίδιο ισχύει και για την $f = F'$. Η $\bar z$ δεν είναι ολόμορφη, άρα δεν έχει παράγουσα. Γι' αυτό το ολοκλήρωμά της εξαρτάται από τη διαδρομή.
+
+## Η 1/z και ο λογάριθμος
+
+Η $1/z$ είναι ολόμορφη στο $\mathbb{C} \setminus \{0\}$, αλλά το $\oint_{|z|=1} dz/z = 2\pi i \neq 0$ δείχνει ότι **δεν έχει παράγουσα σε ολόκληρο το $\mathbb{C} \setminus \{0\}$**. Έχει όμως τοπικά: ο [πρωτεύων λογάριθμος](../complex-logarithm/index.qmd) $\operatorname{Log} z$ είναι παράγουσα στο $\mathbb{C} \setminus (-\infty, 0]$. Άρα για κάθε διαδρομή από το $1$ στο $i$ που δεν τέμνει τον αρνητικό ημιάξονα,
+
+$$
+\int_L \frac{dz}{z} = \operatorname{Log} i - \operatorname{Log} 1 = \frac{\pi i}{2} .
+$$
+
+Αν όμως πάμε από το $1$ στο $i$ πάνω στον μοναδιαίο κύκλο με **αρνητική** φορά, περνάμε από το $-1$. Εκεί χρειαζόμαστε έναν άλλο κλάδο του λογαρίθμου, με $\pi/2 < \arg z < 5\pi/2$, όπου $\arg 1 = 2\pi$ και $\arg i \to \pi/2$:
+
+$$
+\int_L \frac{dz}{z} = \frac{\pi i}{2} - 2\pi i = -\frac{3\pi i}{2} .
+$$
+
+Τα δύο τόξα μαζί, το ένα αντεστραμμένο, σχηματίζουν τον κύκλο: $\frac{\pi i}{2} - \left(-\frac{3\pi i}{2}\right) = 2\pi i$.
+
+## Μήκος καμπύλης και ανισότητα ML
+
+Το **μήκος** ενός μονοπατιού $\gamma(t) = x(t) + iy(t)$, $t \in [\alpha, \beta]$, είναι
+
+$$
+\ell(\gamma) = \int_\alpha^\beta |\gamma'(t)|\,dt = \int_\alpha^\beta \sqrt{x'(t)^2 + y'(t)^2}\,dt .
+$$
+
+Για τον κύκλο $\gamma(t) = z_0 + re^{it}$, $t \in [0, 2\pi]$, είναι $|\gamma'(t)| = r$ και $\ell(\gamma) = 2\pi r$, όπως πρέπει.
+
+Συχνά δεν χρειαζόμαστε την ακριβή τιμή ενός ολοκληρώματος αλλά ένα άνω φράγμα του μέτρου του, για να δείξουμε, για παράδειγμα, ότι τείνει στο $0$.
+
+> **Θεώρημα (ανισότητα ML).** Αν το $\gamma$ έχει πεπερασμένο μήκος $L = \ell(\gamma)$, η $f$ είναι συνεχής πάνω στο $\gamma$ και $|f(z)| \le M$ για κάθε $z$ του $\gamma$, τότε
+> $$
+> \left| \int_\gamma f(z)\,dz \right| \le M \cdot L .
+> $$
+
+*Απόδειξη.* Το μέτρο ενός ολοκληρώματος δεν ξεπερνά το ολοκλήρωμα του μέτρου, άρα
+
+$$
+\begin{aligned}
+\left| \int_\gamma f(z)\,dz \right|
+&= \left| \int_\alpha^\beta f\big(\gamma(t)\big)\,\gamma'(t)\,dt \right| \\
+&\le \int_\alpha^\beta \big|f\big(\gamma(t)\big)\big|\,|\gamma'(t)|\,dt \\
+&\le M \int_\alpha^\beta |\gamma'(t)|\,dt = M \cdot L . \qquad \blacksquare
+\end{aligned}
+$$
+
+**Παράδειγμα.** Στον μοναδιαίο κύκλο είναι $|e^{2z}| = e^{2x} \le e^2$ και $|6z^5| = 6$, άρα $M = e^2/6$, $L = 2\pi$ και
+
+$$
+\left| \oint_{|z|=1} \frac{e^{2z}}{6z^5}\,dz \right| \le \frac{e^2}{6} \cdot 2\pi = \frac{\pi e^2}{3} \approx `r fmt(ml_bound)` .
+$$
+
+Η πραγματική τιμή του μέτρου είναι περίπου `r fmt(ml_true, 3)`: το φράγμα είναι σωστό, αλλά χαλαρό. Η δύναμη της ανισότητας ML φαίνεται στα όρια.
+
+**Πόρισμα.** Αν η $f$ είναι συνεχής και φραγμένη στο $\mathbb{C}$, $|f(z)| \le M$, και $\gamma_R(t) = Re^{it}$, $t \in [0, 2\pi]$, τότε για κάθε $w \in \mathbb{C}$
+
+$$
+\lim_{R \to +\infty} \oint_{\gamma_R} \frac{f(z)}{(z - w)^2}\,dz = 0 .
+$$
+
+Πράγματι, για $R > |w|$ και $|z| = R$ είναι $|z - w| \ge R - |w|$, άρα από την ανισότητα ML το μέτρο του ολοκληρώματος είναι το πολύ
+
+$$
+\frac{M}{(R - |w|)^2} \cdot 2\pi R \xrightarrow[R \to \infty]{} 0 .
+$$
+
+Αυτό το επιχείρημα θα το χρησιμοποιήσουμε για να αποδείξουμε το θεώρημα του Liouville και για να υπολογίσουμε γενικευμένα ολοκληρώματα με ολοκληρωτικά υπόλοιπα.
+
+## Δοκιμάστε το: το άθροισμα Riemann «περπατά»
+
+Διαλέξτε συνάρτηση και μονοπάτι. Αριστερά βλέπετε το μονοπάτι, τα σημεία της διαμέρισης και τις χορδές $\Delta\gamma$. Δεξιά, κάθε όρος $f(z_k)\,\Delta z_k$ προστίθεται ως ένα βήμα: η διαδρομή ξεκινά από το $0$ και καταλήγει στο άθροισμα Riemann $S_n$. Ο κόκκινος κύκλος είναι η ακριβής τιμή του ολοκληρώματος. Αυξήστε το $n$ για να δείτε τη σύγκλιση.
+
+Ξεκινήστε με τη $\bar z$ στο ευθύγραμμο τμήμα, που δίνει $1$, και αλλάξτε σε τεθλασμένη, που δίνει $1 + i$. Μετά δοκιμάστε τη $z^2$ στα ίδια δύο μονοπάτια.
+
+::: {.ix-panel}
+::: {.ix-title}
+Επικαμπύλιο ολοκλήρωμα ως όριο αθροισμάτων Riemann
+:::
+
+```{ojs}
+//| echo: false
+viewof f18 = Inputs.select(Object.keys(funcs18), {label: "f(z)", value: "z̄"})
+viewof p18 = Inputs.select(Object.keys(paths18), {label: "Μονοπάτι", value: "ευθύγραμμο τμήμα 0 → 1 + i"})
+viewof n18 = Inputs.range([2, 200], {step: 1, value: 8, label: "n"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const f = funcs18[f18], P = paths18[p18], np = P.pieces.length;
+  // γ(s), s ∈ [0, πλήθος τμημάτων]
+  const gam = s => { const j = Math.min(Math.floor(s), np - 1); return P.pieces[j].g(s - j); };
+  const bad = f18 === "1/z" && P.through0;
+  // άθροισμα Riemann με αριστερά άκρα και η διαδρομή των μερικών αθροισμάτων
+  const zs = d3.range(n18 + 1).map(k => gam(np * k / n18));
+  const walk = [C(0, 0)];
+  if (!bad) for (let k = 0; k < n18; k++) walk.push(cadd(walk[k], cmul(f(zs[k]), csub(zs[k + 1], zs[k]))));
+  const S = walk[walk.length - 1];
+  // ακριβής τιμή: Simpson σε κάθε λείο τμήμα
+  let I = C(0, 0);
+  if (!bad) for (const pc of P.pieces) {
+    const m = 600, h = 1 / m;
+    for (let j = 0; j <= m; j++) { const w = j === 0 || j === m ? 1 : j % 2 ? 4 : 2, t = j * h;
+      I = cadd(I, cmul(C(w * h / 3, 0), cmul(f(pc.g(t)), pc.dg(t)))); }
+  }
+  const fine = d3.range(1201).map(k => gam(np * k / 1200));
+  const M = bad ? NaN : d3.max(fine, z => cabs(f(z)));
+  // σχέδιο: αριστερά το επίπεδο z, δεξιά τα μερικά αθροίσματα
+  const S0 = 300;
+  const box = (cx, cy, span) => { const k = S0 / span; return [z => S0 / 2 + k * (z.re - cx), z => S0 / 2 - k * (z.im - cy), k]; };
+  const panel = (title, X, Y, span, cx, cy) => {
+    const g = d3.create("svg").attr("viewBox", `0 0 ${S0} ${S0}`).style("width", "100%").style("max-width", S0 + "px");
+    const step = span > 6 ? 2 : span > 2.5 ? 1 : 0.5;
+    for (let v = Math.ceil((cx - span / 2) / step) * step; v <= cx + span / 2; v += step)
+      g.append("line").attr("x1", X(C(v, 0))).attr("x2", X(C(v, 0))).attr("y1", 0).attr("y2", S0).attr("stroke", Math.abs(v) < 1e-9 ? "#999" : "#eee");
+    for (let v = Math.ceil((cy - span / 2) / step) * step; v <= cy + span / 2; v += step)
+      g.append("line").attr("y1", Y(C(0, v))).attr("y2", Y(C(0, v))).attr("x1", 0).attr("x2", S0).attr("stroke", Math.abs(v) < 1e-9 ? "#999" : "#eee");
+    g.append("text").attr("x", 6).attr("y", 14).attr("font-size", 12).attr("fill", "#777").text(title);
+    return g;
+  };
+  const [X1, Y1] = box(0, 0, 3), g1 = panel("επίπεδο z: μονοπάτι", X1, Y1, 3, 0, 0);
+  const line = d3.line().x(X1).y(Y1);
+  g1.append("path").attr("d", line(fine)).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 3);
+  // βέλη φοράς στο μέσο κάθε τμήματος
+  P.pieces.forEach(pc => { const a = pc.g(0.5), d = pc.dg(0.5), ang = Math.atan2(-d.im, d.re) * 180 / Math.PI;
+    g1.append("path").attr("d", "M-7,-6L7,0L-7,6Z").attr("fill", "#4e79a7").attr("transform", `translate(${X1(a)},${Y1(a)}) rotate(${ang})`); });
+  g1.append("path").attr("d", line(zs)).attr("fill", "none").attr("stroke", "#f28e2b").attr("stroke-width", 1.5);
+  zs.forEach(z => g1.append("circle").attr("cx", X1(z)).attr("cy", Y1(z)).attr("r", n18 > 60 ? 1.5 : 3).attr("fill", "#f28e2b"));
+  g1.append("circle").attr("cx", X1(C(0, 0))).attr("cy", Y1(C(0, 0))).attr("r", 3).attr("fill", "#333");
+  let g2;
+  if (!bad) {
+    const pts = walk.concat([I]), xs = pts.map(p => p.re), ys = pts.map(p => p.im);
+    const cx = (d3.min(xs) + d3.max(xs)) / 2, cy = (d3.min(ys) + d3.max(ys)) / 2;
+    const span = Math.max(1, 1.25 * Math.max(d3.max(xs) - d3.min(xs), d3.max(ys) - d3.min(ys)));
+    const [X2, Y2] = box(cx, cy, span);
+    g2 = panel("μερικά αθροίσματα", X2, Y2, span, cx, cy);
+    const col = d3.scaleSequential(d3.interpolateViridis).domain([0, n18]);
+    for (let k = 0; k < n18; k++) g2.append("line").attr("x1", X2(walk[k])).attr("y1", Y2(walk[k])).attr("x2", X2(walk[k + 1])).attr("y2", Y2(walk[k + 1]))
+      .attr("stroke", col(k)).attr("stroke-width", 2.5).attr("stroke-linecap", "round");
+    g2.append("circle").attr("cx", X2(C(0, 0))).attr("cy", Y2(C(0, 0))).attr("r", 4).attr("fill", "#333");
+    g2.append("circle").attr("cx", X2(S)).attr("cy", Y2(S)).attr("r", 4.5).attr("fill", "#f28e2b");
+    g2.append("circle").attr("cx", X2(I)).attr("cy", Y2(I)).attr("r", 8).attr("fill", "none").attr("stroke", "#c62828").attr("stroke-width", 2.5);
+  } else g2 = d3.create("div");
+  const hasF = f18 === "z²" || f18 === "eᶻ";
+  const why = bad ? "Το μονοπάτι περνά από το 0, όπου η 1/z δεν ορίζεται. Διαλέξτε ένα τόξο ή τον κύκλο."
+    : f18 === "z̄" ? "Η z̄ δεν είναι ολόμορφη και δεν έχει παράγουσα: η τιμή <b>εξαρτάται από τη διαδρομή</b>. Στο κλειστό μονοπάτι δίνει 2i επί το εμβαδόν που περικλείει."
+    : hasF && P.closed ? "Η f έχει παράγουσα και το μονοπάτι είναι κλειστό: το ολοκλήρωμα είναι <b>0</b>."
+    : hasF ? `Η f έχει παράγουσα F, άρα ∫ = F(τέλος) − F(αρχή): <b>ίδια τιμή για κάθε διαδρομή</b> με τα ίδια άκρα.`
+    : P.closed ? "Η 1/z δεν έχει παράγουσα στο ℂ ∖ {0}: γύρω από το 0 το ολοκλήρωμα είναι <b>2πi</b>, όχι 0."
+    : "Ο λογάριθμος είναι παράγουσα της 1/z μόνο τοπικά: τα δύο τόξα από το 1 στο i δίνουν πi/2 και −3πi/2, που <b>διαφέρουν κατά 2πi</b>.";
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = why;
+  const fm = x => x.toLocaleString("el-GR", {maximumFractionDigits: 4});
+  const rows = bad ? html`<span></span>` : html`<table class="ix-tbl">
+    <tr><td>άθροισμα Riemann S<sub>n</sub></td><td>${cfmt(S, 4)}</td></tr>
+    <tr><td>ακριβής τιμή ∫<sub>γ</sub> f(z) dz</td><td><b>${cfmt(I, 4)}</b></td></tr>
+    <tr><td>σφάλμα |S<sub>n</sub> − ∫|</td><td>${fm(cabs(csub(S, I)))}</td></tr>
+    <tr><td>ML: |∫| ≤ M · L</td><td>${fm(cabs(I))} ≤ ${fm(M)} · ${fm(P.L)} = ${fm(M * P.L)}</td></tr></table>`;
+  return html`<div class="ix-row"><div style="flex:0 1 300px">${g1.node()}</div><div style="flex:0 1 300px">${g2.node()}</div></div>${rows}${note}`;
+}
+```
+:::
+
+## Επαλήθευση σε R
+
+Το `integrate` της R δουλεύει με πραγματικές συναρτήσεις, οπότε ολοκληρώνουμε χωριστά το πραγματικό και το φανταστικό μέρος του $f(\gamma(t))\,\gamma'(t)$:
+
+```{r}
+#| label: contour
+# επικαμπύλιο ολοκλήρωμα με παραμετροποίηση γ(t), t ∈ [a, b]
+contour <- function(f, g, dg, a, b) {
+  h <- function(t) f(g(t)) * dg(t)
+  complex(real = integrate(function(t) Re(h(t)), a, b)$value,
+          imaginary = integrate(function(t) Im(h(t)), a, b)$value)
+}
+# ∮ dz/z στον μοναδιαίο κύκλο
+contour(function(z) 1 / z, function(t) exp(1i * t), function(t) 1i * exp(1i * t), 0, 2 * pi)
+
+# z̄ από το 0 στο 1 + i: ευθύγραμμο τμήμα και τεθλασμένη
+cj <- function(z) Conj(z)
+seg <- contour(cj, function(t) (1 + 1i) * t, function(t) rep(1 + 1i, length(t)), 0, 1)
+br <- contour(cj, function(t) t, function(t) rep(1, length(t)), 0, 1) +
+      contour(cj, function(t) 1 + 1i * t, function(t) rep(1i, length(t)), 0, 1)
+c(seg, br)
+
+# z² από το 1 στο 2 + i, σε ευθεία και σε παραβολή: ίδια τιμή
+contour(function(z) z^2, function(t) 1 + t * (1 + 1i), function(t) rep(1 + 1i, length(t)), 0, 1)
+contour(function(z) z^2, function(t) 1 + t + 1i * t^2, function(t) 1 + 2i * t, 0, 1)
+((2 + 1i)^3 - 1) / 3
+```
+
+Το `rep(…, length(t))` χρειάζεται γιατί το `integrate` καλεί τη συνάρτηση με διάνυσμα τιμών του $t$, και μια σταθερή παράγωγος πρέπει να έχει το ίδιο μήκος.
+
+## Σύνοψη
+
+- Το επικαμπύλιο ολοκλήρωμα είναι το όριο των αθροισμάτων $\sum f(\gamma(t_k))\,\Delta\gamma(t_k)$ και, για λεία καμπύλη, ισούται με $\int_\alpha^\beta f(\gamma(t))\,\gamma'(t)\,dt$.
+- Δεν εξαρτάται από την παραμετροποίηση, αλλάζει πρόσημο με τη φορά και προστίθεται σε διαδοχικά μονοπάτια.
+- Αν η $f$ έχει παράγουσα $F$, το ολοκλήρωμα είναι $F(\text{τέλος}) - F(\text{αρχή})$ και μηδενίζεται σε κάθε κλειστό μονοπάτι.
+- $\oint_{|z|=1} dz/z = 2\pi i$: η $1/z$ δεν έχει παράγουσα στο $\mathbb{C} \setminus \{0\}$.
+- Ανισότητα ML: $\left|\int_\gamma f\,dz\right| \le M \cdot L$, το βασικό εργαλείο για να δείχνουμε ότι ένα ολοκλήρωμα τείνει στο $0$.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz18 = [
+  {q: "Πόσο είναι το ∮ dz/z στον μοναδιαίο κύκλο, με θετική φορά;",
+   opts: ["0", "2π", "2πi", "πi"], ans: 2,
+   why: "Με z = e<sup>it</sup>: dz/z = i dt, και το ολοκλήρωμα από 0 έως 2π δίνει 2πi."},
+  {q: "Η f έχει παράγουσα σε ανοικτό σύνολο που περιέχει ένα κλειστό μονοπάτι γ. Τι ισχύει;",
+   opts: ["∫<sub>γ</sub> f dz = 0", "∫<sub>γ</sub> f dz = 2πi", "Εξαρτάται από τη φορά", "Δεν ορίζεται"], ans: 0,
+   why: "∫<sub>γ</sub> f dz = F(τέλος) − F(αρχή), και σε κλειστό μονοπάτι η αρχή συμπίπτει με το τέλος."},
+  {q: "Αν ∫<sub>γ</sub> f dz = 3 − i, πόσο είναι το ∫<sub>−γ</sub> f dz;",
+   opts: ["3 − i", "−3 + i", "3 + i", "0"], ans: 1,
+   why: "Το αντίθετο μονοπάτι αλλάζει το πρόσημο του ολοκληρώματος."},
+  {q: "Πάνω σε ένα μονοπάτι μήκους 2 ισχύει |f(z)| ≤ 3. Τι μπορούμε να πούμε;",
+   opts: ["|∫<sub>γ</sub> f dz| = 6", "|∫<sub>γ</sub> f dz| ≤ 6", "|∫<sub>γ</sub> f dz| ≤ 1,5", "|∫<sub>γ</sub> f dz| ≥ 6"], ans: 1,
+   why: "Ανισότητα ML με M = 3 και L = 2: το μέτρο είναι το πολύ 6."},
+  {q: "Για ποια συνάρτηση το ολοκλήρωμα από το 0 στο 1 + i εξαρτάται από τη διαδρομή;",
+   opts: ["z<sup>2</sup>", "e<sup>z</sup>", "z̄", "3z + 1"], ans: 2,
+   why: "Οι άλλες τρεις έχουν παράγουσα στο ℂ. Η z̄ δεν είναι ολόμορφη, άρα δεν έχει παράγουσα."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup>, <sub> στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz18.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz18.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Υπολογίστε το $\int_\gamma z^2\,dz$, όπου $\gamma$ το μονοπάτι από το $0$ στο $i$ και μετά από το $i$ στο $1 + i$.
+
+**3.** Υπολογίστε το $\oint_\gamma \bar z\,dz$, όπου $\gamma$ το τρίγωνο με κορυφές $0$, $1$, $i$ με θετική φορά.
+
+**4.** Υπολογίστε το $\int_L z e^{z^2}\,dz$ για οποιαδήποτε διαδρομή $L$ από το $1$ στο $i$.
+
+**5.** Δείξτε ότι $\oint_\gamma P(z)\,dz = 0$ για κάθε πολυώνυμο $P$, όπου $\gamma$ ο μοναδιαίος κύκλος.
+
+**6.** Δείξτε ότι $\left|\oint_\gamma \dfrac{\cos z}{z}\,dz\right| \le 2\pi e$, όπου $\gamma$ ο μοναδιαίος κύκλος.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. Η $z^2$ έχει παράγουσα $z^3/3$, άρα η διαδρομή δεν παίζει ρόλο: $\dfrac{(1 + i)^3}{3} = \dfrac{-2 + 2i}{3}$.
+3. Πλευρά $0 \to 1$: $\int_0^1 t\,dt = \tfrac12$. Πλευρά $1 \to i$: $z = 1 + t(i - 1)$, $\bar z = 1 - t(1 + i)$, $dz = (i - 1)\,dt$, και το ολοκλήρωμα είναι $(i - 1)\big(1 - \tfrac{1 + i}{2}\big) = i$. Πλευρά $i \to 0$: $z = i(1 - t)$, $\bar z \, dz = -(1 - t)\,dt$, ολοκλήρωμα $-\tfrac12$. Σύνολο $i$, δηλαδή $2i$ επί το εμβαδόν $\tfrac12$ του τριγώνου.
+4. Παράγουσα είναι η $e^{z^2}/2$: $\dfrac{e^{i^2} - e^{1}}{2} = \dfrac{e^{-1} - e}{2} = -\sinh 1 \approx -1{,}175$.
+5. Κάθε πολυώνυμο έχει ως παράγουσα ένα πολυώνυμο, και ο κύκλος είναι κλειστός μονοπάτι. Εναλλακτικά, με $z = e^{it}$: $\oint z^n\,dz = i\int_0^{2\pi} e^{i(n + 1)t}\,dt = 0$ για κάθε $n \ge 0$.
+6. Με $z = x + iy$, $|\cos z| = \tfrac12|e^{iz} + e^{-iz}| \le \tfrac12(e^{-y} + e^{y}) \le e$, γιατί $|y| \le 1$. Επίσης $|1/z| = 1$, άρα $M = e$, $L = 2\pi$ και $M \cdot L = 2\pi e$.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Το ολοκληρωτικό θεώρημα του Cauchy.*
+
+```{ojs}
+//| echo: false
+// συναρτήσεις και μονοπάτια του διαδραστικού· κάθε τμήμα έχει παράμετρο t ∈ [0, 1]
+funcs18 = ({
+  "z̄": z => C(z.re, -z.im),
+  "z²": z => cmul(z, z),
+  "eᶻ": z => cpolar(Math.exp(z.re), z.im),
+  "1/z": z => cdiv(C(1, 0), z)
+})
+seg18 = (a, b) => ({g: t => cadd(a, cmul(csub(b, a), C(t, 0))), dg: t => csub(b, a)})
+arc18 = (t0, t1) => ({g: t => cpolar(1, t0 + (t1 - t0) * t), dg: t => cmul(C(0, t1 - t0), cpolar(1, t0 + (t1 - t0) * t))})
+paths18 = ({
+  "ευθύγραμμο τμήμα 0 → 1 + i": {pieces: [seg18(C(0, 0), C(1, 1))], L: Math.SQRT2, closed: false, through0: true},
+  "τεθλασμένη 0 → 1 → 1 + i": {pieces: [seg18(C(0, 0), C(1, 0)), seg18(C(1, 0), C(1, 1))], L: 2, closed: false, through0: true},
+  "τόξο 1 → i, θετική φορά": {pieces: [arc18(0, Math.PI / 2)], L: Math.PI / 2, closed: false, through0: false},
+  "τόξο 1 → i, αρνητική φορά": {pieces: [arc18(0, -3 * Math.PI / 2)], L: 3 * Math.PI / 2, closed: false, through0: false},
+  "μοναδιαίος κύκλος": {pieces: [arc18(0, 2 * Math.PI)], L: 2 * Math.PI, closed: true, through0: false},
+  "τρίγωνο 0 → 1 → i → 0": {pieces: [seg18(C(0, 0), C(1, 0)), seg18(C(1, 0), C(0, 1)), seg18(C(0, 1), C(0, 0))], L: 2 + Math.SQRT2, closed: true, through0: true}
+})
+// πράξεις με μιγαδικούς ως αντικείμενα {re, im}
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
