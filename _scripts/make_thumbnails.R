@@ -281,6 +281,26 @@ thumbs[["cauchy-integral-formula"]] <- function() {
   for (cx in c(-2.3, 2.3)) circ(complex(real = cx), r * 1.2, col = "white", lwd = 5)
 }
 
+thumbs[["taylor-series"]] <- function() {
+  # αριστερά η 1/(1 + x²) και ένα μερικό άθροισμα της σειράς της που απειρίζεται για |x| > 1· δεξιά ο δίσκος σύγκλισης και οι πόλοι ±i
+  plot.new(); plot.window(c(-4.3, 4.3), c(-2.85, 2.85), asp = 1)
+  sx <- 0.95; ox <- -2.25; oy <- -1.4; sy <- 2.6
+  x <- seq(-1.9, 1.9, length.out = 500)
+  segments(ox - 1.9 * sx, oy, ox + 1.9 * sx, oy, col = a(ink, 0.35), lwd = 2)
+  lines(ox + sx * x, oy + sy / (1 + x^2), col = col["blue"], lwd = 6)
+  S <- sapply(x, function(t) sum((-1)^(0:12) * t^(2 * (0:12))))
+  ok <- abs(oy + sy * S) < 2.8
+  lines(ox + sx * x[ok & x < 0], (oy + sy * S)[ok & x < 0], col = col["orange"], lwd = 5)
+  lines(ox + sx * x[ok & x > 0], (oy + sy * S)[ok & x > 0], col = col["orange"], lwd = 5)
+  abline(v = ox + c(-1, 1) * sx, col = a(ink, 0.3), lwd = 2, lty = 2)
+  cx <- 2.4; s2 <- 1.25
+  segments(cx - 1.7, 0, cx + 1.7, 0, col = a(ink, 0.35), lwd = 2); segments(cx, -1.75, cx, 1.75, col = a(ink, 0.35), lwd = 2)
+  polygon(cx + s2 * cos(seq(0, 2 * pi, length.out = 200)), s2 * sin(seq(0, 2 * pi, length.out = 200)), col = a(col["green"], 0.15), border = NA)
+  circ(complex(real = cx), s2, col = col["green"], lwd = 5, lty = 2)
+  segments(cx - s2, 0, cx + s2, 0, col = col["blue"], lwd = 7)
+  for (y in c(-1, 1)) { segments(cx - 0.17, y * s2 - 0.17, cx + 0.17, y * s2 + 0.17, col = col["red"], lwd = 7); segments(cx - 0.17, y * s2 + 0.17, cx + 0.17, y * s2 - 0.17, col = col["red"], lwd = 7) }
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))

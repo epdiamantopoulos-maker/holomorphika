@@ -1,0 +1,387 @@
+---
+title: "Taylor series: why holomorphic functions are infinitely differentiable"
+description: "Every holomorphic function equals its Taylor series on every disc inside its domain, and the radius of convergence is the distance to the nearest singularity. That is why the series of 1/(1 + x²) stops converging at x = 1, although the function is smooth on all of ℝ. With proof, expansion techniques and an interactive."
+date: 2027-03-02
+image: thumbnail.png
+categories: [Series, Integration, R, Interactive]
+keywords: [Taylor series, Maclaurin series, power series, radius of convergence, analytic function, uniqueness of coefficients, geometric series, 1/(1 + x²)]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) formatC(x, format = "f", digits = d)
+# partial sums of 1 − x² + x⁴ − … at x = 0.9 and x = 1.1
+ps <- function(x, N) sum((-1)^(0:N) * x^(2 * (0:N)))
+p09 <- sapply(c(5, 20, 80), function(N) ps(0.9, N))
+p11 <- sapply(c(5, 20, 80), function(N) ps(1.1, N))
+sci <- function(x) { e <- floor(log10(abs(x))); paste0(fmt(x / 10^e, 1), " \\cdot 10^{", e, "}") }
+```
+
+In real analysis the function $g(x) = \dfrac{1}{1 + x^2}$ is about as tame as they come: it is defined on all of $\mathbb{R}$, infinitely differentiable, and has no vertical asymptote. Its Taylor series around $0$ is the geometric series
+
+$$
+\frac{1}{1 + x^2} = 1 - x^2 + x^4 - x^6 + \cdots ,
+$$
+
+which, however, converges **only** for $|x| < 1$. At $x = 0.9$ the partial sums with $6$, $21$ and $81$ terms are `r fmt(p09[1], 3)`, `r fmt(p09[2], 3)` and `r fmt(p09[3], 3)`, approaching $1/1.81 \approx 0.552$. At $x = 1.1$ their absolute values are `r fmt(abs(p11[1]), 1)`, `r fmt(abs(p11[2]), 1)` and $`r sci(abs(p11[3]))`$: they blow up. Why does convergence stop at $1$, when nothing happens on the real line? The answer lies in the complex plane, and this post explains it.
+
+## Power series
+
+A **power series** with centre $z_0$ is a series $\sum_{n=0}^{\infty} a_n (z - z_0)^n$. As in real analysis, there is an $R \in [0, \infty]$, the **radius of convergence**, such that the series converges for $|z - z_0| < R$ and diverges for $|z - z_0| > R$. In the complex plane the set of convergence is therefore a **disc**, not an interval. On the circle $|z - z_0| = R$ the behaviour varies. When the limit exists, $R$ is given by the ratio test, $R = \lim |a_n / a_{n+1}|$.
+
+The most important one is the **geometric series**:
+
+$$
+\frac{1}{1 - w} = \sum_{n=0}^{\infty} w^n = 1 + w + w^2 + \cdots, \qquad |w| < 1 .
+$$
+
+> **Theorem (every power series is holomorphic).** If $f(z) = \sum_{n=0}^{\infty} a_n (z - z_0)^n$ for $|z - z_0| < R$, then $f$ is holomorphic on the disc and its derivative is computed term by term:
+> $$
+> f'(z) = \sum_{n=1}^{\infty} n\,a_n (z - z_0)^{n-1}, \qquad |z - z_0| < R .
+> $$
+
+So a power series is differentiated like a polynomial, with the same radius of convergence. For example, from the geometric series $\frac{1}{1 - 3z} = \sum 3^n z^n$, for $|z| < \tfrac13$, differentiation gives
+
+$$
+\frac{3}{(1 - 3z)^2} = \sum_{n=1}^{\infty} n\,3^n z^{n-1}
+\quad\Longrightarrow\quad
+\frac{1}{(1 - 3z)^2} = \sum_{n=0}^{\infty} (n + 1)\,3^n z^n, \qquad |z| < \tfrac13 .
+$$
+
+## Taylor's theorem
+
+The converse is the big result: every holomorphic function **is** a power series.
+
+> **Theorem (Taylor).** If $f$ is holomorphic on the disc $D(z_0, r) = \{z : |z - z_0| < r\}$, then for every $z$ in the disc
+> $$
+> f(z) = \sum_{n=0}^{\infty} a_n (z - z_0)^n, \qquad a_n = \frac{f^{(n)}(z_0)}{n!} = \frac{1}{2\pi i} \oint_C \frac{f(\zeta)}{(\zeta - z_0)^{n+1}}\,d\zeta ,
+> $$
+> where $C$ is any circle $|\zeta - z_0| = \rho$ with $\rho < r$, positively oriented.
+
+The series is called the **Taylor series** of $f$ with centre $z_0$, and for $z_0 = 0$ also the Maclaurin series. The second form of the coefficients follows at once from [Cauchy's formula for derivatives](../cauchy-integral-formula/index.qmd#all-the-derivatives).
+
+*Proof.* Let $|z - z_0| < \rho < r$ and $C$ the circle $|\zeta - z_0| = \rho$. By Cauchy's integral formula, $f(z) = \frac{1}{2\pi i}\oint_C \frac{f(\zeta)}{\zeta - z}\,d\zeta$. The trick is to write the kernel as a geometric series. For $\zeta$ on $C$ we have $\left|\frac{z - z_0}{\zeta - z_0}\right| < 1$, so
+
+$$
+\frac{1}{\zeta - z} = \frac{1}{(\zeta - z_0) - (z - z_0)} = \frac{1}{\zeta - z_0} \cdot \frac{1}{1 - \frac{z - z_0}{\zeta - z_0}} = \sum_{n=0}^{\infty} \frac{(z - z_0)^n}{(\zeta - z_0)^{n+1}} .
+$$
+
+The series converges uniformly on $C$, so we may integrate term by term:
+
+$$
+f(z) = \sum_{n=0}^{\infty} \left( \frac{1}{2\pi i}\oint_C \frac{f(\zeta)}{(\zeta - z_0)^{n+1}}\,d\zeta \right) (z - z_0)^n = \sum_{n=0}^{\infty} a_n (z - z_0)^n . \qquad \blacksquare
+$$
+
+Functions that are locally given by power series are called **analytic**. So in $\mathbb{C}$ "holomorphic" and "analytic" mean the same thing, which is why the two terms are used interchangeably.
+
+## The radius of convergence: up to the nearest singularity
+
+The theorem gives convergence on **every** disc centred at $z_0$ on which $f$ is holomorphic. Hence:
+
+> The radius of convergence of the Taylor series of $f$ with centre $z_0$ is at least the distance from $z_0$ to the nearest point where $f$ stops being holomorphic. For the functions in this post it is exactly that distance.
+
+The radius cannot be larger than the distance to a pole, because then the series would define a continuous function around the pole, where $|f|$ tends to infinity.
+
+Now the puzzle of the introduction is solved. The function $\frac{1}{1 + z^2}$ has poles at $\pm i$, at distance $1$ from $0$. The disc of convergence cannot pass these points, and that is why the series also stops converging on the real axis at $|x| = 1$. The real line "sees" singularities that lie off it.
+
+Other examples: the series of $e^z$, $\sin z$ and $\cos z$ have $R = \infty$, because these functions are holomorphic on all of $\mathbb{C}$. The series of $\tan z$ around $0$ has $R = \pi/2$, because $\cos z$ vanishes at $\pm\pi/2$.
+
+## Uniqueness and practical techniques
+
+> **Theorem (uniqueness).** If $f(z) = \sum_{n=0}^{\infty} b_n (z - z_0)^n$ for $|z - z_0| < r$, with $r > 0$, then $b_n = f^{(n)}(z_0)/n!$ for every $n$.
+
+It suffices to differentiate the series $n$ times term by term and set $z = z_0$. The practical consequence is important: **however we find a power series for $f$, it is the Taylor series**. We do not need to compute derivatives. Usually it is much easier to start from the geometric series.
+
+**Example 1.** The function $f(z) = \frac{1}{z + i}$ is holomorphic on $\mathbb{C} \setminus \{-i\}$, so its series with centre $0$ has radius $|{-i}| = 1$. For $|z| < 1$:
+
+$$
+\frac{1}{z + i} = \frac{1}{i} \cdot \frac{1}{1 + z/i} = -i \sum_{n=0}^{\infty} \left( -\frac{z}{i} \right)^n = -i \sum_{n=0}^{\infty} i^n z^n = -\sum_{n=0}^{\infty} i^{n+1} z^n ,
+$$
+
+since $-1/i = i$.
+
+**Example 2.** For $\frac{1}{z^2 + 1}$ there are two routes. With partial fractions, $\frac{1}{z^2 + 1} = \frac12 \cdot \frac{1}{1 - z/i} + \frac12 \cdot \frac{1}{1 + z/i}$, and the two geometric series add up in the even terms. More briefly, with $w = -z^2$ in the geometric series:
+
+$$
+\frac{1}{1 + z^2} = \sum_{n=0}^{\infty} (-1)^n z^{2n}, \qquad |z| < 1 .
+$$
+
+**Standard series.** With centre $0$ and radius $R = \infty$:
+
+$$
+\begin{aligned}
+e^z &= \sum_{n=0}^{\infty} \frac{z^n}{n!} , \\
+\sin z &= \sum_{n=0}^{\infty} \frac{(-1)^n z^{2n+1}}{(2n+1)!} , \\
+\cos z &= \sum_{n=0}^{\infty} \frac{(-1)^n z^{2n}}{(2n)!} .
+\end{aligned}
+$$
+
+With centre $0$ and radius $R = 1$:
+
+$$
+\begin{aligned}
+\frac{1}{1 - z} &= \sum_{n=0}^{\infty} z^n , \\
+\operatorname{Log}(1 + z) &= \sum_{n=1}^{\infty} \frac{(-1)^{n+1} z^n}{n} .
+\end{aligned}
+$$
+
+The series of the logarithm follows by integrating $\frac{1}{1 + z} = \sum (-1)^n z^n$ term by term.
+
+## Try it: where does the series converge?
+
+Choose a function, a centre $z_0$ and a number of terms $N$. The coefficients $a_n$ are computed numerically from Cauchy's integral formula, using 128 values of $f$ on a circle around $z_0$. On the left you see the accuracy of the partial sum $S_N(z) = \sum_{n=0}^{N} a_n (z - z_0)^n$: the lighter the colour, the more correct decimal digits. On the right you see $S_N$ through domain colouring. The white circle is the disc of convergence and the red × are the singularities.
+
+Increase $N$: the light region grows but never leaves the circle. Move the centre, also by clicking: the circle changes size so that it always "touches" the nearest singularity.
+
+::: {.ix-panel}
+::: {.ix-title}
+Partial sums of the Taylor series and the disc of convergence
+:::
+
+```{ojs}
+//| echo: false
+viewof f21 = Inputs.select(Object.keys(funcs21), {label: "f(z)", value: "1/(1 + z²)"})
+viewof N21 = Inputs.range([1, 40], {step: 1, value: 8, label: "terms N"})
+viewof z21 = Inputs.form({re: Inputs.range([-1.5, 1.5], {step: 0.05, value: 0, label: "Re z₀"}), im: Inputs.range([-1.5, 1.5], {step: 0.05, value: 0, label: "Im z₀"})})
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = funcs21[f21], z0 = C(z21.re, z21.im), N = N21;
+  // radius of convergence: distance to the nearest singularity
+  const R = F.sing.length ? d3.min(F.sing, s => cabs(csub(s, z0))) : Infinity;
+  const bad = R < 1e-9;
+  // coefficients a_n = (1/2πi) ∮ f(ζ)/(ζ − z0)^{n+1} dζ, on the circle of radius ρ, with M points;
+  // ρ = 0.8R balances rounding error against the error from finitely many points
+  const M = 128, rho = isFinite(R) ? 0.8 * R : 6, a = [];
+  const vals = bad ? [] : d3.range(M).map(k => F.f(cadd(z0, cpolar(rho, 2 * Math.PI * k / M))));
+  if (!bad) for (let n = 0; n <= 40; n++) {
+    let s = C(0, 0);
+    for (let k = 0; k < M; k++) s = cadd(s, cmul(vals[k], cpolar(1, -2 * Math.PI * n * k / M)));
+    a.push(cmul(s, C(1 / (M * rho ** n), 0)));
+  }
+  const S = z => { let w = C(0, 0); const d = csub(z, z0); for (let n = N; n >= 0; n--) w = cadd(cmul(w, d), a[n]); return w; };
+  const P = 150, L = 3;
+  const mk = () => html`<canvas width="${P}" height="${P}" style="width:100%;max-width:260px;display:block;cursor:crosshair"></canvas>`;
+  const cv1 = mk(), cv2 = mk();
+  const toPx = z => [(z.re + L) / (2 * L) * P, (L - z.im) / (2 * L) * P];
+  const paint = (cv, colour) => {
+    const ctx = cv.getContext("2d"), img = ctx.createImageData(P, P);
+    for (let j = 0; j < P; j++) for (let i = 0; i < P; i++) {
+      const z = C(-L + (i + 0.5) * 2 * L / P, L - (j + 0.5) * 2 * L / P), c = bad ? [200, 200, 200] : colour(z), k = 4 * (j * P + i);
+      img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    if (isFinite(R) && !bad) { const [cx, cy] = toPx(z0); ctx.strokeStyle = "white"; ctx.lineWidth = 2; ctx.setLineDash([5, 3]);
+      ctx.beginPath(); ctx.arc(cx, cy, R / (2 * L) * P, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.strokeStyle = "#ff3b3b"; ctx.lineWidth = 2.5;
+    F.sing.forEach(s => { const [x, y] = toPx(s); ctx.beginPath(); ctx.moveTo(x - 5, y - 5); ctx.lineTo(x + 5, y + 5); ctx.moveTo(x - 5, y + 5); ctx.lineTo(x + 5, y - 5); ctx.stroke(); });
+    const [x0, y0] = toPx(z0); ctx.fillStyle = "white"; ctx.strokeStyle = "black"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x0, y0, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    cv.onclick = ev => { const b = cv.getBoundingClientRect(), sn = v => Math.max(-1.5, Math.min(1.5, Math.round(v * 20) / 20));
+      viewof z21.value = {re: sn(-L + (ev.clientX - b.left) / b.width * 2 * L), im: sn(L - (ev.clientY - b.top) / b.height * 2 * L)};
+      viewof z21.dispatchEvent(new Event("input", {bubbles: true})); };
+  };
+  // left: correct decimal digits, −log10 |S_N − f| (0 to 12)
+  paint(cv1, z => {
+    const fz = F.f(z), e = cabs(csub(S(z), fz));
+    if (!isFinite(cabs(fz)) || !isFinite(e)) return [60, 60, 60];
+    const t = Math.max(0, Math.min(1, -Math.log10(Math.max(e, 1e-300)) / 12));
+    const c = d3.rgb(d3.interpolateViridis(t)); return [c.r, c.g, c.b];
+  });
+  paint(cv2, z => domcol(S(z)));
+  // legend of the accuracy scale
+  const lg = html`<canvas width="200" height="10" style="width:100%;max-width:200px;height:10px;display:block;margin:4px auto 0"></canvas>`;
+  { const c = lg.getContext("2d"); for (let i = 0; i < 200; i++) { c.fillStyle = d3.interpolateViridis(i / 199); c.fillRect(i, 0, 1, 10); } }
+  const cap = s => { const d = html`<div style="text-align:center;font-size:0.85em;color:#555"></div>`; d.innerHTML = s; return d; };
+  const coef = bad ? "—" : a.slice(0, 6).map((c, n) => `a<sub>${n}</sub> = ${cfmt(c, 4)}`).join(", &nbsp;");
+  const why = bad ? "The centre is at a singularity: f is undefined there, and there is no Taylor series."
+    : !isFinite(R) ? "f is holomorphic on all of ℂ, so the series converges everywhere (R = ∞). With enough terms, the whole plane turns light."
+    : `The nearest singularity is at distance R = ${cfmt(C(R, 0), 3)} from z₀. Inside the circle S<sub>N</sub> approaches f as N grows; outside it moves away.`;
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = why;
+  const row = html`<td></td>`; row.innerHTML = coef;
+  return html`<div class="ix-row"><div style="flex:0 1 260px">${cv1}${lg}${cap("correct decimals of S<sub>N</sub>: 0 → 12")}</div><div style="flex:0 1 260px">${cv2}${cap("S<sub>N</sub>(z), domain colouring")}</div></div>
+    <table class="ix-tbl"><tr><td>radius of convergence R</td><td><b>${bad ? "—" : isFinite(R) ? cfmt(C(R, 0), 3) : "∞"}</b></td></tr>
+      <tr><td>first coefficients</td>${row}</tr></table>${note}`;
+}
+```
+:::
+
+## Checking in R
+
+The formula $a_n = \frac{1}{2\pi i}\oint \frac{f(\zeta)}{(\zeta - z_0)^{n+1}}\,d\zeta$, with $\zeta = z_0 + \rho e^{i\theta_k}$ at $M$ equally spaced points, becomes $a_n \approx \frac{1}{M\rho^n}\sum_k f(\zeta_k)\,e^{-in\theta_k}$. That is exactly a discrete Fourier transform, so all the coefficients come out of a single `fft`:
+
+```{r}
+#| label: taylor
+# Taylor coefficients a_0, …, a_{M−1} with centre z0, from M values on the circle of radius ρ
+taylor <- function(f, z0 = 0, rho = 0.5, M = 64) {
+  zeta <- z0 + rho * exp(2i * pi * (0:(M - 1)) / M)
+  fft(f(zeta)) / M / rho^(0:(M - 1))
+}
+# 1/(1 + z²): 1, 0, −1, 0, 1, 0, …
+round(Re(taylor(function(z) 1 / (1 + z^2))[1:9]), 10)
+# e^z: 1/n!
+round(Re(taylor(exp, rho = 1)[1:6]) - 1 / factorial(0:5), 12)
+# 1/(z + i): −i^{n+1}
+round(taylor(function(z) 1 / (z + 1i))[1:5], 10)
+```
+
+R's `fft` computes $\sum_k x_k e^{-2\pi i jk/M}$, which is exactly the sum we want. All that remains is to divide by $M\rho^n$.
+
+The radius of convergence can also be read off the coefficients: $|a_n|^{1/n}$ tends to $1/R$. For $\tan z$, where $R = \pi/2$:
+
+```{r}
+#| label: radius
+a <- taylor(function(z) tan(z), rho = 1, M = 128)
+n <- c(11, 21, 41, 61)                          # odd indices (the even terms are 0)
+cbind(n, "|a_n|^(1/n)" = Mod(a[n + 1])^(1 / n), "1/R = 2/π" = 2 / pi)
+```
+
+## Summary
+
+- Every power series converges on a disc, defines a holomorphic function there, and is differentiated term by term.
+- Conversely, every holomorphic function equals its Taylor series, with
+$$
+a_n = \frac{f^{(n)}(z_0)}{n!} = \frac{1}{2\pi i}\oint \frac{f(\zeta)}{(\zeta - z_0)^{n+1}}\,d\zeta .
+$$
+  The proof expands the kernel of Cauchy's formula as a geometric series.
+- The radius of convergence reaches the nearest singularity, even if it does not lie on the real axis. This explains why the series of $1/(1 + x^2)$ converges only for $|x| < 1$.
+- The coefficients are unique, so we can find Taylor series with geometric series, partial fractions, differentiation and integration, without computing derivatives.
+
+To sum up the route of the last few posts: one complex derivative → Cauchy's theorem → the integral formula → infinitely many derivatives → Taylor series. In the next post we will see what happens near a singularity, where the Taylor series is not enough and we also need negative powers.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz21 = [
+  {q: "What is the radius of convergence of the Taylor series of 1/(1 + z<sup>2</sup>) with centre 0?",
+   opts: ["0", "1", "2", "∞"], ans: 1,
+   why: "The poles ±i are at distance 1 from 0."},
+  {q: "What is the radius of convergence of the Taylor series of 1/(z − 3) with centre z<sub>0</sub> = 1?",
+   opts: ["1", "2", "3", "4"], ans: 1,
+   why: "The only singularity is 3, at distance 2 from 1."},
+  {q: "What is the coefficient of z<sup>3</sup> in the Maclaurin series of e<sup>z</sup>?",
+   opts: ["1", "1/3", "1/6", "3"], ans: 2,
+   why: "a<sub>n</sub> = f<sup>(n)</sup>(0)/n! = 1/n!, so a<sub>3</sub> = 1/3! = 1/6."},
+  {q: "The Taylor series of 1/(1 + x<sup>2</sup>) with centre 0 does not converge at x = 2. Why?",
+   opts: ["Because the function is not continuous at 2", "Because there are poles at ±i, at distance 1 from 0", "Because the derivative vanishes at 0", "Because Taylor series only converge for |x| < 1"], ans: 1,
+   why: "The disc of convergence reaches the nearest complex singularity, and these are ±i."},
+  {q: "What is the radius of convergence of the Taylor series of tan z with centre 0?",
+   opts: ["1", "π/2", "π", "∞"], ans: 1,
+   why: "tan z = sin z / cos z has poles where cos z = 0; the nearest to 0 are ±π/2."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz21.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz21.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Let $f(z) = \dfrac{1}{1 - 3z}$.
+(a) Show that $f^{(n)}(z) = \dfrac{3^n\,n!}{(1 - 3z)^{n+1}}$ for $z \neq \tfrac13$.
+(b) Find the Taylor series of $f$ with centre $0$.
+(c) Find the radius of convergence.
+
+**3.** Find the Taylor series of $\dfrac{1}{z - 2}$ with centre $0$ and with centre $i$. What is the radius of convergence in each case?
+
+**4.** By differentiating the series of $\sin z$ term by term, find the series of $\cos z$.
+
+**5.** Find the Maclaurin series of $\dfrac{1}{(1 - z)^2}$ and its radius of convergence.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. (a) By induction: it holds for $n = 0$, and if $f^{(n)} = 3^n n!\,(1 - 3z)^{-(n+1)}$, then
+$$
+\begin{aligned}
+f^{(n+1)} &= 3^n n!\,(n + 1)\,(1 - 3z)^{-(n+2)} \cdot 3 \\
+&= 3^{n+1}(n + 1)!\,(1 - 3z)^{-(n+2)} .
+\end{aligned}
+$$
+(b) $a_n = f^{(n)}(0)/n! = 3^n$, so $f(z) = \sum_{n=0}^{\infty} 3^n z^n$, which is also the geometric series with $w = 3z$. (c) $R = \tfrac13$: the only singularity is $\tfrac13$.
+3. With centre $0$, with $R = 2$:
+$$
+\frac{1}{z - 2} = -\frac12 \cdot \frac{1}{1 - z/2} = -\sum_{n=0}^{\infty} \frac{z^n}{2^{n+1}} .
+$$
+With centre $i$, with $R = |2 - i| = \sqrt5$:
+$$
+\begin{aligned}
+\frac{1}{z - 2} &= \frac{1}{(z - i) - (2 - i)} = -\frac{1}{2 - i} \cdot \frac{1}{1 - \frac{z - i}{2 - i}} \\
+&= -\sum_{n=0}^{\infty} \frac{(z - i)^n}{(2 - i)^{n+1}} .
+\end{aligned}
+$$
+4. $\frac{d}{dz}\frac{(-1)^n z^{2n+1}}{(2n+1)!} = \frac{(-1)^n z^{2n}}{(2n)!}$, so $\cos z = \sum_{n=0}^{\infty} \frac{(-1)^n z^{2n}}{(2n)!}$, with $R = \infty$.
+5. Differentiating $\frac{1}{1 - z} = \sum z^n$: $\frac{1}{(1 - z)^2} = \sum_{n=1}^{\infty} n z^{n-1} = \sum_{n=0}^{\infty} (n + 1) z^n$, with $R = 1$.
+:::
+
+---
+
+**Next post:** *Singularities and Laurent series.*
+
+```{ojs}
+//| echo: false
+// functions of the interactive and their singularities
+funcs21 = {
+  const sin = z => C(Math.sin(z.re) * Math.cosh(z.im), Math.cos(z.re) * Math.sinh(z.im));
+  const cos = z => C(Math.cos(z.re) * Math.cosh(z.im), -Math.sin(z.re) * Math.sinh(z.im));
+  return {
+    "1/(1 + z²)": {f: z => cdiv(C(1, 0), cadd(C(1, 0), cmul(z, z))), sing: [C(0, 1), C(0, -1)]},
+    "1/(1 − z)": {f: z => cdiv(C(1, 0), csub(C(1, 0), z)), sing: [C(1, 0)]},
+    "tan z": {f: z => cdiv(sin(z), cos(z)), sing: [C(-Math.PI / 2, 0), C(Math.PI / 2, 0)]},
+    "eᶻ": {f: z => cpolar(Math.exp(z.re), z.im), sing: []}
+  };
+}
+// colour for the value w: hue = Arg w, lightness from |w|, contours at |w| = 2^k
+domcol = w => {
+  const m = cabs(w);
+  if (!isFinite(m)) return [255, 255, 255];
+  const h = ((Math.atan2(w.im, w.re) / (2 * Math.PI)) % 1 + 1) % 1;
+  let L = 0.5 + 0.8 / Math.PI * Math.atan(0.7 * Math.log(Math.max(m, 1e-300)));
+  L *= 0.84 + 0.16 * (((Math.log2(Math.max(m, 1e-300)) % 1) + 1) % 1);
+  const s = Math.min(1, 2 * (1 - L)), v = Math.min(1, 2 * L);
+  const f = n => { const k = (n + h * 6) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+  return [f(5), f(3), f(1)].map(x => Math.round(255 * x));
+}
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

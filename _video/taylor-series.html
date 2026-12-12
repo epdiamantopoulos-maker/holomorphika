@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:300px">Η 1/(1 + <span class="m">x</span>²) είναι λεία σε όλο το ℝ.</div>
+  <div class="big hl" id="q1" style="top:700px">Γιατί η σειρά Taylor της «σπάει» στο <span class="m">x</span> = 1;</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" id="h2" style="top:230px">&nbsp;</div>
+  <svg id="pr" width="1080" height="760" style="position:absolute;left:0;top:470px;overflow:hidden"></svg>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" id="h3" style="top:230px">&nbsp;</div>
+  <svg id="pc" width="1080" height="820" style="position:absolute;left:0;top:450px;overflow:hidden"></svg>
+</div>
+<div class="scene" id="s5">
+  <div class="mid" style="top:300px">Η ακτίνα σύγκλισης φτάνει ως την <span class="hl">πλησιέστερη ανωμαλία</span>.</div>
+  <div class="mid" id="r1" style="top:640px">Ακόμα κι όταν αυτή <b>δεν</b> βρίσκεται πάνω στον πραγματικό άξονα.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Σειρές Taylor, με διαδραστικό:");
+// σκηνή 2: η 1/(1 + x²) και τα μερικά αθροίσματα 1 − x² + x⁴ − …
+const sx = 200, ox = 540, oy = 620, sy = 420;
+const R = $("pr");
+R.innerHTML = `<line x1="40" x2="1040" y1="${oy}" y2="${oy}" stroke="#a8a3bd" stroke-width="3"/>
+  <line x1="${ox}" x2="${ox}" y1="20" y2="740" stroke="#a8a3bd" stroke-width="3"/>
+  <line x1="${ox - sx}" x2="${ox - sx}" y1="20" y2="740" stroke="#c62828" stroke-width="3" stroke-dasharray="12 10"/>
+  <line x1="${ox + sx}" x2="${ox + sx}" y1="20" y2="740" stroke="#c62828" stroke-width="3" stroke-dasharray="12 10"/>
+  <text x="${ox - sx}" y="${oy + 50}" text-anchor="middle" font-size="38" fill="#c62828">−1</text>
+  <text x="${ox + sx}" y="${oy + 50}" text-anchor="middle" font-size="38" fill="#c62828">1</text>`;
+const xs = Array.from({length: 801}, (_, k) => -2.4 + 4.8 * k / 800);
+const P = (x, y) => `${(ox + sx * x).toFixed(1)},${(oy - sy * y).toFixed(1)}`;
+svgEl(R, "path", {d: "M" + xs.map(x => P(x, 1 / (1 + x * x))).join("L"), fill: "none", stroke: "#4e79a7", "stroke-width": 9});
+const ps = svgEl(R, "path", {fill: "none", stroke: "#f28e2b", "stroke-width": 7, "stroke-linejoin": "round"});
+const lab = svgEl(R, "text", {x: 1000, y: 70, "text-anchor": "end", "font-size": 44, "font-weight": 800, fill: "#f28e2b"});
+function partial(N) {
+  // μόνο τα τμήματα που χωρούν στο πλαίσιο
+  let d = "", pen = false;
+  for (const x of xs) {
+    let s = 0, t = 1; for (let n = 0; n <= N; n++) { s += t; t *= -x * x; }
+    const y = oy - sy * s;
+    if (y > 0 && y < 760) { d += (pen ? "L" : "M") + P(x, s); pen = true; } else pen = false;
+  }
+  return d;
+}
+// σκηνή 3: το μιγαδικό επίπεδο, οι πόλοι ±i και ο δίσκος σύγκλισης που μεγαλώνει
+const Q = plane($("pc"), 540, 410, 260, 1.9, 1.5, false);
+const disc = svgEl($("pc"), "circle", {cx: 540, cy: 410, fill: "#59a14f", "fill-opacity": 0.15, stroke: "#59a14f", "stroke-width": 7, "stroke-dasharray": "18 12"});
+const seg = svgEl($("pc"), "line", {y1: 410, y2: 410, stroke: "#4e79a7", "stroke-width": 12, "stroke-linecap": "round"});
+[1, -1].forEach(y => svgEl($("pc"), "path", {d: `M${540 - 24},${Q.Y(y) - 24}L${540 + 24},${Q.Y(y) + 24}M${540 - 24},${Q.Y(y) + 24}L${540 + 24},${Q.Y(y) - 24}`, stroke: "#c62828", "stroke-width": 10}));
+[1, -1].forEach(y => { const t = svgEl($("pc"), "text", {x: 580, y: Q.Y(y) + 14, "font-size": 50, "font-weight": 800, fill: "#c62828"}); t.textContent = y > 0 ? "i" : "−i"; t.setAttribute("font-style", "italic"); });
+const scenes = [["s1", 0, 5.5], ["s2", 5.5, 15], ["s3", 15, 22.5], ["s5", 22.5, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.1 || (t > 22.5 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.4);
+  // σκηνή 2: όλο και περισσότεροι όροι
+  const N = 2 * Math.max(1, Math.min(20, Math.floor(1 + (t - 6.5) * 2.4)));
+  ps.setAttribute("d", partial(N)); lab.textContent = `${N + 1} όροι`;
+  $("h2").innerHTML = "Όσους όρους κι αν πάρουμε, η σειρά συγκλίνει μόνο για |<span class='m'>x</span>| &lt; 1.";
+  // σκηνή 3: ο δίσκος μεγαλώνει ως τα ±i
+  const r = Math.min(1, ease((t - 16.5) / 3.5));
+  disc.setAttribute("r", 260 * r); seg.setAttribute("x1", 540 - 260 * r); seg.setAttribute("x2", 540 + 260 * r);
+  $("h3").innerHTML = t < 19.5 ? "Στο μιγαδικό επίπεδο η <span style='white-space:nowrap'>1/(1 + <span class='m'>z</span>²)</span> έχει πόλους στα ±<span class='m'>i</span>."
+    : "Ο δίσκος σύγκλισης σταματά εκεί, και μαζί του και το διάστημα (−1, 1).";
+  $("r1").style.opacity = fadeIn(t, 24.2);
+};
+render(0);
+</script>
+</body></html>

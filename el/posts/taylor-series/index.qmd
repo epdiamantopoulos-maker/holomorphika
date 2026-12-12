@@ -1,0 +1,387 @@
+---
+title: "Σειρές Taylor: γιατί οι ολόμορφες είναι άπειρες φορές παραγωγίσιμες"
+description: "Κάθε ολόμορφη συνάρτηση ισούται με τη σειρά Taylor της σε κάθε δίσκο μέσα στο πεδίο ορισμού της, και η ακτίνα σύγκλισης είναι η απόσταση από την πλησιέστερη ανωμαλία. Γι' αυτό η σειρά της 1/(1 + x²) σταματά να συγκλίνει στο x = 1, αν και η συνάρτηση είναι λεία σε όλο το ℝ. Με απόδειξη, τεχνικές αναπτύγματος και διαδραστικό."
+date: 2027-03-02
+image: thumbnail.png
+categories: [Σειρές, Ολοκλήρωση, R, Διαδραστικό]
+keywords: [σειρά Taylor, σειρά Maclaurin, δυναμοσειρά, ακτίνα σύγκλισης, αναλυτική συνάρτηση, μοναδικότητα συντελεστών, γεωμετρική σειρά, 1/(1 + x²)]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+# μερικά αθροίσματα της 1 − x² + x⁴ − … στο x = 0,9 και στο x = 1,1
+ps <- function(x, N) sum((-1)^(0:N) * x^(2 * (0:N)))
+p09 <- sapply(c(5, 20, 80), function(N) ps(0.9, N))
+p11 <- sapply(c(5, 20, 80), function(N) ps(1.1, N))
+sci <- function(x) { e <- floor(log10(abs(x))); paste0(sub(",", "{,}", fmt(x / 10^e, 1), fixed = TRUE), " \\cdot 10^{", e, "}") }
+```
+
+Στην πραγματική ανάλυση η συνάρτηση $g(x) = \dfrac{1}{1 + x^2}$ είναι από τις πιο ήσυχες που υπάρχουν: ορίζεται σε όλο το $\mathbb{R}$, είναι άπειρες φορές παραγωγίσιμη και δεν έχει καμία κατακόρυφη ασύμπτωτη. Η σειρά Taylor της γύρω από το $0$ είναι η γεωμετρική σειρά
+
+$$
+\frac{1}{1 + x^2} = 1 - x^2 + x^4 - x^6 + \cdots ,
+$$
+
+που όμως συγκλίνει **μόνο** για $|x| < 1$. Στο $x = 0{,}9$ τα μερικά αθροίσματα με $6$, $21$ και $81$ όρους είναι `r fmt(p09[1], 3)`, `r fmt(p09[2], 3)` και `r fmt(p09[3], 3)`, και πλησιάζουν το $1/1{,}81 \approx 0{,}552$. Στο $x = 1{,}1$ οι απόλυτες τιμές τους είναι `r fmt(abs(p11[1]), 1)`, `r fmt(abs(p11[2]), 1)` και $`r sci(abs(p11[3]))`$: απειρίζονται. Γιατί σταματά η σύγκλιση στο $1$, όταν πάνω στην ευθεία των πραγματικών δεν συμβαίνει τίποτα; Η απάντηση βρίσκεται στο μιγαδικό επίπεδο, και αυτό το άρθρο την εξηγεί.
+
+## Δυναμοσειρές
+
+Μια **δυναμοσειρά** με κέντρο $z_0$ είναι μια σειρά $\sum_{n=0}^{\infty} a_n (z - z_0)^n$. Όπως στην πραγματική ανάλυση, υπάρχει ένα $R \in [0, \infty]$, η **ακτίνα σύγκλισης**, ώστε η σειρά να συγκλίνει για $|z - z_0| < R$ και να αποκλίνει για $|z - z_0| > R$. Στο μιγαδικό επίπεδο το σύνολο σύγκλισης είναι λοιπόν ένας **δίσκος**, και όχι διάστημα. Πάνω στον κύκλο $|z - z_0| = R$ η συμπεριφορά ποικίλλει. Όταν το όριο υπάρχει, το $R$ υπολογίζεται με το κριτήριο του λόγου, $R = \lim |a_n / a_{n+1}|$.
+
+Η πιο σημαντική είναι η **γεωμετρική σειρά**:
+
+$$
+\frac{1}{1 - w} = \sum_{n=0}^{\infty} w^n = 1 + w + w^2 + \cdots, \qquad |w| < 1 .
+$$
+
+> **Θεώρημα (κάθε δυναμοσειρά είναι ολόμορφη).** Αν $f(z) = \sum_{n=0}^{\infty} a_n (z - z_0)^n$ για $|z - z_0| < R$, τότε η $f$ είναι ολόμορφη στον δίσκο, και η παράγωγος υπολογίζεται όρο προς όρο:
+> $$
+> f'(z) = \sum_{n=1}^{\infty} n\,a_n (z - z_0)^{n-1}, \qquad |z - z_0| < R .
+> $$
+
+Μια δυναμοσειρά παραγωγίζεται λοιπόν σαν πολυώνυμο, με την ίδια ακτίνα σύγκλισης. Για παράδειγμα, από τη γεωμετρική σειρά $\frac{1}{1 - 3z} = \sum 3^n z^n$, για $|z| < \tfrac13$, παραγωγίζοντας παίρνουμε
+
+$$
+\frac{3}{(1 - 3z)^2} = \sum_{n=1}^{\infty} n\,3^n z^{n-1}
+\quad\Longrightarrow\quad
+\frac{1}{(1 - 3z)^2} = \sum_{n=0}^{\infty} (n + 1)\,3^n z^n, \qquad |z| < \tfrac13 .
+$$
+
+## Το θεώρημα του Taylor
+
+Το αντίστροφο είναι το μεγάλο αποτέλεσμα: κάθε ολόμορφη συνάρτηση **είναι** δυναμοσειρά.
+
+> **Θεώρημα (Taylor).** Αν η $f$ είναι ολόμορφη στον δίσκο $D(z_0, r) = \{z : |z - z_0| < r\}$, τότε για κάθε $z$ στον δίσκο
+> $$
+> f(z) = \sum_{n=0}^{\infty} a_n (z - z_0)^n, \qquad a_n = \frac{f^{(n)}(z_0)}{n!} = \frac{1}{2\pi i} \oint_C \frac{f(\zeta)}{(\zeta - z_0)^{n+1}}\,d\zeta ,
+> $$
+> όπου $C$ οποιοσδήποτε κύκλος $|\zeta - z_0| = \rho$ με $\rho < r$, θετικά προσανατολισμένος.
+
+Η σειρά λέγεται **σειρά Taylor** της $f$ με κέντρο $z_0$, και για $z_0 = 0$ λέγεται και σειρά Maclaurin. Η δεύτερη μορφή των συντελεστών προκύπτει αμέσως από τον [τύπο των παραγώγων του Cauchy](../cauchy-integral-formula/index.qmd#όλες-οι-παράγωγοι).
+
+*Απόδειξη.* Έστω $|z - z_0| < \rho < r$ και $C$ ο κύκλος $|\zeta - z_0| = \rho$. Από τον ολοκληρωτικό τύπο του Cauchy, $f(z) = \frac{1}{2\pi i}\oint_C \frac{f(\zeta)}{\zeta - z}\,d\zeta$. Το κόλπο είναι να γράψουμε τον πυρήνα ως γεωμετρική σειρά. Για $\zeta$ πάνω στον $C$ είναι $\left|\frac{z - z_0}{\zeta - z_0}\right| < 1$, άρα
+
+$$
+\frac{1}{\zeta - z} = \frac{1}{(\zeta - z_0) - (z - z_0)} = \frac{1}{\zeta - z_0} \cdot \frac{1}{1 - \frac{z - z_0}{\zeta - z_0}} = \sum_{n=0}^{\infty} \frac{(z - z_0)^n}{(\zeta - z_0)^{n+1}} .
+$$
+
+Η σειρά συγκλίνει ομοιόμορφα πάνω στον $C$, οπότε μπορούμε να ολοκληρώσουμε όρο προς όρο:
+
+$$
+f(z) = \sum_{n=0}^{\infty} \left( \frac{1}{2\pi i}\oint_C \frac{f(\zeta)}{(\zeta - z_0)^{n+1}}\,d\zeta \right) (z - z_0)^n = \sum_{n=0}^{\infty} a_n (z - z_0)^n . \qquad \blacksquare
+$$
+
+Οι συναρτήσεις που γράφονται τοπικά ως δυναμοσειρές λέγονται **αναλυτικές**. Στο $\mathbb{C}$ λοιπόν «ολόμορφη» και «αναλυτική» είναι το ίδιο πράγμα, και γι' αυτό οι δύο όροι χρησιμοποιούνται εναλλακτικά.
+
+## Η ακτίνα σύγκλισης: ως την πλησιέστερη ανωμαλία
+
+Το θεώρημα δίνει σύγκλιση σε **κάθε** δίσκο με κέντρο $z_0$ όπου η $f$ είναι ολόμορφη. Άρα:
+
+> Η ακτίνα σύγκλισης της σειράς Taylor της $f$ με κέντρο $z_0$ είναι τουλάχιστον η απόσταση από το $z_0$ ως το πλησιέστερο σημείο όπου η $f$ παύει να είναι ολόμορφη. Για τις συναρτήσεις αυτού του άρθρου είναι ακριβώς ίση με αυτή την απόσταση.
+
+Η ακτίνα δεν μπορεί να είναι μεγαλύτερη από την απόσταση ως έναν πόλο, γιατί τότε η σειρά θα όριζε μια συνεχή συνάρτηση γύρω από τον πόλο, όπου όμως η $|f|$ τείνει στο άπειρο.
+
+Τώρα το αίνιγμα της εισαγωγής λύνεται. Η $\frac{1}{1 + z^2}$ έχει πόλους στα $\pm i$, σε απόσταση $1$ από το $0$. Ο δίσκος σύγκλισης δεν μπορεί να περάσει από αυτά τα σημεία, και γι' αυτό η σειρά σταματά να συγκλίνει και πάνω στον πραγματικό άξονα στο $|x| = 1$. Η ευθεία των πραγματικών «βλέπει» τις ανωμαλίες που βρίσκονται έξω από αυτήν.
+
+Άλλα παραδείγματα: η σειρά της $e^z$, της $\sin z$ και της $\cos z$ έχει $R = \infty$, γιατί είναι ολόμορφες σε όλο το $\mathbb{C}$. Η σειρά της $\tan z$ γύρω από το $0$ έχει $R = \pi/2$, γιατί η $\cos z$ μηδενίζεται στο $\pm\pi/2$.
+
+## Μοναδικότητα και πρακτικές τεχνικές
+
+> **Θεώρημα (μοναδικότητα).** Αν $f(z) = \sum_{n=0}^{\infty} b_n (z - z_0)^n$ για $|z - z_0| < r$, με $r > 0$, τότε $b_n = f^{(n)}(z_0)/n!$ για κάθε $n$.
+
+Αρκεί να παραγωγίσουμε τη σειρά $n$ φορές όρο προς όρο και να θέσουμε $z = z_0$. Η πρακτική συνέπεια είναι σημαντική: **με όποιον τρόπο κι αν βρούμε μια δυναμοσειρά για την $f$, αυτή είναι η σειρά Taylor**. Δεν χρειάζεται να υπολογίσουμε παραγώγους. Συνήθως είναι πολύ πιο εύκολο να ξεκινήσουμε από τη γεωμετρική σειρά.
+
+**Παράδειγμα 1.** Η $f(z) = \frac{1}{z + i}$ είναι ολόμορφη στο $\mathbb{C} \setminus \{-i\}$, άρα η σειρά της με κέντρο $0$ έχει ακτίνα $|{-i}| = 1$. Για $|z| < 1$:
+
+$$
+\frac{1}{z + i} = \frac{1}{i} \cdot \frac{1}{1 + z/i} = -i \sum_{n=0}^{\infty} \left( -\frac{z}{i} \right)^n = -i \sum_{n=0}^{\infty} i^n z^n = -\sum_{n=0}^{\infty} i^{n+1} z^n ,
+$$
+
+γιατί $-1/i = i$.
+
+**Παράδειγμα 2.** Για την $\frac{1}{z^2 + 1}$ υπάρχουν δύο δρόμοι. Με απλά κλάσματα, $\frac{1}{z^2 + 1} = \frac12 \cdot \frac{1}{1 - z/i} + \frac12 \cdot \frac{1}{1 + z/i}$, και οι δύο γεωμετρικές σειρές αθροίζονται στους άρτιους όρους. Πιο σύντομα, με $w = -z^2$ στη γεωμετρική σειρά:
+
+$$
+\frac{1}{1 + z^2} = \sum_{n=0}^{\infty} (-1)^n z^{2n}, \qquad |z| < 1 .
+$$
+
+**Βασικές σειρές.** Με κέντρο $0$ και ακτίνα $R = \infty$:
+
+$$
+\begin{aligned}
+e^z &= \sum_{n=0}^{\infty} \frac{z^n}{n!} , \\
+\sin z &= \sum_{n=0}^{\infty} \frac{(-1)^n z^{2n+1}}{(2n+1)!} , \\
+\cos z &= \sum_{n=0}^{\infty} \frac{(-1)^n z^{2n}}{(2n)!} .
+\end{aligned}
+$$
+
+Με κέντρο $0$ και ακτίνα $R = 1$:
+
+$$
+\begin{aligned}
+\frac{1}{1 - z} &= \sum_{n=0}^{\infty} z^n , \\
+\operatorname{Log}(1 + z) &= \sum_{n=1}^{\infty} \frac{(-1)^{n+1} z^n}{n} .
+\end{aligned}
+$$
+
+Η σειρά του λογαρίθμου προκύπτει ολοκληρώνοντας όρο προς όρο τη $\frac{1}{1 + z} = \sum (-1)^n z^n$.
+
+## Δοκιμάστε το: πού συγκλίνει η σειρά;
+
+Διαλέξτε συνάρτηση, κέντρο $z_0$ και πλήθος όρων $N$. Οι συντελεστές $a_n$ υπολογίζονται αριθμητικά από τον ολοκληρωτικό τύπο του Cauchy, με 128 τιμές της $f$ σε έναν κύκλο γύρω από το $z_0$. Αριστερά βλέπετε την ακρίβεια του μερικού αθροίσματος $S_N(z) = \sum_{n=0}^{N} a_n (z - z_0)^n$: όσο πιο ανοιχτό το χρώμα, τόσο περισσότερα σωστά δεκαδικά ψηφία. Δεξιά βλέπετε το $S_N$ με χρωματισμό του πεδίου ορισμού. Ο λευκός κύκλος είναι ο δίσκος σύγκλισης και τα κόκκινα × οι ανωμαλίες.
+
+Αυξήστε το $N$: η ανοιχτή περιοχή μεγαλώνει, αλλά δεν βγαίνει ποτέ έξω από τον κύκλο. Μετακινήστε το κέντρο, και με κλικ: ο κύκλος αλλάζει μέγεθος ώστε να «ακουμπά» πάντα την πλησιέστερη ανωμαλία.
+
+::: {.ix-panel}
+::: {.ix-title}
+Μερικά αθροίσματα της σειράς Taylor και ο δίσκος σύγκλισης
+:::
+
+```{ojs}
+//| echo: false
+viewof f21 = Inputs.select(Object.keys(funcs21), {label: "f(z)", value: "1/(1 + z²)"})
+viewof N21 = Inputs.range([1, 40], {step: 1, value: 8, label: "όροι N"})
+viewof z21 = Inputs.form({re: Inputs.range([-1.5, 1.5], {step: 0.05, value: 0, label: "Re z₀"}), im: Inputs.range([-1.5, 1.5], {step: 0.05, value: 0, label: "Im z₀"})})
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = funcs21[f21], z0 = C(z21.re, z21.im), N = N21;
+  // ακτίνα σύγκλισης: απόσταση ως την πλησιέστερη ανωμαλία
+  const R = F.sing.length ? d3.min(F.sing, s => cabs(csub(s, z0))) : Infinity;
+  const bad = R < 1e-9;
+  // συντελεστές a_n = (1/2πi) ∮ f(ζ)/(ζ − z0)^{n+1} dζ, στον κύκλο ακτίνας ρ, με M σημεία·
+  // ρ = 0,8R ισορροπεί το σφάλμα στρογγυλοποίησης και το σφάλμα από τα πεπερασμένα σημεία
+  const M = 128, rho = isFinite(R) ? 0.8 * R : 6, a = [];
+  const vals = bad ? [] : d3.range(M).map(k => F.f(cadd(z0, cpolar(rho, 2 * Math.PI * k / M))));
+  if (!bad) for (let n = 0; n <= 40; n++) {
+    let s = C(0, 0);
+    for (let k = 0; k < M; k++) s = cadd(s, cmul(vals[k], cpolar(1, -2 * Math.PI * n * k / M)));
+    a.push(cmul(s, C(1 / (M * rho ** n), 0)));
+  }
+  const S = z => { let w = C(0, 0); const d = csub(z, z0); for (let n = N; n >= 0; n--) w = cadd(cmul(w, d), a[n]); return w; };
+  const P = 150, L = 3;
+  const mk = () => html`<canvas width="${P}" height="${P}" style="width:100%;max-width:260px;display:block;cursor:crosshair"></canvas>`;
+  const cv1 = mk(), cv2 = mk();
+  const toPx = z => [(z.re + L) / (2 * L) * P, (L - z.im) / (2 * L) * P];
+  const paint = (cv, colour) => {
+    const ctx = cv.getContext("2d"), img = ctx.createImageData(P, P);
+    for (let j = 0; j < P; j++) for (let i = 0; i < P; i++) {
+      const z = C(-L + (i + 0.5) * 2 * L / P, L - (j + 0.5) * 2 * L / P), c = bad ? [200, 200, 200] : colour(z), k = 4 * (j * P + i);
+      img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    if (isFinite(R) && !bad) { const [cx, cy] = toPx(z0); ctx.strokeStyle = "white"; ctx.lineWidth = 2; ctx.setLineDash([5, 3]);
+      ctx.beginPath(); ctx.arc(cx, cy, R / (2 * L) * P, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.strokeStyle = "#ff3b3b"; ctx.lineWidth = 2.5;
+    F.sing.forEach(s => { const [x, y] = toPx(s); ctx.beginPath(); ctx.moveTo(x - 5, y - 5); ctx.lineTo(x + 5, y + 5); ctx.moveTo(x - 5, y + 5); ctx.lineTo(x + 5, y - 5); ctx.stroke(); });
+    const [x0, y0] = toPx(z0); ctx.fillStyle = "white"; ctx.strokeStyle = "black"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x0, y0, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    cv.onclick = ev => { const b = cv.getBoundingClientRect(), sn = v => Math.max(-1.5, Math.min(1.5, Math.round(v * 20) / 20));
+      viewof z21.value = {re: sn(-L + (ev.clientX - b.left) / b.width * 2 * L), im: sn(L - (ev.clientY - b.top) / b.height * 2 * L)};
+      viewof z21.dispatchEvent(new Event("input", {bubbles: true})); };
+  };
+  // αριστερά: σωστά δεκαδικά ψηφία, −log10 |S_N − f| (0 έως 12)
+  paint(cv1, z => {
+    const fz = F.f(z), e = cabs(csub(S(z), fz));
+    if (!isFinite(cabs(fz)) || !isFinite(e)) return [60, 60, 60];
+    const t = Math.max(0, Math.min(1, -Math.log10(Math.max(e, 1e-300)) / 12));
+    const c = d3.rgb(d3.interpolateViridis(t)); return [c.r, c.g, c.b];
+  });
+  paint(cv2, z => domcol(S(z)));
+  // υπόμνημα της κλίμακας ακρίβειας
+  const lg = html`<canvas width="200" height="10" style="width:100%;max-width:200px;height:10px;display:block;margin:4px auto 0"></canvas>`;
+  { const c = lg.getContext("2d"); for (let i = 0; i < 200; i++) { c.fillStyle = d3.interpolateViridis(i / 199); c.fillRect(i, 0, 1, 10); } }
+  const cap = s => { const d = html`<div style="text-align:center;font-size:0.85em;color:#555"></div>`; d.innerHTML = s; return d; };
+  const coef = bad ? "—" : a.slice(0, 6).map((c, n) => `a<sub>${n}</sub> = ${cfmt(c, 4)}`).join(", &nbsp;");
+  const why = bad ? "Το κέντρο είναι πάνω σε ανωμαλία: η f δεν ορίζεται εκεί, και δεν υπάρχει σειρά Taylor."
+    : !isFinite(R) ? "Η f είναι ολόμορφη σε όλο το ℂ, άρα η σειρά συγκλίνει παντού (R = ∞). Με αρκετούς όρους, όλο το επίπεδο γίνεται ανοιχτόχρωμο."
+    : `Η πλησιέστερη ανωμαλία απέχει R = ${cfmt(C(R, 0), 3)} από το z₀. Μέσα στον κύκλο το S<sub>N</sub> πλησιάζει την f όσο μεγαλώνει το N, έξω απομακρύνεται.`;
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = why;
+  const row = html`<td></td>`; row.innerHTML = coef;
+  return html`<div class="ix-row"><div style="flex:0 1 260px">${cv1}${lg}${cap("σωστά δεκαδικά του S<sub>N</sub>: 0 → 12")}</div><div style="flex:0 1 260px">${cv2}${cap("S<sub>N</sub>(z), χρωματισμός πεδίου ορισμού")}</div></div>
+    <table class="ix-tbl"><tr><td>ακτίνα σύγκλισης R</td><td><b>${bad ? "—" : isFinite(R) ? cfmt(C(R, 0), 3) : "∞"}</b></td></tr>
+      <tr><td>πρώτοι συντελεστές</td>${row}</tr></table>${note}`;
+}
+```
+:::
+
+## Επαλήθευση σε R
+
+Ο τύπος $a_n = \frac{1}{2\pi i}\oint \frac{f(\zeta)}{(\zeta - z_0)^{n+1}}\,d\zeta$, με $\zeta = z_0 + \rho e^{i\theta_k}$ σε $M$ ισαπέχοντα σημεία, γίνεται $a_n \approx \frac{1}{M\rho^n}\sum_k f(\zeta_k)\,e^{-in\theta_k}$. Αυτό είναι ακριβώς ένας διακριτός μετασχηματισμός Fourier, οπότε όλοι οι συντελεστές βγαίνουν με ένα `fft`:
+
+```{r}
+#| label: taylor
+# συντελεστές Taylor a_0, …, a_{M−1} με κέντρο z0, από M τιμές στον κύκλο ακτίνας ρ
+taylor <- function(f, z0 = 0, rho = 0.5, M = 64) {
+  zeta <- z0 + rho * exp(2i * pi * (0:(M - 1)) / M)
+  fft(f(zeta)) / M / rho^(0:(M - 1))
+}
+# 1/(1 + z²): 1, 0, −1, 0, 1, 0, …
+round(Re(taylor(function(z) 1 / (1 + z^2))[1:9]), 10)
+# e^z: 1/n!
+round(Re(taylor(exp, rho = 1)[1:6]) - 1 / factorial(0:5), 12)
+# 1/(z + i): −i^{n+1}
+round(taylor(function(z) 1 / (z + 1i))[1:5], 10)
+```
+
+Η `fft` της R υπολογίζει $\sum_k x_k e^{-2\pi i jk/M}$, δηλαδή ακριβώς το άθροισμα που θέλουμε. Μένει μόνο η διαίρεση με $M\rho^n$.
+
+Η ακτίνα σύγκλισης φαίνεται και από τους συντελεστές: το $|a_n|^{1/n}$ τείνει στο $1/R$. Για την $\tan z$, όπου $R = \pi/2$:
+
+```{r}
+#| label: radius
+a <- taylor(function(z) tan(z), rho = 1, M = 128)
+n <- c(11, 21, 41, 61)                          # περιττοί δείκτες (οι άρτιοι όροι είναι 0)
+cbind(n, "|a_n|^(1/n)" = Mod(a[n + 1])^(1 / n), "1/R = 2/π" = 2 / pi)
+```
+
+## Σύνοψη
+
+- Κάθε δυναμοσειρά συγκλίνει σε έναν δίσκο, ορίζει εκεί ολόμορφη συνάρτηση και παραγωγίζεται όρο προς όρο.
+- Αντίστροφα, κάθε ολόμορφη συνάρτηση ισούται με τη σειρά Taylor της, με
+$$
+a_n = \frac{f^{(n)}(z_0)}{n!} = \frac{1}{2\pi i}\oint \frac{f(\zeta)}{(\zeta - z_0)^{n+1}}\,d\zeta .
+$$
+  Η απόδειξη αναπτύσσει τον πυρήνα του τύπου του Cauchy σε γεωμετρική σειρά.
+- Η ακτίνα σύγκλισης φτάνει ως την πλησιέστερη ανωμαλία, ακόμη κι αν αυτή δεν βρίσκεται στον πραγματικό άξονα. Αυτό εξηγεί γιατί η σειρά της $1/(1 + x^2)$ συγκλίνει μόνο για $|x| < 1$.
+- Οι συντελεστές είναι μοναδικοί, άρα μπορούμε να βρίσκουμε σειρές Taylor με γεωμετρικές σειρές, απλά κλάσματα, παραγώγιση και ολοκλήρωση, χωρίς να υπολογίζουμε παραγώγους.
+
+Συνοψίζοντας τη διαδρομή των τελευταίων άρθρων: μία μιγαδική παράγωγος → θεώρημα του Cauchy → ολοκληρωτικός τύπος → άπειρες παράγωγοι → σειρά Taylor. Στο επόμενο άρθρο θα δούμε τι γίνεται κοντά σε μια ανωμαλία, όπου η σειρά Taylor δεν φτάνει και χρειαζόμαστε και αρνητικές δυνάμεις.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz21 = [
+  {q: "Ποια είναι η ακτίνα σύγκλισης της σειράς Taylor της 1/(1 + z<sup>2</sup>) με κέντρο 0;",
+   opts: ["0", "1", "2", "∞"], ans: 1,
+   why: "Οι πόλοι ±i απέχουν 1 από το 0."},
+  {q: "Ποια είναι η ακτίνα σύγκλισης της σειράς Taylor της 1/(z − 3) με κέντρο z<sub>0</sub> = 1;",
+   opts: ["1", "2", "3", "4"], ans: 1,
+   why: "Η μόνη ανωμαλία είναι το 3, που απέχει 2 από το 1."},
+  {q: "Ποιος είναι ο συντελεστής του z<sup>3</sup> στη σειρά Maclaurin της e<sup>z</sup>;",
+   opts: ["1", "1/3", "1/6", "3"], ans: 2,
+   why: "a<sub>n</sub> = f<sup>(n)</sup>(0)/n! = 1/n!, άρα a<sub>3</sub> = 1/3! = 1/6."},
+  {q: "Η σειρά Taylor της 1/(1 + x<sup>2</sup>) με κέντρο 0 δεν συγκλίνει στο x = 2. Γιατί;",
+   opts: ["Γιατί η συνάρτηση δεν είναι συνεχής στο 2", "Γιατί υπάρχουν πόλοι στα ±i, σε απόσταση 1 από το 0", "Γιατί η παράγωγος μηδενίζεται στο 0", "Γιατί οι σειρές Taylor συγκλίνουν μόνο για |x| < 1"], ans: 1,
+   why: "Ο δίσκος σύγκλισης φτάνει ως την πλησιέστερη μιγαδική ανωμαλία, και αυτές είναι τα ±i."},
+  {q: "Ποια είναι η ακτίνα σύγκλισης της σειράς Taylor της tan z με κέντρο 0;",
+   opts: ["1", "π/2", "π", "∞"], ans: 1,
+   why: "Η tan z = sin z / cos z έχει πόλους εκεί όπου cos z = 0· οι πλησιέστεροι στο 0 είναι τα ±π/2."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup>, <sub> στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz21.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz21.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Δίνεται η $f(z) = \dfrac{1}{1 - 3z}$.
+(α) Δείξτε ότι $f^{(n)}(z) = \dfrac{3^n\,n!}{(1 - 3z)^{n+1}}$ για $z \neq \tfrac13$.
+(β) Βρείτε τη σειρά Taylor της $f$ με κέντρο $0$.
+(γ) Βρείτε την ακτίνα σύγκλισης.
+
+**3.** Βρείτε τη σειρά Taylor της $\dfrac{1}{z - 2}$ με κέντρο $0$ και με κέντρο $i$. Ποια είναι η ακτίνα σύγκλισης σε κάθε περίπτωση;
+
+**4.** Παραγωγίζοντας όρο προς όρο τη σειρά της $\sin z$, βρείτε τη σειρά της $\cos z$.
+
+**5.** Βρείτε τη σειρά Maclaurin της $\dfrac{1}{(1 - z)^2}$ και την ακτίνα σύγκλισής της.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. (α) Με επαγωγή: για $n = 0$ ισχύει, και αν $f^{(n)} = 3^n n!\,(1 - 3z)^{-(n+1)}$, τότε
+$$
+\begin{aligned}
+f^{(n+1)} &= 3^n n!\,(n + 1)\,(1 - 3z)^{-(n+2)} \cdot 3 \\
+&= 3^{n+1}(n + 1)!\,(1 - 3z)^{-(n+2)} .
+\end{aligned}
+$$
+(β) $a_n = f^{(n)}(0)/n! = 3^n$, άρα $f(z) = \sum_{n=0}^{\infty} 3^n z^n$, που είναι και η γεωμετρική σειρά με $w = 3z$. (γ) $R = \tfrac13$: η μόνη ανωμαλία είναι το $\tfrac13$.
+3. Με κέντρο $0$, με $R = 2$:
+$$
+\frac{1}{z - 2} = -\frac12 \cdot \frac{1}{1 - z/2} = -\sum_{n=0}^{\infty} \frac{z^n}{2^{n+1}} .
+$$
+Με κέντρο $i$, με $R = |2 - i| = \sqrt5$:
+$$
+\begin{aligned}
+\frac{1}{z - 2} &= \frac{1}{(z - i) - (2 - i)} = -\frac{1}{2 - i} \cdot \frac{1}{1 - \frac{z - i}{2 - i}} \\
+&= -\sum_{n=0}^{\infty} \frac{(z - i)^n}{(2 - i)^{n+1}} .
+\end{aligned}
+$$
+4. $\frac{d}{dz}\frac{(-1)^n z^{2n+1}}{(2n+1)!} = \frac{(-1)^n z^{2n}}{(2n)!}$, άρα $\cos z = \sum_{n=0}^{\infty} \frac{(-1)^n z^{2n}}{(2n)!}$, με $R = \infty$.
+5. Παραγωγίζοντας τη $\frac{1}{1 - z} = \sum z^n$: $\frac{1}{(1 - z)^2} = \sum_{n=1}^{\infty} n z^{n-1} = \sum_{n=0}^{\infty} (n + 1) z^n$, με $R = 1$.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Ανωμαλίες και σειρές Laurent.*
+
+```{ojs}
+//| echo: false
+// συναρτήσεις του διαδραστικού και οι ανωμαλίες τους
+funcs21 = {
+  const sin = z => C(Math.sin(z.re) * Math.cosh(z.im), Math.cos(z.re) * Math.sinh(z.im));
+  const cos = z => C(Math.cos(z.re) * Math.cosh(z.im), -Math.sin(z.re) * Math.sinh(z.im));
+  return {
+    "1/(1 + z²)": {f: z => cdiv(C(1, 0), cadd(C(1, 0), cmul(z, z))), sing: [C(0, 1), C(0, -1)]},
+    "1/(1 − z)": {f: z => cdiv(C(1, 0), csub(C(1, 0), z)), sing: [C(1, 0)]},
+    "tan z": {f: z => cdiv(sin(z), cos(z)), sing: [C(-Math.PI / 2, 0), C(Math.PI / 2, 0)]},
+    "eᶻ": {f: z => cpolar(Math.exp(z.re), z.im), sing: []}
+  };
+}
+// χρώμα για την τιμή w: απόχρωση = Arg w, φωτεινότητα από |w|, ισοϋψείς στα |w| = 2^k
+domcol = w => {
+  const m = cabs(w);
+  if (!isFinite(m)) return [255, 255, 255];
+  const h = ((Math.atan2(w.im, w.re) / (2 * Math.PI)) % 1 + 1) % 1;
+  let L = 0.5 + 0.8 / Math.PI * Math.atan(0.7 * Math.log(Math.max(m, 1e-300)));
+  L *= 0.84 + 0.16 * (((Math.log2(Math.max(m, 1e-300)) % 1) + 1) % 1);
+  const s = Math.min(1, 2 * (1 - L)), v = Math.min(1, 2 * L);
+  const f = n => { const k = (n + h * 6) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+  return [f(5), f(3), f(1)].map(x => Math.round(255 * x));
+}
+// πράξεις με μιγαδικούς ως αντικείμενα {re, im}
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
