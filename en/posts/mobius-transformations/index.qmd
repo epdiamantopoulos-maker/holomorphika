@@ -1,0 +1,339 @@
+---
+title: "Möbius transformations: lines and circles"
+description: "Möbius transformations (az + b)/(cz + d) send lines and circles to lines and circles, but not necessarily lines to lines. The single equation for lines and circles, the inversion 1/z, the pole −d/c that decides whether the image is a line, and an interactive where you map your own shapes."
+date: 2027-02-16
+image: thumbnail.png
+categories: [Complex functions, Geometry, R, Interactive]
+keywords: [Möbius transformation, bilinear transformation, linear fractional transformation, 1/z, inversion, lines and circles, Riemann sphere, extended complex plane]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+```
+
+In the [previous post](../conformal-maps/index.qmd) we saw that a holomorphic function with $f' \neq 0$ preserves angles. Shapes, however, generally get distorted: $z^2$ sends lines to parabolas. There is a family of functions that does something much stricter: it sends every line and every circle to a line or a circle. These are the Möbius transformations.
+
+## Lines and circles in one equation
+
+A line has equation $\alpha x + \beta y + \gamma = 0$ and a circle $x^2 + y^2 + \alpha x + \beta y + \gamma = 0$. Both are described by
+
+$$
+A(x^2 + y^2) + \alpha x + \beta y + \gamma = 0 ,
+$$
+
+where $A = 0$ gives a line and $A \neq 0$ a circle. To write it in terms of $z$, set $B = (\alpha - i\beta)/2$. Then $\alpha x + \beta y = Bz + \bar B \bar z = 2\operatorname{Re}(Bz)$, and with $C = \gamma$:
+
+$$
+A|z|^2 + Bz + \bar B \bar z + C = 0, \qquad A, C \in \mathbb{R},\ B \in \mathbb{C} .
+$$
+
+The line or circle **passes through $0$** exactly when $C = 0$. We will need this right away.
+
+Two simple cases: the **translation** $f(z) = z + b$ shifts every shape by the vector $b$, and the **rotation** $f(z) = az$, with $a = re^{i\theta}$, rotates it by $\theta$ and scales it by $r$. Both send lines to lines and circles to circles. Algebraically, substituting $z = w - b$ or $z = a^{-1}w$ into the equation above gives an equation of the same form.
+
+## The inversion 1/z
+
+> **Proposition.** The map $f(z) = 1/z$ sends a line or a circle to a line or a circle.
+
+Put $w = 1/z$, i.e. $z = 1/w$, into the equation:
+
+$$
+\frac{A}{|w|^2} + \frac{B}{w} + \frac{\bar B}{\bar w} + C = 0
+\quad\Longrightarrow\quad
+C|w|^2 + \bar B w + B \bar w + A = 0 ,
+$$
+
+after multiplying by $|w|^2 = w \bar w$. This is again the equation of a line or a circle, with the roles of $A$ and $C$ swapped. The image is a **line** when $C = 0$, i.e. when the original shape passes through $0$, and it **passes through $0$** when $A = 0$, i.e. when the original shape is a line. So:
+
+| Shape | Image under $1/z$ |
+|---|---|
+| line through $0$ | line through $0$ |
+| line not through $0$ | circle through $0$ |
+| circle through $0$ | line not through $0$ |
+| circle not through $0$ | circle not through $0$ |
+
+## The definition
+
+> Every function of the form
+> $$
+> f(z) = \frac{az + b}{cz + d}, \qquad a, b, c, d \in \mathbb{C},\ ad - bc \neq 0,
+> $$
+> is called a **Möbius transformation** (also a **bilinear** or **linear fractional** transformation).
+
+The condition $ad - bc \neq 0$ is essential. The derivative is
+
+$$
+f'(z) = \frac{ad - bc}{(cz + d)^2} ,
+$$
+
+so if $ad - bc = 0$ then $f$ is constant. If $ad - bc \neq 0$, the derivative never vanishes and $f$ is conformal.
+
+When $c \neq 0$, the domain is $\mathbb{C} \setminus \{-d/c\}$. If we define
+
+$$
+f(-d/c) = \infty, \qquad f(\infty) = \lim_{z \to \infty} \frac{az + b}{cz + d} = \frac{a}{c} ,
+$$
+
+$f$ becomes a bijection of the **extended complex plane** $\mathbb{C} \cup \{\infty\}$, pictured geometrically as the Riemann sphere. When $c = 0$, $f(z) = (a/d)z + b/d$ is a rotation followed by a translation, and $f(\infty) = \infty$.
+
+## Why lines and circles
+
+For $c \neq 0$, a little algebra gives
+
+$$
+f(z) = \frac{a}{c} - \frac{ad - bc}{c} \cdot \frac{1}{cz + d} .
+$$
+
+So $f$ is a composition of simple steps: $z \mapsto cz$ (rotation), $\mapsto cz + d$ (translation), $\mapsto 1/(cz + d)$ (inversion), multiplication by $-(ad - bc)/c$ (rotation) and adding $a/c$ (translation). Each step sends lines and circles to lines and circles, and so does their composition.
+
+> **Theorem.** The image of a line or a circle under a Möbius transformation is always a line or a circle.
+
+**Careful:** not necessarily a line to a line and a circle to a circle. One point decides which. On the Riemann sphere, lines are the "circles through $\infty$". Since $f(-d/c) = \infty$:
+
+- the image is a **line** exactly when the shape passes through the pole $-d/c$,
+- every **line** is sent to a shape through $f(\infty) = a/c$.
+
+## Finding the image
+
+A circle is determined by three of its points. So it is enough to map three points of the shape.
+
+**Example.** The image of the line $y = 1$ under $f(z) = \dfrac{z - i}{-iz + 1}$.
+
+The pole is $-d/c = -1/(-i) = -i$, which is not on the line, so the image is a circle. Three points: $f(i) = 0$, $f(2 + i) = \tfrac12 + \tfrac12 i$ and $f(\infty) = a/c = 1/(-i) = i$. The points $0$ and $i$ are diametrically opposite, and the circle with centre $i/2$ and radius $1/2$ also passes through $\tfrac12 + \tfrac12 i$. The image is the circle $|w - \tfrac{i}{2}| = \tfrac12$.
+
+Check: for $z = x + i$,
+
+$$
+f(x + i) = \frac{x}{2 - ix} = \frac{2x}{4 + x^2} + i\,\frac{x^2}{4 + x^2} ,
+$$
+
+and indeed $u^2 + v^2 = \dfrac{x^2(4 + x^2)}{(4 + x^2)^2} = v$, i.e. $u^2 + (v - \tfrac12)^2 = \tfrac14$. The point $i$ is not reached by any real $x$: it is the image of $\infty$.
+
+**Real coefficients.** If $a, b, c, d \in \mathbb{R}$, then $f(\bar z) = \overline{f(z)}$: $f$ respects symmetry about the real axis. A circle centred on the real axis is then sent to a **circle centred on the real axis** or to a **line perpendicular to it**. To find the image, the two diametrically opposite points of the circle on the real axis are enough. For example, the unit circle under $(z + 1)/(z - 1)$: $-1$ goes to $0$ and $1$ to $\infty$, so the image is the vertical line through $0$, the imaginary axis.
+
+## Try it: map a line or a circle
+
+Choose a transformation and a shape. The point $z_0$ is a point of the line or the centre of the circle. You can also set it by clicking on the left plane. The coloured dots show which point goes where. The pole $-d/c$ is marked with a red ×.
+
+Start with the example above. Then move the line so that it passes through the pole $-i$ (Im z₀ = −1): the image becomes a line.
+
+::: {.ix-panel}
+::: {.ix-title}
+Images of lines and circles under Möbius transformations
+:::
+
+```{ojs}
+//| echo: false
+viewof m17 = Inputs.select(Object.keys(mob17), {label: "f(z)", value: "(z − i)/(−iz + 1)"})
+viewof s17 = Inputs.radio(["line", "circle"], {label: "Shape", value: "line"})
+viewof x17 = Inputs.range([-2, 2], {step: 0.05, value: 0, label: "Re z₀"})
+viewof y17 = Inputs.range([-2, 2], {step: 0.05, value: 1, label: "Im z₀"})
+viewof t17 = Inputs.range([0, 175], {step: 5, value: 0, label: "line angle (°)"})
+viewof r17 = Inputs.range([0.1, 2.5], {step: 0.05, value: 1, label: "circle radius"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const [a, b, c, d] = mob17[m17], F = z => cdiv(cadd(cmul(a, z), b), cadd(cmul(c, z), d));
+  const line = s17 === "line", z0 = C(x17, y17), th = t17 * Math.PI / 180, R = r17;
+  const hasPole = cabs(c) > 0, pole = hasPole ? cdiv(C(-d.re, -d.im), c) : null, finf = hasPole ? cdiv(a, c) : null;
+  // does the shape pass through the pole?
+  const viaPole = hasPole && (line ? Math.abs(cmul(csub(pole, z0), cpolar(1, -th)).im) < 1e-9 : Math.abs(cabs(csub(pole, z0)) - R) < 1e-9);
+  const pt = s => line ? cadd(z0, cpolar(s, th)) : cadd(z0, cpolar(R, s));
+  const imgLine = hasPole ? viaPole : line;
+  // three points of the shape, away from the pole
+  const ws = (line ? [-1.37, 0.41, 2.23] : [0.3, 2.4, 4.4]).map(s => F(pt(s)));
+  let desc;
+  if (imgLine) {
+    // line through two points; point closest to 0 and inclination
+    const u = csub(ws[1], ws[0]), e = cdiv(u, C(cabs(u), 0)), q = csub(ws[0], cmul(e, C(ws[0].re * e.re + ws[0].im * e.im, 0)));
+    let ang = Math.round(Math.atan2(e.im, e.re) * 180 / Math.PI); if (ang < 0) ang += 180; if (ang >= 180) ang -= 180;
+    desc = {type: "line", q, e, txt: `line through ${cfmt(q, 3)}, at an inclination of ${ang}°`};
+  } else {
+    const [p, q, r] = ws, D = 2 * (p.re * (q.im - r.im) + q.re * (r.im - p.im) + r.re * (p.im - q.im));
+    const n = v => v.re * v.re + v.im * v.im;
+    const cen = C((n(p) * (q.im - r.im) + n(q) * (r.im - p.im) + n(r) * (p.im - q.im)) / D, (n(p) * (r.re - q.re) + n(q) * (p.re - r.re) + n(r) * (q.re - p.re)) / D);
+    desc = {type: "circle", cen, rad: cabs(csub(p, cen)), txt: `circle with centre ${cfmt(cen, 3)} and radius ${cfmt(C(cabs(csub(p, cen)), 0), 3)}`};
+  }
+  // drawing: two planes [-3, 3]², equal scales
+  const S = 300, L = 3, k = S / (2 * L), X = z => S / 2 + k * z.re, Y = z => S / 2 - k * z.im;
+  const plane = (title, id) => {
+    const g = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+    g.append("clipPath").attr("id", id).append("rect").attr("width", S).attr("height", S);
+    for (let j = -L; j <= L; j++) {
+      g.append("line").attr("x1", X(C(j, 0))).attr("x2", X(C(j, 0))).attr("y1", 0).attr("y2", S).attr("stroke", j === 0 ? "#999" : "#eee");
+      g.append("line").attr("y1", Y(C(0, j))).attr("y2", Y(C(0, j))).attr("x1", 0).attr("x2", S).attr("stroke", j === 0 ? "#999" : "#eee");
+    }
+    g.append("text").attr("x", 6).attr("y", 14).attr("font-size", 12).attr("fill", "#777").text(title);
+    return [g, g.append("g").attr("clip-path", `url(#${id})`)];
+  };
+  const drawLine = (g, p, e, col) => g.append("line").attr("x1", X(csub(p, cmul(e, C(50, 0))))).attr("y1", Y(csub(p, cmul(e, C(50, 0)))))
+      .attr("x2", X(cadd(p, cmul(e, C(50, 0))))).attr("y2", Y(cadd(p, cmul(e, C(50, 0))))).attr("stroke", col).attr("stroke-width", 3);
+  const drawCirc = (g, cen, rad, col) => g.append("circle").attr("cx", X(cen)).attr("cy", Y(cen)).attr("r", k * rad).attr("fill", "none").attr("stroke", col).attr("stroke-width", 3);
+  const cross = (g, z, txt) => { g.append("path").attr("d", `M${X(z) - 6},${Y(z) - 6}L${X(z) + 6},${Y(z) + 6}M${X(z) - 6},${Y(z) + 6}L${X(z) + 6},${Y(z) - 6}`).attr("stroke", "#c62828").attr("stroke-width", 2.5);
+    g.append("text").attr("x", X(z) + 8).attr("y", Y(z) - 8).attr("font-size", 12).attr("fill", "#c62828").text(txt); };
+  const [g1, c1] = plane("z-plane", "clip17z"), [g2, c2] = plane("w-plane", "clip17w");
+  if (line) drawLine(c1, z0, cpolar(1, th), "#4e79a7"); else drawCirc(c1, z0, R, "#4e79a7");
+  if (desc.type === "line") drawLine(c2, desc.q, desc.e, "#f28e2b"); else drawCirc(c2, desc.cen, desc.rad, "#f28e2b");
+  // which point goes where
+  const N = 14, ss = d3.range(N).map(j => line ? -3 + 6 * (j + 0.5) / N : 2 * Math.PI * j / N), col = d3.scaleSequential(d3.interpolateViridis).domain([0, N - 1]);
+  ss.forEach((s, j) => { const z = pt(s), w = F(z);
+    c1.append("circle").attr("cx", X(z)).attr("cy", Y(z)).attr("r", 4.5).attr("fill", col(j)).attr("stroke", "white");
+    if (isFinite(w.re) && isFinite(w.im)) c2.append("circle").attr("cx", X(w)).attr("cy", Y(w)).attr("r", 4.5).attr("fill", col(j)).attr("stroke", "white"); });
+  c1.append("circle").attr("cx", X(z0)).attr("cy", Y(z0)).attr("r", 4).attr("fill", "#333");
+  if (hasPole) { cross(c1, pole, "−d/c"); cross(c2, finf, "f(∞)"); }
+  // click on the z-plane: new z0
+  g1.style("cursor", "crosshair").on("click", ev => { const [px, py] = d3.pointer(ev), snap = v => Math.max(-2, Math.min(2, Math.round(v * 20) / 20));
+    viewof x17.value = snap((px - S / 2) / k); viewof x17.dispatchEvent(new Event("input", {bubbles: true}));
+    viewof y17.value = snap((S / 2 - py) / k); viewof y17.dispatchEvent(new Event("input", {bubbles: true})); });
+  const why = !hasPole ? "Here c = 0: f is a rotation and a translation, and sends lines to lines and circles to circles."
+    : viaPole ? `The shape passes through the pole −d/c = ${cfmt(pole, 3)}, which goes to ∞. That is why the image is a <b>line</b>.`
+    : `The shape does not pass through the pole −d/c = ${cfmt(pole, 3)}, so the image is a <b>circle</b>.` + (line ? ` As a line, it "passes" through ∞, so the circle passes through f(∞) = a/c = ${cfmt(finf, 3)}.` : "");
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = why;
+  return html`<div class="ix-row"><div style="flex:0 1 300px">${g1.node()}</div><div style="flex:0 1 300px">${g2.node()}</div></div>
+    <table class="ix-tbl"><tr><td>shape</td><td>${line ? `line through ${cfmt(z0, 2)}, at angle ${t17}°` : `circle |z − (${cfmt(z0, 2)})| = ${cfmt(C(R, 0), 2)}`}</td></tr>
+      <tr><td>image</td><td><b>${desc.txt}</b></td></tr></table>${note}`;
+}
+```
+:::
+
+## Checking in R
+
+We check the example: every point of the image of $y = 1$ lies at distance $1/2$ from $i/2$. Then we find the circle through three points and test the theorem on a random circle and a random transformation.
+
+```{r}
+#| label: example
+f <- function(z) (z - 1i) / (-1i * z + 1)
+w <- f(seq(-50, 50, by = 0.5) + 1i)
+range(Mod(w - 0.5i))
+```
+
+```{r}
+#| label: circle3
+# centre and radius of the circle through three points
+circle3 <- function(p) {
+  A <- cbind(2 * Re(p[2:3] - p[1]), 2 * Im(p[2:3] - p[1]))
+  b <- Mod(p[2:3])^2 - Mod(p[1])^2
+  m <- solve(A, b)
+  cen <- complex(real = m[1], imaginary = m[2])
+  list(center = cen, radius = Mod(p[1] - cen))
+}
+circle3(f(c(0, 2, -2) + 1i))
+
+# a random transformation and a random circle
+set.seed(17)
+cf <- complex(real = rnorm(4), imaginary = rnorm(4))
+g <- function(z) (cf[1] * z + cf[2]) / (cf[3] * z + cf[4])
+z <- 0.3 + 0.2i + 0.8 * exp(1i * seq(0, 2 * pi, length.out = 200))
+im <- g(z)
+k <- circle3(im[c(1, 70, 140)])
+# distance of all 200 images from the centre
+range(Mod(im - k$center)) / k$radius
+```
+
+All 200 images lie at the same distance from the centre of the circle defined by three of them: the circle was mapped to a circle.
+
+## Summary
+
+- Lines and circles share the equation $A|z|^2 + Bz + \bar B \bar z + C = 0$: a line when $A = 0$, through the origin when $C = 0$.
+- The Möbius transformation $f(z) = (az + b)/(cz + d)$, with $ad - bc \neq 0$, is a composition of rotations, translations and $1/z$, so it sends lines and circles to lines and circles.
+- With $f(-d/c) = \infty$ and $f(\infty) = a/c$, the image is a line exactly when the shape passes through the pole $-d/c$.
+- To find the image, map three points. With real coefficients, the two points on the real axis are enough.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz17 = [
+  {q: "What is the image of a line not through 0 under 1/z?",
+   opts: ["A line not through 0", "A circle through 0", "A circle not through 0", "A parabola"], ans: 1,
+   why: "In the equation A|z|<sup>2</sup> + Bz + B̄z̄ + C = 0, the map 1/z swaps A and C. A line (A = 0) not through 0 (C ≠ 0) becomes a circle (C ≠ 0) through 0 (A = 0)."},
+  {q: "Where does ∞ go under f(z) = (az + b)/(cz + d), with c ≠ 0?",
+   opts: ["To b/d", "To −d/c", "To a/c", "To ∞"], ans: 2,
+   why: "For large |z|, (az + b)/(cz + d) → a/c. The point −d/c is the one that goes to ∞."},
+  {q: "A circle passes through −d/c. What is its image?",
+   opts: ["A circle", "A line", "A single point", "It depends on the radius"], ans: 1,
+   why: "−d/c goes to ∞, so the image passes through ∞: it is a line."},
+  {q: "Why do we require ad − bc ≠ 0?",
+   opts: ["So that f is defined at 0", "Otherwise f is constant", "So that the coefficients are real", "So that c ≠ 0"], ans: 1,
+   why: "f′(z) = (ad − bc)/(cz + d)<sup>2</sup>. If ad − bc = 0, the derivative is 0 everywhere and f is constant."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz17.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz17.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Show that the image of the real axis under $f(z) = \dfrac{z - i}{z + i}$ is the unit circle. *Hint:* how do the distances of $x$ from $i$ and $-i$ compare?
+
+**3.** Find the image of the line $x = 1$ under $f(z) = \dfrac{z + 1}{z - 1}$. *Hint:* $f$ has real coefficients.
+
+**4.** Find the image of the line $y = 0$ under $f(z) = \dfrac{z - i}{z + 2i}$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. For real $x$, the numbers $x - i$ and $x + i$ are conjugates, so $|x - i| = |x + i|$ and $|f(x)| = 1$. The image lies on the unit circle. The pole $-i$ is not on the axis, so the image is a full circle: the unit circle. The point $1 = f(\infty)$ is the image of $\infty$.
+3. The pole $1$ lies on the line, so the image is a line. For $z = 1 + iy$: $f(z) = \dfrac{2 + iy}{iy} = 1 - \dfrac{2i}{y}$. The image is the vertical line $\operatorname{Re} w = 1$, which passes through $f(\infty) = 1$ and is symmetric about the real axis.
+4. The pole $-2i$ is not on the real axis, so the image is a circle. Three points: $f(0) = -\tfrac12$, $f(\infty) = 1$, $f(1) = \dfrac{1 - i}{1 + 2i} = -\tfrac15 - \tfrac35 i$. Also $f(-1) = -\tfrac15 + \tfrac35 i$, the conjugate of $f(1)$, so the centre is on the real axis, at the midpoint of $-\tfrac12$ and $1$. The image is the circle $|w - \tfrac14| = \tfrac34$.
+:::
+
+---
+
+**Next post:** *Contour integrals and the ML inequality.*
+
+```{ojs}
+//| echo: false
+// transformations of the interactive: coefficients [a, b, c, d]
+mob17 = ({
+  "1/z": [C(0, 0), C(1, 0), C(1, 0), C(0, 0)],
+  "(z − i)/(−iz + 1)": [C(1, 0), C(0, -1), C(0, -1), C(1, 0)],
+  "(z − i)/(z + i)": [C(1, 0), C(0, -1), C(1, 0), C(0, 1)],
+  "(z + 1)/(z − 1)": [C(1, 0), C(1, 0), C(1, 0), C(-1, 0)],
+  "(z − i)/(z + 2i)": [C(1, 0), C(0, -1), C(1, 0), C(0, 2)],
+  "(2z + 1)/(z + 2)": [C(2, 0), C(1, 0), C(1, 0), C(2, 0)],
+  "iz + 1": [C(0, 1), C(1, 0), C(0, 0), C(1, 0)]
+})
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

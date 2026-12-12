@@ -219,6 +219,22 @@ thumbs[["conformal-maps"]] <- function() {
   arrows(-0.35, 0, 0.45, 0, lwd = 5, col = a(ink, 0.5), length = 0.15)
 }
 
+thumbs[["mobius-transformations"]] <- function() {
+  # οριζόντιες ευθείες y = k (αριστερά) και οι εικόνες τους μέσω της 1/z: κύκλοι που εφάπτονται στο 0 (δεξιά)
+  plot.new(); plot.window(c(-4.3, 4.3), c(-2.85, 2.85), asp = 1)
+  ks <- c(-1.5, -1, -0.75, -0.5, 0, 0.5, 0.75, 1, 1.5)
+  pal <- grDevices::colorRampPalette(c(col["blue"], col["teal"], col["orange"]))(length(ks))
+  for (j in seq_along(ks)) {
+    k <- ks[j]
+    segments(-4.1, k * 1.5, -0.6, k * 1.5, col = pal[j], lwd = 6)
+    if (k == 0) segments(0.6, 0, 4.1, 0, col = pal[j], lwd = 6)
+    else { t <- seq(0, 2 * pi, length.out = 300); cen <- -1i / (2 * k); r <- 1 / (2 * abs(k))
+      w <- cen + r * exp(1i * t); lines(2.35 + 1.5 * Re(w), 1.5 * Im(w), col = pal[j], lwd = 6) }
+  }
+  points(2.35, 0, pch = 19, cex = 2.2, col = ink)
+  arrows(-0.45, 2.45, 0.45, 2.45, lwd = 5, col = a(ink, 0.5), length = 0.15)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))
