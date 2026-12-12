@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:320px">Η <span class="m">w</span> = 1/<span class="m">z</span> παίρνει μια ευθεία…</div>
+  <div class="big hl" id="q1" style="top:640px">…και τη στέλνει σε κύκλο.</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" id="h2" style="top:230px">&nbsp;</div>
+  <svg id="pz" width="1080" height="470" style="position:absolute;left:0;top:465px;overflow:hidden"></svg>
+  <svg id="pw" width="1080" height="470" style="position:absolute;left:0;top:965px;overflow:hidden"></svg>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:300px">Το ίδιο κάνει κάθε μετασχηματισμός Möbius</div>
+  <div class="big" style="top:520px;font-size:88px;white-space:nowrap"><span class="m">w</span> = (<span class="m">az</span> + <span class="m">b</span>) / (<span class="m">cz</span> + <span class="m">d</span>)</div>
+  <div class="mid" id="r1" style="top:700px">Ευθείες και κύκλοι γίνονται <span class="hl">ευθείες ή κύκλοι</span>.</div>
+  <div class="mid" id="r2" style="top:960px">Ευθεία βγαίνει όταν το σχήμα περνά από το −<span class="m">d</span>/<span class="m">c</span>.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Μετασχηματισμοί Möbius, με διαδραστικό:");
+// πάνω: η ευθεία Im z = k· κάτω: η εικόνα της μέσω της 1/z
+const sz = 120, sw = 120;
+const PZ = plane($("pz"), 540, 235, sz, 4.2, 1.9), PW = plane($("pw"), 540, 235, sw, 4.2, 1.9);
+svgEl($("pz"), "text", {x: 60, y: 50, "font-size": 40, fill: "#8f8aa6", "font-weight": 600}).textContent = "z";
+svgEl($("pw"), "text", {x: 60, y: 50, "font-size": 40, fill: "#8f8aa6", "font-weight": 600}).textContent = "w = 1/z";
+const zl = svgEl($("pz"), "line", {stroke: "#4e79a7", "stroke-width": 8});
+const wc = svgEl($("pw"), "circle", {fill: "none", stroke: "#f28e2b", "stroke-width": 8});
+const wl = svgEl($("pw"), "line", {stroke: "#f28e2b", "stroke-width": 8});
+const xs = [-3, -2, -1.2, -0.6, 0, 0.6, 1.2, 2, 3], cols = ["#3b528b", "#33638d", "#2a788e", "#21918c", "#22a884", "#44bf70", "#7ad151", "#bddf26", "#fde725"];
+const dz = xs.map((x, j) => svgEl($("pz"), "circle", {r: 13, fill: cols[j], stroke: "#fff", "stroke-width": 3}));
+const dw = xs.map((x, j) => svgEl($("pw"), "circle", {r: 13, fill: cols[j], stroke: "#fff", "stroke-width": 3}));
+const k0 = svgEl($("pw"), "circle", {cx: 540, cy: 235, r: 10, fill: "#241f35"});
+// η θέση k της ευθείας με τον χρόνο: κατεβαίνει, σταματά στο 0, συνεχίζει
+function kAt(t) {
+  if (t < 12) return lerp(1.5, 0.3, ease((t - 6) / 6));
+  if (t < 14) return lerp(0.3, 0, ease((t - 12) / 2));
+  if (t < 16.5) return 0;
+  return lerp(0, -1.2, ease((t - 16.5) / 4));
+}
+function frame(k) {
+  const X = PZ.X, Y = PZ.Y;
+  zl.setAttribute("x1", X(-4.2)); zl.setAttribute("x2", X(4.2)); zl.setAttribute("y1", Y(k)); zl.setAttribute("y2", Y(k));
+  xs.forEach((x, j) => {
+    dz[j].setAttribute("cx", X(x)); dz[j].setAttribute("cy", Y(k));
+    const d = x * x + k * k, u = x / d, v = -k / d;
+    const ok = d > 1e-9 && Math.abs(u) < 4.5 && Math.abs(v) < 2.1;
+    dw[j].setAttribute("cx", ok ? PW.X(u) : -99); dw[j].setAttribute("cy", ok ? PW.Y(v) : -99);
+  });
+  if (Math.abs(k) < 1e-6) {
+    // ευθεία από το 0 → ευθεία (ο πραγματικός άξονας)
+    wc.setAttribute("r", 0); wl.setAttribute("x1", PW.X(-4.2)); wl.setAttribute("x2", PW.X(4.2)); wl.setAttribute("y1", PW.Y(0)); wl.setAttribute("y2", PW.Y(0));
+  } else {
+    // κύκλος με κέντρο −i/(2k) και ακτίνα 1/(2|k|), που περνά από το 0
+    wl.setAttribute("x1", 0); wl.setAttribute("x2", 0); wl.setAttribute("y1", -50); wl.setAttribute("y2", -50);
+    wc.setAttribute("cx", PW.X(0)); wc.setAttribute("cy", PW.Y(-1 / (2 * k))); wc.setAttribute("r", sw / (2 * Math.abs(k)));
+  }
+}
+const scenes = [["s1", 0, 5.5], ["s2", 5.5, 21], ["s3", 21, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.1 || (t > 21 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.2);
+  const k = kAt(t); frame(k);
+  $("h2").innerHTML = Math.abs(k) < 1e-6
+    ? "Ευθεία <b>από το 0</b>: η εικόνα είναι <span class='hl'>ευθεία</span>."
+    : "Ευθεία που δεν περνά από το 0: η εικόνα είναι <span class='hl'>κύκλος</span> από το 0.";
+  $("r1").style.opacity = fadeIn(t, 22.3); $("r2").style.opacity = fadeIn(t, 23.8);
+};
+render(0);
+</script>
+</body></html>
