@@ -1,0 +1,327 @@
+---
+title: "Σειρές Fourier: η βασική ιδέα και οι συνθήκες Dirichlet"
+description: "Πώς μια περιοδική συνάρτηση γράφεται ως άθροισμα ημιτόνων και συνημιτόνων: ορθογωνιότητα, συντελεστές Fourier, περίοδος 2L, μιγαδική μορφή με e^(inπx/L), συνθήκες Dirichlet και το φαινόμενο Gibbs. Με διαδραστικό όπου γράφετε και τη δική σας συνάρτηση."
+date: 2027-03-18
+image: thumbnail.png
+categories: [Fourier, R, Διαδραστικό]
+keywords: [σειρά Fourier, συντελεστές Fourier, ορθογωνιότητα ημιτόνων, συνθήκες Dirichlet, τετραγωνικός παλμός, φαινόμενο Gibbs, μιγαδική μορφή σειράς Fourier, φάσμα πλάτους, άρτιες και περιττές συναρτήσεις]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+# μερικό άθροισμα του τετραγωνικού παλμού του παραδείγματος (όροι k = 0..N)
+S_sq <- function(x, N) 3 / 2 - 2 / pi * colSums(sin(outer(2 * (0:N) + 1, x)) / (2 * (0:N) + 1))
+xg <- seq(-0.5, 0, length.out = 20001)
+gibbs <- sapply(c(10, 100, 1000), function(N) max(S_sq(xg, N)) - 2)
+```
+
+Στις αρχές του 19ου αιώνα ο Joseph Fourier, μελετώντας τη διάδοση της θερμότητας, υποστήριξε κάτι που ξάφνιασε τους συγχρόνους του: **κάθε** περιοδική συνάρτηση, ακόμη και μία με άλματα, γράφεται ως άπειρο άθροισμα ημιτόνων και συνημιτόνων. Ο Bernoulli και ο Euler είχαν ήδη χρησιμοποιήσει τέτοιες σειρές για την ταλαντευόμενη χορδή. Ο Fourier έφτιαξε από αυτές μια ολόκληρη θεωρία. Εδώ θα δούμε πώς βρίσκονται οι συντελεστές και πότε η σειρά συγκλίνει στη συνάρτηση.
+
+## Η βασική ιδέα: ορθογωνιότητα
+
+Για κάθε $n, m \in \mathbb{N}$, με $\delta_{nm} = 1$ αν $n = m$ και $0$ αλλιώς, ισχύει
+
+$$
+\begin{aligned}
+\int_{-\pi}^{\pi} \cos(mx)\cos(nx)\,dx &= \pi\delta_{nm}, \\
+\int_{-\pi}^{\pi} \sin(mx)\sin(nx)\,dx &= \pi\delta_{nm}, \\
+\int_{-\pi}^{\pi} \sin(mx)\cos(nx)\,dx &= 0 ,
+\end{aligned}
+$$
+
+για $n, m \ge 1$. Αποδεικνύεται εύκολα με τους τύπους μετατροπής γινομένου σε άθροισμα. Οι συναρτήσεις $\cos(nx)$ και $\sin(nx)$ συμπεριφέρονται όπως τα κάθετα διανύσματα $\vec e_1, \vec e_2$ του επιπέδου: το ολοκλήρωμα του γινομένου παίζει τον ρόλο του εσωτερικού γινομένου. Και όπως η συνιστώσα $u_1$ ενός διανύσματος βρίσκεται με το εσωτερικό γινόμενο $(\vec u, \vec e_1)$, έτσι βρίσκονται και οι συντελεστές.
+
+Αν $f(x) = \sum_{m \ge 0} \alpha_m\cos(mx) + b_m\sin(mx)$ και επιτρέπεται η εναλλαγή αθροίσματος και ολοκληρώματος, πολλαπλασιάζουμε με $\cos(nx)$ και ολοκληρώνουμε. Από όλους τους όρους επιβιώνει ένας:
+
+$$
+\int_{-\pi}^{\pi} f(x)\cos(nx)\,dx = \alpha_n \int_{-\pi}^{\pi} \cos^2(nx)\,dx = \pi\alpha_n, \qquad n \ge 1 .
+$$
+
+## Ο ορισμός
+
+Έστω $f$ περιοδική με περίοδο $T = 2L$, ορισμένη στο $(-L, L)$ και επεκτεταμένη με $f(x + 2L) = f(x)$. Η **σειρά Fourier** της $f$ είναι η παράσταση
+
+$$
+f(x) \sim \frac{\alpha_0}{2} + \sum_{n=1}^{\infty} \alpha_n\cos\!\left(\frac{\pi}{L}nx\right) + b_n\sin\!\left(\frac{\pi}{L}nx\right),
+$$
+
+όπου, για $n = 0, 1, 2, \dots$,
+
+$$
+\alpha_n = \frac1L\int_{-L}^{L} f(x)\cos\!\left(\frac{\pi}{L}nx\right)dx, \qquad b_n = \frac1L\int_{-L}^{L} f(x)\sin\!\left(\frac{\pi}{L}nx\right)dx .
+$$
+
+Για $L = \pi$ παίρνουμε τους τύπους με $\cos(nx)$ και $\sin(nx)$. Το $\frac{\alpha_0}{2}$ είναι η μέση τιμή της $f$ σε μία περίοδο. Το ολοκλήρωμα μπορεί να γίνει σε οποιοδήποτε διάστημα μήκους $2L$, π.χ. στο $(0, 2L)$. Το σύμβολο $\sim$ λέει μόνο ότι η σειρά **αντιστοιχεί** στην $f$· αν συγκλίνει σε αυτήν, είναι το θέμα του θεωρήματος του Dirichlet.
+
+**Άρτιες και περιττές συναρτήσεις.** Αν η $f$ είναι περιττή, τα $f(x)\cos(\cdot)$ είναι περιττά και $\alpha_n = 0$: μένει σειρά ημιτόνων, με $b_n = \frac2L\int_0^L f(x)\sin\!\left(\frac{\pi}{L}nx\right)dx$. Αν η $f$ είναι άρτια, $b_n = 0$ και μένει σειρά συνημιτόνων, με $\alpha_n = \frac2L\int_0^L f(x)\cos\!\left(\frac{\pi}{L}nx\right)dx$.
+
+## Οι συνθήκες Dirichlet
+
+Λέμε ότι η $f$ ικανοποιεί τις **συνθήκες Dirichlet** όταν είναι τμηματικά συνεχής, έχει τμηματικά συνεχή παράγωγο και έχει πεπερασμένου πλήθους ακρότατα σε μία περίοδο.
+
+> **Θεώρημα (Dirichlet).** Αν η $2L$-περιοδική $f$ ικανοποιεί τις συνθήκες Dirichlet, η σειρά Fourier της συγκλίνει στο $f(x)$ σε κάθε σημείο συνέχειας, και στο
+> $$
+> \frac12\left( \lim_{x \to x_0^-} f(x) + \lim_{x \to x_0^+} f(x) \right)
+> $$
+> σε κάθε σημείο ασυνέχειας $x_0$.
+
+Στα άλματα, δηλαδή, η σειρά «διαλέγει» το μέσο του άλματος.
+
+**Παράδειγμα.** Έστω $f(x) = 2$ για $-\pi \le x < 0$, $f(x) = 1$ για $0 \le x < \pi$, και $f(x + 2\pi) = f(x)$. Τότε $\alpha_0 = \frac1\pi(2\pi + \pi) = 3$, $\alpha_n = 0$ για $n \ge 1$, και
+
+$$
+b_n = \frac{2}{\pi}\int_{-\pi}^{0}\sin(nx)\,dx + \frac{1}{\pi}\int_{0}^{\pi}\sin(nx)\,dx = \frac{(-1)^n - 1}{n\pi} .
+$$
+
+Τα $b_n$ μηδενίζονται για άρτιο $n$ και είναι $-\frac{2}{n\pi}$ για περιττό, άρα
+
+$$
+f(x) \sim \frac32 - \frac2\pi\sum_{k=0}^{\infty} \frac{\sin[(2k+1)x]}{2k+1} = \frac32 - \frac2\pi\left( \sin x + \frac{\sin 3x}{3} + \frac{\sin 5x}{5} + \cdots \right).
+$$
+
+Στο $x = 0$ όλα τα ημίτονα μηδενίζονται και η σειρά δίνει $\frac32$, το μέσο του άλματος από το $2$ στο $1$, όπως προβλέπει το θεώρημα. Στο $x = \frac\pi2$ η $f$ είναι συνεχής με τιμή $1$, και επειδή $\sin\frac{(2k+1)\pi}{2} = (-1)^k$, προκύπτει η σειρά του Leibniz:
+
+$$
+1 - \frac13 + \frac15 - \frac17 + \cdots = \frac\pi4 .
+$$
+
+**Το φαινόμενο Gibbs.** Κοντά σε ένα άλμα, τα μερικά αθροίσματα $S_N$ ξεπερνούν την $f$. Η υπέρβαση δεν εξαφανίζεται όσο μεγαλώνει το $N$, απλώς στριμώχνεται πιο κοντά στο άλμα. Στο παράδειγμα, με άλμα ύψους $1$, το μέγιστο του $S_N$ ξεπερνά το $2$ κατά `r fmt(gibbs[1], 4)`, `r fmt(gibbs[2], 4)` και `r fmt(gibbs[3], 4)` για $N = 10$, $100$ και $1000$: περίπου $9\%$ του άλματος. Η σύγκλιση στα σημεία συνέχειας ισχύει, αλλά δεν είναι ομοιόμορφη κοντά στα άλματα.
+
+## Δοκιμάστε το: μερικά αθροίσματα και φάσμα
+
+Διαλέξτε μια συνάρτηση και αυξήστε τον αριθμό όρων $N$. Το πάνω γράφημα δείχνει την $f$ (μπλε) και το μερικό άθροισμα $S_N$ (πορτοκαλί) σε δύο περιόδους. Το κάτω δείχνει το φάσμα πλάτους $|c_n|$, για $-N \le n \le N$, της μιγαδικής μορφής που θα δούμε στην επόμενη ενότητα. Οι συντελεστές υπολογίζονται αριθμητικά.
+
+Στον τετραγωνικό παλμό, μετακινήστε το $x_0$ στο $0$: το $S_N(0)$ μένει στο $1{,}5$, το μέσο του άλματος. Δείτε και το φαινόμενο Gibbs, που δεν φεύγει όσο κι αν μεγαλώσει το $N$. Στο τρίγωνο $|x|$, που είναι συνεχές, η σύγκλιση είναι πολύ πιο γρήγορη και το φάσμα πέφτει σαν $1/n^2$. Με την επιλογή «Δική σας» γράψτε μια έκφραση σε JavaScript, π.χ. `x*x`, `exp(x)` ή `x < 0 ? 0 : sin(x)`.
+
+::: {.ix-panel}
+::: {.ix-title}
+Σειρά Fourier: μερικά αθροίσματα και φάσμα πλάτους
+:::
+
+```{ojs}
+//| echo: false
+viewof f26 = Inputs.select(Object.keys(presets26), {label: "f", value: "Τετραγωνικός παλμός (2 / 1)"})
+viewof own26 = Inputs.text({label: "f(x) για «Δική σας»", value: "x < 0 ? 0 : sin(x)", submit: "OK"})
+viewof N26 = Inputs.range([0, 60], {step: 1, value: 5, label: "N (αριθμός όρων)"})
+viewof x026 = Inputs.range([-1, 1], {step: 0.01, value: 0.5, label: "x₀ / L"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const P = presets26[f26];
+  let g = P.g, err = "";
+  if (P.own) { try { g = new Function("x", "with (Math) { return (" + own26 + "); }"); const t = g(0.3); if (!Number.isFinite(t)) throw 0; } catch (e) { g = x => 0; err = "Η έκφραση δεν υπολογίζεται: ελέγξτε τη σύνταξη."; } }
+  const L = P.L, a = P.a, T = 2 * L;
+  const f = x => g(a + ((x - a) % T + T) % T);
+  // συντελεστές με τον κανόνα του μέσου σημείου σε μία περίοδο
+  const M = 12000, h = T / M, xs = Array.from({length: M}, (_, j) => a + (j + 0.5) * h), gs = xs.map(g);
+  const an = [], bn = [];
+  for (let n = 0; n <= N26; n++) { let s = 0, t = 0; const w = Math.PI * n / L;
+    for (let j = 0; j < M; j++) { s += gs[j] * Math.cos(w * xs[j]); t += gs[j] * Math.sin(w * xs[j]); }
+    an.push(s * h / L); bn.push(t * h / L); }
+  const S = x => an[0] / 2 + d3.sum(d3.range(1, N26 + 1), n => an[n] * Math.cos(Math.PI * n * x / L) + bn[n] * Math.sin(Math.PI * n * x / L));
+  // γράφημα f και S_N σε δύο περιόδους
+  const W = 340, H = 190, X = d3.scaleLinear([-2 * L, 2 * L], [8, W - 8]);
+  const pts = d3.range(0, 801).map(j => -2 * L + 4 * L * j / 800);
+  const fv = pts.map(f), sv = pts.map(S), lo = Math.min(d3.min(fv), d3.min(sv), 0), hi = Math.max(d3.max(fv), d3.max(sv), 0);
+  const Y = d3.scaleLinear([lo - 0.08 * (hi - lo), hi + 0.08 * (hi - lo)], [H - 6, 6]);
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).style("width", "100%").style("max-width", "560px");
+  svg.append("line").attr("x1", 0).attr("x2", W).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#999");
+  [-L, 0, L].forEach(v => svg.append("line").attr("x1", X(v)).attr("x2", X(v)).attr("y1", 0).attr("y2", H).attr("stroke", "#ddd"));
+  // η f σχεδιάζεται ανά κομμάτια, χωρίς κατακόρυφες γραμμές στα άλματα
+  let seg = [];
+  const segs = [];
+  pts.forEach((x, j) => { if (j && Math.abs(fv[j] - fv[j - 1]) > 0.2 * (hi - lo + 1e-9)) { segs.push(seg); seg = []; } seg.push([X(x), Y(fv[j])]); });
+  segs.push(seg);
+  segs.forEach(s => svg.append("path").attr("d", d3.line()(s)).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 2.5));
+  svg.append("path").attr("d", d3.line()(pts.map((x, j) => [X(x), Y(sv[j])]))).attr("fill", "none").attr("stroke", "#f28e2b").attr("stroke-width", 2);
+  const x0 = x026 * L;
+  svg.append("circle").attr("cx", X(x0)).attr("cy", Y(S(x0))).attr("r", 4.5).attr("fill", "#f28e2b").attr("stroke", "white");
+  // φάσμα πλάτους |c_n|
+  const cn = n => n === 0 ? Math.abs(an[0] / 2) : Math.hypot(an[Math.abs(n)], bn[Math.abs(n)]) / 2;
+  const K = Math.max(N26, 1), HB = 110, XB = d3.scaleBand(d3.range(-K, K + 1), [8, W - 8]).padding(0.15);
+  const cmax = d3.max(d3.range(-N26, N26 + 1), cn) || 1, YB = d3.scaleLinear([0, cmax], [HB - 16, 6]);
+  const bars = d3.create("svg").attr("viewBox", `0 0 ${W} ${HB}`).style("width", "100%").style("max-width", "560px");
+  d3.range(-N26, N26 + 1).forEach(n => bars.append("rect").attr("x", XB(n)).attr("width", XB.bandwidth()).attr("y", YB(cn(n))).attr("height", YB(0) - YB(cn(n))).attr("fill", n === 0 ? "#59a14f" : "#9ecae1"));
+  bars.append("line").attr("x1", 0).attr("x2", W).attr("y1", YB(0)).attr("y2", YB(0)).attr("stroke", "#999");
+  [-K, 0, K].forEach(n => bars.append("text").attr("x", XB(n) + XB.bandwidth() / 2).attr("y", HB - 3).attr("text-anchor", "middle").attr("font-size", 10).text(n < 0 ? "−" + (-n) : n));
+  const fm = (v, d = 4) => (Math.abs(v) < 5e-5 ? 0 : v).toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const eps = 1e-7, fl = f(x0 - eps), fr = f(x0 + eps), jump = Math.abs(fl - fr) > 1e-4 * (1 + Math.abs(fl));
+  const td = s => { const t = html`<td></td>`; t.innerHTML = s; return t; };
+  const rows = [["x<sub>0</sub>", fm(x0, 3)],
+    jump ? ["f(x<sub>0</sub>−), f(x<sub>0</sub>+)", `${fm(fl)}, ${fm(fr)} &nbsp;→ μέσο ${fm((fl + fr) / 2)}`] : ["f(x<sub>0</sub>)", fm(fl)],
+    [`S<sub>${N26}</sub>(x<sub>0</sub>)`, `<b>${fm(S(x0))}</b>`],
+    ["α<sub>0</sub>/2 (μέση τιμή)", fm(an[0] / 2)],
+    ["max S<sub>N</sub> − max f", fm(d3.max(sv) - d3.max(fv))]];
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = err || P.why;
+  return html`<div>${svg.node()}</div><div style="font-size:0.85em;color:#666">φάσμα πλάτους |c<sub>n</sub>|, −N ≤ n ≤ N</div><div>${bars.node()}</div>
+    <table class="ix-tbl">${rows.map(([p, q]) => html`<tr>${td(p)}${td(q)}</tr>`)}</table>${note}`;
+}
+```
+:::
+
+## Πλάτος, φάση και η μιγαδική μορφή
+
+Κάθε ζεύγος όρων γράφεται ως ένα μόνο συνημίτονο: για $n \ge 1$,
+
+$$
+\alpha_n\cos\!\left(\tfrac{\pi}{L}nx\right) + b_n\sin\!\left(\tfrac{\pi}{L}nx\right) = A_n\cos\!\left(\tfrac{\pi}{L}nx + \varphi_n\right), \qquad A_n = \sqrt{\alpha_n^2 + b_n^2},
+$$
+
+όπου η γωνία $\varphi_n$ ορίζεται από τις σχέσεις $\cos\varphi_n = \alpha_n/A_n$ και $\sin\varphi_n = -b_n/A_n$, δηλαδή $\varphi_n = -\operatorname{Arg}(\alpha_n + ib_n)$. Ο τύπος $\varphi_n = -\tan^{-1}(b_n/\alpha_n)$ δίνει τη σωστή γωνία μόνο όταν $\alpha_n > 0$. Τα $(A_n)$ και $(\varphi_n)$ λέγονται φάσμα πλάτους και φάσμα φάσεως.
+
+Με τους τύπους του Euler, $\cos\theta = \frac{e^{i\theta} + e^{-i\theta}}{2}$ και $\sin\theta = \frac{e^{i\theta} - e^{-i\theta}}{2i}$, η σειρά παίρνει τη **μιγαδική μορφή**
+
+$$
+f(x) \sim \sum_{n=-\infty}^{\infty} c_n e^{in\pi x/L}, \qquad c_n = \frac{1}{2L}\int_{-L}^{L} f(x)e^{-in\pi x/L}\,dx, \quad n \in \mathbb{Z},
+$$
+
+με $c_0 = \frac{\alpha_0}{2}$, $c_n = \frac{\alpha_n - ib_n}{2}$ και $c_{-n} = \frac{\alpha_n + ib_n}{2}$ για $n \ge 1$. Για πραγματική $f$ ισχύει $c_{-n} = \overline{c_n}$, άρα $|c_{-n}| = |c_n|$: γι' αυτό το φάσμα στο διαδραστικό είναι συμμετρικό. Αυτή η μορφή, ένας συντελεστής για κάθε συχνότητα $n\pi/L$, είναι το πέρασμα προς τον μετασχηματισμό Fourier.
+
+## Επαλήθευση σε R
+
+Οι συντελεστές του παραδείγματος με την `integrate`, δίπλα στον τύπο $b_n = \frac{(-1)^n - 1}{n\pi}$:
+
+```{r}
+#| label: coeffs
+f <- function(x) ifelse(x < 0, 2, 1)
+a_n <- function(n) integrate(function(x) f(x) * cos(n * x), -pi, pi)$value / pi
+b_n <- function(n) integrate(function(x) f(x) * sin(n * x), -pi, pi)$value / pi
+n <- 1:6
+round(rbind(a = sapply(n, a_n), b = sapply(n, b_n), b_formula = ((-1)^n - 1) / (n * pi)), 5)
+a_n(0) / 2
+```
+
+Και η σειρά του Leibniz από το $S_N(\pi/2)$, που πλησιάζει το $1$:
+
+```{r}
+#| label: leibniz
+sapply(c(10, 100, 1000), function(N) S_sq(pi / 2, N))
+```
+
+## Σύνοψη
+
+- Τα $\cos\!\left(\frac{\pi}{L}nx\right)$ και $\sin\!\left(\frac{\pi}{L}nx\right)$ είναι ορθογώνια στο $(-L, L)$, και οι συντελεστές Fourier είναι οι «προβολές» της $f$ πάνω τους.
+- Συνθήκες Dirichlet: η σειρά συγκλίνει στην $f$ στα σημεία συνέχειας και στο μέσο του άλματος στις ασυνέχειες. Κοντά στα άλματα εμφανίζεται το φαινόμενο Gibbs.
+- Περιττή $f$: σειρά ημιτόνων. Άρτια $f$: σειρά συνημιτόνων.
+- Μιγαδική μορφή: $f \sim \sum c_n e^{in\pi x/L}$, με $c_n = \frac{1}{2L}\int_{-L}^{L} f(x)e^{-in\pi x/L}\,dx$.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz26 = [
+  {q: "Με τι ισούται το ∫<sub>−π</sub><sup>π</sup> sin(3x) cos(5x) dx;",
+   opts: ["π", "0", "π/2", "2π"], ans: 1,
+   why: "Το sin(mx) cos(nx) έχει ολοκλήρωμα 0 στο (−π, π) για κάθε m, n: είναι περιττή συνάρτηση."},
+  {q: "Τι παριστάνει ο όρος α<sub>0</sub>/2;",
+   opts: ["Την τιμή f(0)", "Τη μέση τιμή της f σε μία περίοδο", "Το μέγιστο της f", "Το πλάτος της πρώτης αρμονικής"], ans: 1,
+   why: "α<sub>0</sub>/2 = (1/2L) ∫<sub>−L</sub><sup>L</sup> f(x) dx."},
+  {q: "Σε ένα σημείο ασυνέχειας x<sub>0</sub>, πού συγκλίνει η σειρά Fourier μιας f με τις συνθήκες Dirichlet;",
+   opts: ["Στο f(x<sub>0</sub>)", "Στο όριο από αριστερά", "Στο μέσο [f(x<sub>0</sub>−) + f(x<sub>0</sub>+)]/2", "Δεν συγκλίνει"], ans: 2,
+   why: "Είναι το συμπέρασμα του θεωρήματος του Dirichlet για τα άλματα."},
+  {q: "Η f είναι περιττή. Ποιοι συντελεστές μηδενίζονται;",
+   opts: ["Όλα τα b<sub>n</sub>", "Όλα τα α<sub>n</sub>", "Μόνο το α<sub>0</sub>", "Κανένας"], ans: 1,
+   why: "Το f(x) cos(·) είναι περιττό, άρα το ολοκλήρωμά του στο (−L, L) είναι 0: μένει σειρά ημιτόνων."},
+  {q: "Για πραγματική f, πώς σχετίζεται το c<sub>−n</sub> με το c<sub>n</sub>;",
+   opts: ["c<sub>−n</sub> = c<sub>n</sub>", "c<sub>−n</sub> = −c<sub>n</sub>", "c<sub>−n</sub> = συζυγής του c<sub>n</sub>", "c<sub>−n</sub> = 0"], ans: 2,
+   why: "c<sub>n</sub> = (α<sub>n</sub> − ib<sub>n</sub>)/2 και c<sub>−n</sub> = (α<sub>n</sub> + ib<sub>n</sub>)/2."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup>, <sub> στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz26.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz26.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+Στις ασκήσεις μπορείτε να χρησιμοποιήσετε ότι
+
+$$
+\begin{aligned}
+\int x\cos(\alpha x)\,dx &= \tfrac1\alpha x\sin(\alpha x) + \tfrac1{\alpha^2}\cos(\alpha x) + c, \\
+\int x\sin(\alpha x)\,dx &= -\tfrac1\alpha x\cos(\alpha x) + \tfrac1{\alpha^2}\sin(\alpha x) + c .
+\end{aligned}
+$$
+
+**2.** Βρείτε τη σειρά Fourier της $f(x) = x$, $0 \le x < 2$, με $f(x + 2) = f(x)$.
+
+**3.** Έστω $f(x) = 0$ για $-2 < x < 0$, $f(x) = x$ για $0 \le x < 2$, και $f(x + 4) = f(x)$. (α) Βρείτε τη σειρά Fourier της $f$. (β) Δείξτε ότι $\displaystyle\sum_{n=0}^{\infty} \frac{1}{(2n+1)^2} = \frac{\pi^2}{8}$.
+
+**4.** Έστω η $2\pi$-περιοδική $f$ με $f(x) = x^2$ για $0 < x < 2\pi$. (α) Βρείτε τη σειρά Fourier της $f$. (β) Δείξτε ότι $\displaystyle\sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}$.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. Εδώ $L = 1$ και ολοκληρώνουμε στο $(0, 2)$. Είναι $\alpha_0 = \int_0^2 x\,dx = 2$, $\alpha_n = \int_0^2 x\cos(n\pi x)\,dx = 0$ και $b_n = \int_0^2 x\sin(n\pi x)\,dx = -\frac{2}{n\pi}$. Άρα
+$$
+f(x) \sim 1 - \frac2\pi\sum_{n=1}^{\infty} \frac{\sin(n\pi x)}{n} .
+$$
+3. (α) Εδώ $L = 2$. Είναι $\alpha_0 = \frac12\int_0^2 x\,dx = 1$ και
+$$
+\begin{aligned}
+\alpha_n &= \frac12\int_0^2 x\cos\!\left(\tfrac{n\pi x}{2}\right)dx = \frac{2[(-1)^n - 1]}{n^2\pi^2}, \\
+b_n &= \frac12\int_0^2 x\sin\!\left(\tfrac{n\pi x}{2}\right)dx = \frac{2(-1)^{n+1}}{n\pi},
+\end{aligned}
+$$
+άρα
+$$
+\begin{aligned}
+f(x) \sim \frac12 &+ \sum_{n=1}^{\infty} \frac{2[(-1)^n - 1]}{n^2\pi^2}\cos\!\left(\tfrac{n\pi x}{2}\right) \\
+&+ \sum_{n=1}^{\infty} \frac{2(-1)^{n+1}}{n\pi}\sin\!\left(\tfrac{n\pi x}{2}\right).
+\end{aligned}
+$$
+(β) Η $f$ είναι συνεχής στο $0$ με $f(0) = 0$, και εκεί τα ημίτονα μηδενίζονται. Τα $\alpha_n$ είναι $-\frac{4}{n^2\pi^2}$ για περιττό $n$ και $0$ για άρτιο, άρα $0 = \frac12 - \frac{4}{\pi^2}\sum_{n \ge 0} \frac{1}{(2n+1)^2}$, που δίνει το $\frac{\pi^2}{8}$.
+4. (α) Ολοκληρώνουμε στο $(0, 2\pi)$, με $L = \pi$. Είναι $\alpha_0 = \frac1\pi\int_0^{2\pi} x^2\,dx = \frac{8\pi^2}{3}$, $\alpha_n = \frac{4}{n^2}$ και $b_n = -\frac{4\pi}{n}$, άρα
+$$
+f(x) \sim \frac{4\pi^2}{3} + \sum_{n=1}^{\infty} \left( \frac{4}{n^2}\cos(nx) - \frac{4\pi}{n}\sin(nx) \right).
+$$
+(β) Στο $x = 0$ η $f$ έχει άλμα από το $4\pi^2$ στο $0$, οπότε η σειρά συγκλίνει στο μέσο, $2\pi^2$. Τα ημίτονα μηδενίζονται, άρα $2\pi^2 = \frac{4\pi^2}{3} + 4\sum_{n \ge 1} \frac{1}{n^2}$, δηλαδή $\sum \frac{1}{n^2} = \frac{\pi^2}{6}$.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Η ταυτότητα του Parseval ως Πυθαγόρειο θεώρημα.*
+
+```{ojs}
+//| echo: false
+// έτοιμες συναρτήσεις: περίοδος 2L, ένα διάστημα [a, a + 2L) και ο τύπος εκεί
+presets26 = ({
+  "Τετραγωνικός παλμός (2 / 1)": {L: Math.PI, a: -Math.PI, g: x => x < 0 ? 2 : 1,
+    why: "f ∼ 3/2 − (2/π) Σ sin((2k+1)x)/(2k+1). Στο x = 0 η σειρά δίνει 3/2, το μέσο του άλματος. Το φάσμα πέφτει σαν 1/n."},
+  "Πριονωτή: x στο [0, 2)": {L: 1, a: 0, g: x => x,
+    why: "f ∼ 1 − (2/π) Σ sin(nπx)/n (άσκηση 2). Άλματα στους ακεραίους, με φαινόμενο Gibbs."},
+  "Τρίγωνο: |x| στο (−π, π)": {L: Math.PI, a: -Math.PI, g: x => Math.abs(x),
+    why: "Άρτια και συνεχής: f = π/2 − (4/π) Σ cos((2k+1)x)/(2k+1)<sup>2</sup>. Το φάσμα πέφτει σαν 1/n<sup>2</sup> και η σύγκλιση είναι γρήγορη."},
+  "x² στο (0, 2π)": {L: Math.PI, a: 0, g: x => x * x,
+    why: "Άλμα στο 0 από το 4π<sup>2</sup> στο 0· η σειρά δίνει εκεί 2π<sup>2</sup> (άσκηση 4)."},
+  "0 στο (−2, 0), x στο [0, 2)": {L: 2, a: -2, g: x => x < 0 ? 0 : x,
+    why: "Άσκηση 3. Στο x = 0 η f είναι συνεχής και η σειρά δίνει 0, από όπου προκύπτει Σ 1/(2n+1)<sup>2</sup> = π<sup>2</sup>/8."},
+  "Δική σας (περίοδος 2π)": {L: Math.PI, a: -Math.PI, g: x => 0, own: true,
+    why: "Γράψτε μια έκφραση του x στο πεδίο f(x), για x στο (−π, π), και πατήστε OK. Διαθέσιμα: sin, cos, exp, abs, sqrt, PI, ?: κ.λπ."}
+})
+```

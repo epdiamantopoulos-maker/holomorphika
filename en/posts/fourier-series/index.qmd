@@ -1,0 +1,327 @@
+---
+title: "Fourier series: the basic idea and the Dirichlet conditions"
+description: "How a periodic function is written as a sum of sines and cosines: orthogonality, Fourier coefficients, period 2L, the complex form with e^(inπx/L), the Dirichlet conditions and the Gibbs phenomenon. With an interactive where you can also type your own function."
+date: 2027-03-18
+image: thumbnail.png
+categories: [Fourier, R, Interactive]
+keywords: [Fourier series, Fourier coefficients, orthogonality of sines and cosines, Dirichlet conditions, square wave, Gibbs phenomenon, complex Fourier series, amplitude spectrum, even and odd functions]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) formatC(x, format = "f", digits = d)
+# partial sum of the square wave in the example (terms k = 0..N)
+S_sq <- function(x, N) 3 / 2 - 2 / pi * colSums(sin(outer(2 * (0:N) + 1, x)) / (2 * (0:N) + 1))
+xg <- seq(-0.5, 0, length.out = 20001)
+gibbs <- sapply(c(10, 100, 1000), function(N) max(S_sq(xg, N)) - 2)
+```
+
+In the early 19th century Joseph Fourier, studying how heat spreads, claimed something that startled his contemporaries: **every** periodic function, even one with jumps, can be written as an infinite sum of sines and cosines. Bernoulli and Euler had already used such series for the vibrating string. Fourier built a whole theory out of them. Here we see how the coefficients are found and when the series converges to the function.
+
+## The basic idea: orthogonality
+
+For all $n, m \in \mathbb{N}$, with $\delta_{nm} = 1$ if $n = m$ and $0$ otherwise,
+
+$$
+\begin{aligned}
+\int_{-\pi}^{\pi} \cos(mx)\cos(nx)\,dx &= \pi\delta_{nm}, \\
+\int_{-\pi}^{\pi} \sin(mx)\sin(nx)\,dx &= \pi\delta_{nm}, \\
+\int_{-\pi}^{\pi} \sin(mx)\cos(nx)\,dx &= 0 ,
+\end{aligned}
+$$
+
+for $n, m \ge 1$. This follows easily from the product-to-sum formulas. The functions $\cos(nx)$ and $\sin(nx)$ behave like the perpendicular vectors $\vec e_1, \vec e_2$ of the plane: the integral of a product plays the role of the inner product. And just as the component $u_1$ of a vector is found with the inner product $(\vec u, \vec e_1)$, so are the coefficients.
+
+If $f(x) = \sum_{m \ge 0} \alpha_m\cos(mx) + b_m\sin(mx)$ and we may swap sum and integral, we multiply by $\cos(nx)$ and integrate. Only one term survives:
+
+$$
+\int_{-\pi}^{\pi} f(x)\cos(nx)\,dx = \alpha_n \int_{-\pi}^{\pi} \cos^2(nx)\,dx = \pi\alpha_n, \qquad n \ge 1 .
+$$
+
+## The definition
+
+Let $f$ be periodic with period $T = 2L$, defined on $(-L, L)$ and extended by $f(x + 2L) = f(x)$. The **Fourier series** of $f$ is the expression
+
+$$
+f(x) \sim \frac{\alpha_0}{2} + \sum_{n=1}^{\infty} \alpha_n\cos\!\left(\frac{\pi}{L}nx\right) + b_n\sin\!\left(\frac{\pi}{L}nx\right),
+$$
+
+where, for $n = 0, 1, 2, \dots$,
+
+$$
+\alpha_n = \frac1L\int_{-L}^{L} f(x)\cos\!\left(\frac{\pi}{L}nx\right)dx, \qquad b_n = \frac1L\int_{-L}^{L} f(x)\sin\!\left(\frac{\pi}{L}nx\right)dx .
+$$
+
+For $L = \pi$ we get the formulas with $\cos(nx)$ and $\sin(nx)$. The term $\frac{\alpha_0}{2}$ is the mean value of $f$ over one period. The integrals can be taken over any interval of length $2L$, e.g. $(0, 2L)$. The symbol $\sim$ only says that the series **corresponds** to $f$; whether it converges to $f$ is the subject of Dirichlet's theorem.
+
+**Even and odd functions.** If $f$ is odd, the products $f(x)\cos(\cdot)$ are odd and $\alpha_n = 0$: we get a sine series, with $b_n = \frac2L\int_0^L f(x)\sin\!\left(\frac{\pi}{L}nx\right)dx$. If $f$ is even, $b_n = 0$ and we get a cosine series, with $\alpha_n = \frac2L\int_0^L f(x)\cos\!\left(\frac{\pi}{L}nx\right)dx$.
+
+## The Dirichlet conditions
+
+We say that $f$ satisfies the **Dirichlet conditions** when it is piecewise continuous, has a piecewise continuous derivative and has finitely many extrema in one period.
+
+> **Theorem (Dirichlet).** If the $2L$-periodic function $f$ satisfies the Dirichlet conditions, its Fourier series converges to $f(x)$ at every point of continuity, and to
+> $$
+> \frac12\left( \lim_{x \to x_0^-} f(x) + \lim_{x \to x_0^+} f(x) \right)
+> $$
+> at every point of discontinuity $x_0$.
+
+At a jump, in other words, the series "chooses" the midpoint.
+
+**Example.** Let $f(x) = 2$ for $-\pi \le x < 0$, $f(x) = 1$ for $0 \le x < \pi$, and $f(x + 2\pi) = f(x)$. Then $\alpha_0 = \frac1\pi(2\pi + \pi) = 3$, $\alpha_n = 0$ for $n \ge 1$, and
+
+$$
+b_n = \frac{2}{\pi}\int_{-\pi}^{0}\sin(nx)\,dx + \frac{1}{\pi}\int_{0}^{\pi}\sin(nx)\,dx = \frac{(-1)^n - 1}{n\pi} .
+$$
+
+The $b_n$ vanish for even $n$ and equal $-\frac{2}{n\pi}$ for odd $n$, so
+
+$$
+f(x) \sim \frac32 - \frac2\pi\sum_{k=0}^{\infty} \frac{\sin[(2k+1)x]}{2k+1} = \frac32 - \frac2\pi\left( \sin x + \frac{\sin 3x}{3} + \frac{\sin 5x}{5} + \cdots \right).
+$$
+
+At $x = 0$ all the sines vanish and the series gives $\frac32$, the midpoint of the jump from $2$ to $1$, as the theorem predicts. At $x = \frac\pi2$, $f$ is continuous with value $1$, and since $\sin\frac{(2k+1)\pi}{2} = (-1)^k$, we obtain Leibniz's series:
+
+$$
+1 - \frac13 + \frac15 - \frac17 + \cdots = \frac\pi4 .
+$$
+
+**The Gibbs phenomenon.** Near a jump, the partial sums $S_N$ overshoot $f$. The overshoot does not go away as $N$ grows; it just gets squeezed closer to the jump. In the example, with a jump of height $1$, the maximum of $S_N$ exceeds $2$ by `r fmt(gibbs[1], 4)`, `r fmt(gibbs[2], 4)` and `r fmt(gibbs[3], 4)` for $N = 10$, $100$ and $1000$: about $9\%$ of the jump. Convergence at points of continuity holds, but it is not uniform near the jumps.
+
+## Try it: partial sums and spectrum
+
+Choose a function and increase the number of terms $N$. The top plot shows $f$ (blue) and the partial sum $S_N$ (orange) over two periods. The bottom plot shows the amplitude spectrum $|c_n|$, for $-N \le n \le N$, of the complex form we meet in the next section. The coefficients are computed numerically.
+
+For the square wave, move $x_0$ to $0$: $S_N(0)$ stays at $1.5$, the midpoint of the jump. Watch also the Gibbs phenomenon, which does not go away however large $N$ gets. For the triangle $|x|$, which is continuous, convergence is much faster and the spectrum decays like $1/n^2$. With the option "Your own", type a JavaScript expression, e.g. `x*x`, `exp(x)` or `x < 0 ? 0 : sin(x)`.
+
+::: {.ix-panel}
+::: {.ix-title}
+Fourier series: partial sums and amplitude spectrum
+:::
+
+```{ojs}
+//| echo: false
+viewof f26 = Inputs.select(Object.keys(presets26), {label: "f", value: "Square wave (2 / 1)"})
+viewof own26 = Inputs.text({label: "f(x) for \"Your own\"", value: "x < 0 ? 0 : sin(x)", submit: "OK"})
+viewof N26 = Inputs.range([0, 60], {step: 1, value: 5, label: "N (number of terms)"})
+viewof x026 = Inputs.range([-1, 1], {step: 0.01, value: 0.5, label: "x₀ / L"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const P = presets26[f26];
+  let g = P.g, err = "";
+  if (P.own) { try { g = new Function("x", "with (Math) { return (" + own26 + "); }"); const t = g(0.3); if (!Number.isFinite(t)) throw 0; } catch (e) { g = x => 0; err = "The expression cannot be evaluated: check the syntax."; } }
+  const L = P.L, a = P.a, T = 2 * L;
+  const f = x => g(a + ((x - a) % T + T) % T);
+  // coefficients with the midpoint rule over one period
+  const M = 12000, h = T / M, xs = Array.from({length: M}, (_, j) => a + (j + 0.5) * h), gs = xs.map(g);
+  const an = [], bn = [];
+  for (let n = 0; n <= N26; n++) { let s = 0, t = 0; const w = Math.PI * n / L;
+    for (let j = 0; j < M; j++) { s += gs[j] * Math.cos(w * xs[j]); t += gs[j] * Math.sin(w * xs[j]); }
+    an.push(s * h / L); bn.push(t * h / L); }
+  const S = x => an[0] / 2 + d3.sum(d3.range(1, N26 + 1), n => an[n] * Math.cos(Math.PI * n * x / L) + bn[n] * Math.sin(Math.PI * n * x / L));
+  // plot of f and S_N over two periods
+  const W = 340, H = 190, X = d3.scaleLinear([-2 * L, 2 * L], [8, W - 8]);
+  const pts = d3.range(0, 801).map(j => -2 * L + 4 * L * j / 800);
+  const fv = pts.map(f), sv = pts.map(S), lo = Math.min(d3.min(fv), d3.min(sv), 0), hi = Math.max(d3.max(fv), d3.max(sv), 0);
+  const Y = d3.scaleLinear([lo - 0.08 * (hi - lo), hi + 0.08 * (hi - lo)], [H - 6, 6]);
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).style("width", "100%").style("max-width", "560px");
+  svg.append("line").attr("x1", 0).attr("x2", W).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#999");
+  [-L, 0, L].forEach(v => svg.append("line").attr("x1", X(v)).attr("x2", X(v)).attr("y1", 0).attr("y2", H).attr("stroke", "#ddd"));
+  // f is drawn piece by piece, without vertical lines at the jumps
+  let seg = [];
+  const segs = [];
+  pts.forEach((x, j) => { if (j && Math.abs(fv[j] - fv[j - 1]) > 0.2 * (hi - lo + 1e-9)) { segs.push(seg); seg = []; } seg.push([X(x), Y(fv[j])]); });
+  segs.push(seg);
+  segs.forEach(s => svg.append("path").attr("d", d3.line()(s)).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 2.5));
+  svg.append("path").attr("d", d3.line()(pts.map((x, j) => [X(x), Y(sv[j])]))).attr("fill", "none").attr("stroke", "#f28e2b").attr("stroke-width", 2);
+  const x0 = x026 * L;
+  svg.append("circle").attr("cx", X(x0)).attr("cy", Y(S(x0))).attr("r", 4.5).attr("fill", "#f28e2b").attr("stroke", "white");
+  // amplitude spectrum |c_n|
+  const cn = n => n === 0 ? Math.abs(an[0] / 2) : Math.hypot(an[Math.abs(n)], bn[Math.abs(n)]) / 2;
+  const K = Math.max(N26, 1), HB = 110, XB = d3.scaleBand(d3.range(-K, K + 1), [8, W - 8]).padding(0.15);
+  const cmax = d3.max(d3.range(-N26, N26 + 1), cn) || 1, YB = d3.scaleLinear([0, cmax], [HB - 16, 6]);
+  const bars = d3.create("svg").attr("viewBox", `0 0 ${W} ${HB}`).style("width", "100%").style("max-width", "560px");
+  d3.range(-N26, N26 + 1).forEach(n => bars.append("rect").attr("x", XB(n)).attr("width", XB.bandwidth()).attr("y", YB(cn(n))).attr("height", YB(0) - YB(cn(n))).attr("fill", n === 0 ? "#59a14f" : "#9ecae1"));
+  bars.append("line").attr("x1", 0).attr("x2", W).attr("y1", YB(0)).attr("y2", YB(0)).attr("stroke", "#999");
+  [-K, 0, K].forEach(n => bars.append("text").attr("x", XB(n) + XB.bandwidth() / 2).attr("y", HB - 3).attr("text-anchor", "middle").attr("font-size", 10).text(n < 0 ? "−" + (-n) : n));
+  const fm = (v, d = 4) => (Math.abs(v) < 5e-5 ? 0 : v).toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const eps = 1e-7, fl = f(x0 - eps), fr = f(x0 + eps), jump = Math.abs(fl - fr) > 1e-4 * (1 + Math.abs(fl));
+  const td = s => { const t = html`<td></td>`; t.innerHTML = s; return t; };
+  const rows = [["x<sub>0</sub>", fm(x0, 3)],
+    jump ? ["f(x<sub>0</sub>−), f(x<sub>0</sub>+)", `${fm(fl)}, ${fm(fr)} &nbsp;→ midpoint ${fm((fl + fr) / 2)}`] : ["f(x<sub>0</sub>)", fm(fl)],
+    [`S<sub>${N26}</sub>(x<sub>0</sub>)`, `<b>${fm(S(x0))}</b>`],
+    ["α<sub>0</sub>/2 (mean value)", fm(an[0] / 2)],
+    ["max S<sub>N</sub> − max f", fm(d3.max(sv) - d3.max(fv))]];
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = err || P.why;
+  return html`<div>${svg.node()}</div><div style="font-size:0.85em;color:#666">amplitude spectrum |c<sub>n</sub>|, −N ≤ n ≤ N</div><div>${bars.node()}</div>
+    <table class="ix-tbl">${rows.map(([p, q]) => html`<tr>${td(p)}${td(q)}</tr>`)}</table>${note}`;
+}
+```
+:::
+
+## Amplitude, phase and the complex form
+
+Each pair of terms can be written as a single cosine: for $n \ge 1$,
+
+$$
+\alpha_n\cos\!\left(\tfrac{\pi}{L}nx\right) + b_n\sin\!\left(\tfrac{\pi}{L}nx\right) = A_n\cos\!\left(\tfrac{\pi}{L}nx + \varphi_n\right), \qquad A_n = \sqrt{\alpha_n^2 + b_n^2},
+$$
+
+where the angle $\varphi_n$ is defined by $\cos\varphi_n = \alpha_n/A_n$ and $\sin\varphi_n = -b_n/A_n$, that is, $\varphi_n = -\operatorname{Arg}(\alpha_n + ib_n)$. The formula $\varphi_n = -\tan^{-1}(b_n/\alpha_n)$ gives the right angle only when $\alpha_n > 0$. The sequences $(A_n)$ and $(\varphi_n)$ are called the amplitude spectrum and the phase spectrum.
+
+With Euler's formulas, $\cos\theta = \frac{e^{i\theta} + e^{-i\theta}}{2}$ and $\sin\theta = \frac{e^{i\theta} - e^{-i\theta}}{2i}$, the series takes the **complex form**
+
+$$
+f(x) \sim \sum_{n=-\infty}^{\infty} c_n e^{in\pi x/L}, \qquad c_n = \frac{1}{2L}\int_{-L}^{L} f(x)e^{-in\pi x/L}\,dx, \quad n \in \mathbb{Z},
+$$
+
+with $c_0 = \frac{\alpha_0}{2}$, $c_n = \frac{\alpha_n - ib_n}{2}$ and $c_{-n} = \frac{\alpha_n + ib_n}{2}$ for $n \ge 1$. For real $f$ we have $c_{-n} = \overline{c_n}$, so $|c_{-n}| = |c_n|$: that is why the spectrum in the interactive is symmetric. This form, one coefficient for each frequency $n\pi/L$, is the bridge to the Fourier transform.
+
+## Checking in R
+
+The coefficients of the example with `integrate`, next to the formula $b_n = \frac{(-1)^n - 1}{n\pi}$:
+
+```{r}
+#| label: coeffs
+f <- function(x) ifelse(x < 0, 2, 1)
+a_n <- function(n) integrate(function(x) f(x) * cos(n * x), -pi, pi)$value / pi
+b_n <- function(n) integrate(function(x) f(x) * sin(n * x), -pi, pi)$value / pi
+n <- 1:6
+round(rbind(a = sapply(n, a_n), b = sapply(n, b_n), b_formula = ((-1)^n - 1) / (n * pi)), 5)
+a_n(0) / 2
+```
+
+And Leibniz's series from $S_N(\pi/2)$, which approaches $1$:
+
+```{r}
+#| label: leibniz
+sapply(c(10, 100, 1000), function(N) S_sq(pi / 2, N))
+```
+
+## Summary
+
+- The functions $\cos\!\left(\frac{\pi}{L}nx\right)$ and $\sin\!\left(\frac{\pi}{L}nx\right)$ are orthogonal on $(-L, L)$, and the Fourier coefficients are the "projections" of $f$ onto them.
+- Dirichlet conditions: the series converges to $f$ at points of continuity and to the midpoint of the jump at discontinuities. Near jumps the Gibbs phenomenon appears.
+- Odd $f$: sine series. Even $f$: cosine series.
+- Complex form: $f \sim \sum c_n e^{in\pi x/L}$, with $c_n = \frac{1}{2L}\int_{-L}^{L} f(x)e^{-in\pi x/L}\,dx$.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz26 = [
+  {q: "What is ∫<sub>−π</sub><sup>π</sup> sin(3x) cos(5x) dx?",
+   opts: ["π", "0", "π/2", "2π"], ans: 1,
+   why: "sin(mx) cos(nx) integrates to 0 over (−π, π) for all m, n: it is an odd function."},
+  {q: "What does the term α<sub>0</sub>/2 represent?",
+   opts: ["The value f(0)", "The mean value of f over one period", "The maximum of f", "The amplitude of the first harmonic"], ans: 1,
+   why: "α<sub>0</sub>/2 = (1/2L) ∫<sub>−L</sub><sup>L</sup> f(x) dx."},
+  {q: "At a point of discontinuity x<sub>0</sub>, where does the Fourier series of an f satisfying the Dirichlet conditions converge?",
+   opts: ["To f(x<sub>0</sub>)", "To the left-hand limit", "To the midpoint [f(x<sub>0</sub>−) + f(x<sub>0</sub>+)]/2", "It does not converge"], ans: 2,
+   why: "This is what Dirichlet's theorem says about jumps."},
+  {q: "f is odd. Which coefficients vanish?",
+   opts: ["All b<sub>n</sub>", "All α<sub>n</sub>", "Only α<sub>0</sub>", "None"], ans: 1,
+   why: "f(x) cos(·) is odd, so its integral over (−L, L) is 0: a sine series remains."},
+  {q: "For real f, how is c<sub>−n</sub> related to c<sub>n</sub>?",
+   opts: ["c<sub>−n</sub> = c<sub>n</sub>", "c<sub>−n</sub> = −c<sub>n</sub>", "c<sub>−n</sub> = the conjugate of c<sub>n</sub>", "c<sub>−n</sub> = 0"], ans: 2,
+   why: "c<sub>n</sub> = (α<sub>n</sub> − ib<sub>n</sub>)/2 and c<sub>−n</sub> = (α<sub>n</sub> + ib<sub>n</sub>)/2."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz26.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz26.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+For the exercises you may use
+
+$$
+\begin{aligned}
+\int x\cos(\alpha x)\,dx &= \tfrac1\alpha x\sin(\alpha x) + \tfrac1{\alpha^2}\cos(\alpha x) + c, \\
+\int x\sin(\alpha x)\,dx &= -\tfrac1\alpha x\cos(\alpha x) + \tfrac1{\alpha^2}\sin(\alpha x) + c .
+\end{aligned}
+$$
+
+**2.** Find the Fourier series of $f(x) = x$, $0 \le x < 2$, with $f(x + 2) = f(x)$.
+
+**3.** Let $f(x) = 0$ for $-2 < x < 0$, $f(x) = x$ for $0 \le x < 2$, and $f(x + 4) = f(x)$. (a) Find the Fourier series of $f$. (b) Show that $\displaystyle\sum_{n=0}^{\infty} \frac{1}{(2n+1)^2} = \frac{\pi^2}{8}$.
+
+**4.** Let $f$ be $2\pi$-periodic with $f(x) = x^2$ for $0 < x < 2\pi$. (a) Find the Fourier series of $f$. (b) Show that $\displaystyle\sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. Here $L = 1$ and we integrate over $(0, 2)$. We get $\alpha_0 = \int_0^2 x\,dx = 2$, $\alpha_n = \int_0^2 x\cos(n\pi x)\,dx = 0$ and $b_n = \int_0^2 x\sin(n\pi x)\,dx = -\frac{2}{n\pi}$. Hence
+$$
+f(x) \sim 1 - \frac2\pi\sum_{n=1}^{\infty} \frac{\sin(n\pi x)}{n} .
+$$
+3. (a) Here $L = 2$. We get $\alpha_0 = \frac12\int_0^2 x\,dx = 1$ and
+$$
+\begin{aligned}
+\alpha_n &= \frac12\int_0^2 x\cos\!\left(\tfrac{n\pi x}{2}\right)dx = \frac{2[(-1)^n - 1]}{n^2\pi^2}, \\
+b_n &= \frac12\int_0^2 x\sin\!\left(\tfrac{n\pi x}{2}\right)dx = \frac{2(-1)^{n+1}}{n\pi},
+\end{aligned}
+$$
+so
+$$
+\begin{aligned}
+f(x) \sim \frac12 &+ \sum_{n=1}^{\infty} \frac{2[(-1)^n - 1]}{n^2\pi^2}\cos\!\left(\tfrac{n\pi x}{2}\right) \\
+&+ \sum_{n=1}^{\infty} \frac{2(-1)^{n+1}}{n\pi}\sin\!\left(\tfrac{n\pi x}{2}\right).
+\end{aligned}
+$$
+(b) $f$ is continuous at $0$ with $f(0) = 0$, and there the sines vanish. The $\alpha_n$ equal $-\frac{4}{n^2\pi^2}$ for odd $n$ and $0$ for even $n$, so $0 = \frac12 - \frac{4}{\pi^2}\sum_{n \ge 0} \frac{1}{(2n+1)^2}$, which gives $\frac{\pi^2}{8}$.
+4. (a) We integrate over $(0, 2\pi)$, with $L = \pi$. We get $\alpha_0 = \frac1\pi\int_0^{2\pi} x^2\,dx = \frac{8\pi^2}{3}$, $\alpha_n = \frac{4}{n^2}$ and $b_n = -\frac{4\pi}{n}$, so
+$$
+f(x) \sim \frac{4\pi^2}{3} + \sum_{n=1}^{\infty} \left( \frac{4}{n^2}\cos(nx) - \frac{4\pi}{n}\sin(nx) \right).
+$$
+(b) At $x = 0$, $f$ jumps from $4\pi^2$ to $0$, so the series converges to the midpoint, $2\pi^2$. The sines vanish, so $2\pi^2 = \frac{4\pi^2}{3} + 4\sum_{n \ge 1} \frac{1}{n^2}$, that is, $\sum \frac{1}{n^2} = \frac{\pi^2}{6}$.
+:::
+
+---
+
+**Next article:** *Parseval's identity as the Pythagorean theorem.*
+
+```{ojs}
+//| echo: false
+// preset functions: period 2L, an interval [a, a + 2L) and the formula there
+presets26 = ({
+  "Square wave (2 / 1)": {L: Math.PI, a: -Math.PI, g: x => x < 0 ? 2 : 1,
+    why: "f ∼ 3/2 − (2/π) Σ sin((2k+1)x)/(2k+1). At x = 0 the series gives 3/2, the midpoint of the jump. The spectrum decays like 1/n."},
+  "Sawtooth: x on [0, 2)": {L: 1, a: 0, g: x => x,
+    why: "f ∼ 1 − (2/π) Σ sin(nπx)/n (exercise 2). Jumps at the integers, with the Gibbs phenomenon."},
+  "Triangle: |x| on (−π, π)": {L: Math.PI, a: -Math.PI, g: x => Math.abs(x),
+    why: "Even and continuous: f = π/2 − (4/π) Σ cos((2k+1)x)/(2k+1)<sup>2</sup>. The spectrum decays like 1/n<sup>2</sup> and convergence is fast."},
+  "x² on (0, 2π)": {L: Math.PI, a: 0, g: x => x * x,
+    why: "Jump at 0 from 4π<sup>2</sup> to 0; the series gives 2π<sup>2</sup> there (exercise 4)."},
+  "0 on (−2, 0), x on [0, 2)": {L: 2, a: -2, g: x => x < 0 ? 0 : x,
+    why: "Exercise 3. At x = 0, f is continuous and the series gives 0, which yields Σ 1/(2n+1)<sup>2</sup> = π<sup>2</sup>/8."},
+  "Your own (period 2π)": {L: Math.PI, a: -Math.PI, g: x => 0, own: true,
+    why: "Type an expression in x in the f(x) field, for x in (−π, π), and press OK. Available: sin, cos, exp, abs, sqrt, PI, ?: etc."}
+})
+```
