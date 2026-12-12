@@ -1,0 +1,290 @@
+---
+title: "Η ταυτότητα του Parseval ως Πυθαγόρειο θεώρημα"
+description: "Οι συντελεστές Fourier ως προβολές σε ορθοκανονική βάση και η ταυτότητα του Parseval ως Πυθαγόρειο θεώρημα σε άπειρες διαστάσεις. Με αυτήν υπολογίζουμε τα Σ 1/n² = π²/6 και Σ 1/(2n+1)⁴ = π⁴/96, και βλέπουμε πώς μοιράζεται η «ενέργεια» μιας συνάρτησης στις αρμονικές της."
+date: 2027-03-23
+image: thumbnail.png
+categories: [Fourier, R, Διαδραστικό]
+keywords: [ταυτότητα Parseval, Πυθαγόρειο θεώρημα, ορθοκανονική βάση, εσωτερικό γινόμενο συναρτήσεων, πρόβλημα της Βασιλείας, Σ 1/n² = π²/6, ανισότητα Bessel, μέσο τετραγωνικό σφάλμα, ενέργεια σήματος]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+```
+
+Στο [προηγούμενο άρθρο](../fourier-series/index.qmd) είδαμε ότι οι συντελεστές Fourier βρίσκονται σαν συνιστώσες διανύσματος, με ένα «εσωτερικό γινόμενο» συναρτήσεων. Αν η αναλογία είναι σωστή, πρέπει να ισχύει και το Πυθαγόρειο θεώρημα: το τετράγωνο του «μήκους» της συνάρτησης να ισούται με το άθροισμα των τετραγώνων των συνιστωσών της. Ισχύει, λέγεται **ταυτότητα του Parseval**, και με αυτήν υπολογίζονται αθροίσματα όπως το $\sum 1/n^2$.
+
+## Από το επίπεδο στις συναρτήσεις
+
+Στο επίπεδο, κάθε διάνυσμα γράφεται $\vec v = \alpha_1\vec e_1 + \alpha_2\vec e_2$, με $\vec e_1 = (1, 0)$ και $\vec e_2 = (0, 1)$. Οι συνιστώσες είναι οι προβολές στα διανύσματα της βάσης, και το Πυθαγόρειο θεώρημα δίνει το μήκος:
+
+$$
+\alpha_1 = \langle \vec v, \vec e_1 \rangle, \quad \alpha_2 = \langle \vec v, \vec e_2 \rangle, \qquad |\vec v|^2 = \langle \vec v, \vec v \rangle = \alpha_1^2 + \alpha_2^2 .
+$$
+
+**Γενίκευση.** Αν $\langle f, g \rangle$ είναι ένα εσωτερικό γινόμενο και $(e_n)$ ένα ορθοκανονικό σύνολο, δηλαδή $\langle e_n, e_m \rangle = 0$ για $n \neq m$ και $\langle e_n, e_n \rangle = 1$, τότε για κάθε $f = \sum \alpha_n e_n$ είναι
+
+$$
+\alpha_n = \langle f, e_n \rangle, \qquad \langle f, f \rangle = \sum_n \alpha_n^2 ,
+$$
+
+με κατάλληλες προϋποθέσεις σύγκλισης όταν το άθροισμα είναι άπειρο.
+
+**Οι συναρτήσεις.** Για συναρτήσεις στο $(-L, L)$ ορίζουμε
+
+$$
+\langle f, g \rangle = \frac1L\int_{-L}^{L} f(x)g(x)\,dx .
+$$
+
+Από την ορθογωνιότητα των ημιτόνων και συνημιτόνων, οι συναρτήσεις
+
+$$
+\zeta_0 = \frac{1}{\sqrt2}, \qquad \zeta_n(x) = \cos\!\left(\tfrac{\pi}{L}nx\right), \qquad e_n(x) = \sin\!\left(\tfrac{\pi}{L}nx\right), \qquad n \ge 1,
+$$
+
+είναι ορθογώνιες ανά δύο και μοναδιαίες ως προς αυτό το εσωτερικό γινόμενο. Οι προβολές της $f$ πάνω τους είναι ακριβώς οι συντελεστές Fourier: $\langle f, \zeta_0 \rangle = \frac{\alpha_0}{\sqrt2}$, $\langle f, \zeta_n \rangle = \alpha_n$ και $\langle f, e_n \rangle = b_n$. Η σειρά Fourier γράφεται λοιπόν
+
+$$
+f = \langle f, \zeta_0 \rangle\zeta_0 + \sum_{n=1}^{\infty} \langle f, \zeta_n \rangle\zeta_n + \langle f, e_n \rangle e_n ,
+$$
+
+και το «Πυθαγόρειο θεώρημα» $\langle f, f \rangle = \sum (\text{συνιστώσα})^2$ γίνεται η ταυτότητα του Parseval.
+
+## Η ταυτότητα του Parseval
+
+> **Θεώρημα (Parseval).** Αν η $2L$-περιοδική $f$ ικανοποιεί τις συνθήκες Dirichlet και έχει σειρά Fourier με συντελεστές $\alpha_n, b_n$, τότε
+> $$
+> \frac1L\int_{-L}^{L} f^2(x)\,dx = \frac{\alpha_0^2}{2} + \sum_{n=1}^{\infty} \left( \alpha_n^2 + b_n^2 \right).
+> $$
+
+Στη μιγαδική μορφή, $f \sim \sum c_n e^{in\pi x/L}$, η ίδια ταυτότητα γράφεται
+
+$$
+\frac{1}{2L}\int_{-L}^{L} |f(x)|^2\,dx = \sum_{n=-\infty}^{\infty} |c_n|^2 .
+$$
+
+Η αριστερή πλευρά είναι η μέση «ισχύς» της $f$ σε μία περίοδο. Η ταυτότητα λέει ότι η ισχύς αυτή μοιράζεται χωρίς απώλειες στις αρμονικές: η αρμονική $n$ συνεισφέρει $|c_n|^2 + |c_{-n}|^2 = \frac{\alpha_n^2 + b_n^2}{2}$.
+
+**Το πρόβλημα της Βασιλείας.** Η $f(x) = x$ στο $(-\pi, \pi)$ είναι περιττή, με $b_n = \frac2\pi\int_0^\pi x\sin(nx)\,dx = \frac{2(-1)^{n+1}}{n}$. Από την ταυτότητα του Parseval, με $L = \pi$:
+
+$$
+\frac1\pi\int_{-\pi}^{\pi} x^2\,dx = \frac{2\pi^2}{3} = \sum_{n=1}^{\infty} \frac{4}{n^2}, \qquad\text{άρα}\qquad \sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6} .
+$$
+
+Το άθροισμα αυτό απασχόλησε τους μαθηματικούς για σχεδόν έναν αιώνα, μέχρι που ο Euler το υπολόγισε το 1734. Εδώ προκύπτει σε δύο γραμμές.
+
+**Γιατί το μερικό άθροισμα είναι η καλύτερη προσέγγιση.** Αφαιρώντας από την ταυτότητα τους όρους μέχρι το $N$, βρίσκουμε το μέσο τετραγωνικό σφάλμα του μερικού αθροίσματος $S_N$:
+
+$$
+\frac{1}{2L}\int_{-L}^{L} \left( f - S_N \right)^2 dx = \frac12\sum_{n=N+1}^{\infty} \left( \alpha_n^2 + b_n^2 \right) \longrightarrow 0 .
+$$
+
+Όπως η προβολή ενός διανύσματος σε ένα επίπεδο είναι το πλησιέστερο σημείο του επιπέδου, έτσι και το $S_N$ είναι, ανάμεσα σε όλα τα τριγωνομετρικά πολυώνυμα βαθμού $N$, αυτό με το μικρότερο μέσο τετραγωνικό σφάλμα. Επιπλέον το σφάλμα τείνει στο $0$ ακόμη και όταν, λόγω του φαινομένου Gibbs, η μέγιστη απόκλιση δεν τείνει.
+
+## Δοκιμάστε το: πού πάει η ενέργεια
+
+Διαλέξτε μια συνάρτηση και αυξήστε το $N$. Η μπάρα δείχνει τη συνολική ενέργεια $\frac1L\int f^2$ χωρισμένη σε κομμάτια: το πράσινο είναι το $\frac{\alpha_0^2}{2}$, κάθε μπλε κομμάτι μια αρμονική $\alpha_n^2 + b_n^2$, και το γκρι ό,τι απομένει. Ο πίνακας συγκρίνει το γκρι υπόλοιπο, διαιρεμένο με $2$, με το μέσο τετραγωνικό σφάλμα $\frac{1}{2L}\int (f - S_N)^2$, υπολογισμένο απευθείας: είναι ίσα, όπως προβλέπει η ταυτότητα.
+
+Συγκρίνετε την πριονωτή $x$, όπου η ενέργεια απλώνεται σε πολλές αρμονικές, με το τρίγωνο $|x|$, όπου σχεδόν όλη βρίσκεται στις πρώτες. Γράψτε και τη δική σας συνάρτηση, π.χ. `sin(x) + 0.5*sin(3*x)`: η ενέργεια μοιράζεται ακριβώς σε δύο κομμάτια.
+
+::: {.ix-panel}
+::: {.ix-title}
+Ταυτότητα του Parseval: η ενέργεια αρμονική προς αρμονική
+:::
+
+```{ojs}
+//| echo: false
+viewof f27 = Inputs.select(Object.keys(presets27), {label: "f", value: "Πριονωτή: x στο (−π, π)"})
+viewof own27 = Inputs.text({label: "f(x) για «Δική σας»", value: "sin(x) + 0.5*sin(3*x)", submit: "OK"})
+viewof N27 = Inputs.range([0, 40], {step: 1, value: 3, label: "N (αριθμός όρων)"})
+```
+
+```{ojs}
+//| echo: false
+// συντελεστές: υπολογίζονται μόνο όταν αλλάζει η συνάρτηση, όχι το N
+data27 = {
+  const P = presets27[f27];
+  let g = P.g, err = "";
+  if (P.own) { try { g = new Function("x", "with (Math) { return (" + own27 + "); }"); const t = g(0.3); if (!Number.isFinite(t)) throw 0; } catch (e) { g = x => 0; err = "Η έκφραση δεν υπολογίζεται: ελέγξτε τη σύνταξη."; } }
+  const L = P.L, a = -L, T = 2 * L;
+  // κανόνας του μέσου σημείου σε μία περίοδο
+  const M = 12000, h = T / M, xs = Array.from({length: M}, (_, j) => a + (j + 0.5) * h), gs = xs.map(g);
+  const NMAX = 200, an = [], bn = [];
+  for (let n = 0; n <= NMAX; n++) { let s = 0, t = 0; const w = Math.PI * n / L;
+    for (let j = 0; j < M; j++) { s += gs[j] * Math.cos(w * xs[j]); t += gs[j] * Math.sin(w * xs[j]); }
+    an.push(s * h / L); bn.push(t * h / L); }
+  const E = d3.sum(gs, v => v * v) * h / L;
+  const parts = [an[0] * an[0] / 2, ...d3.range(1, NMAX + 1).map(n => an[n] * an[n] + bn[n] * bn[n])];
+  return {P, g, err, L, T, h, xs, gs, an, bn, E, parts};
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const {P, g, err, L, T, h, xs, gs, an, bn, E, parts} = data27;
+  const captured = d3.sum(parts.slice(0, N27 + 1)), rest = E - captured;
+  // μέσο τετραγωνικό σφάλμα απευθείας
+  const SN = x => an[0] / 2 + d3.sum(d3.range(1, N27 + 1), n => an[n] * Math.cos(Math.PI * n * x / L) + bn[n] * Math.sin(Math.PI * n * x / L));
+  const mse = d3.sum(xs, (x, j) => (gs[j] - SN(x)) ** 2) * h / T;
+  // μπάρα ενέργειας
+  const W = 340, BH = 38, bar = d3.create("svg").attr("viewBox", `0 0 ${W} ${BH + 18}`).style("width", "100%").style("max-width", "560px");
+  const sc = d3.scaleLinear([0, Math.max(E, 1e-12)], [4, W - 4]);
+  let acc = 0;
+  parts.slice(0, N27 + 1).forEach((p, n) => { bar.append("rect").attr("x", sc(acc)).attr("y", 4).attr("width", Math.max(0, sc(acc + p) - sc(acc))).attr("height", BH - 8)
+    .attr("fill", n === 0 ? "#59a14f" : n % 2 ? "#4e79a7" : "#9ecae1").attr("stroke", "white").attr("stroke-width", 0.6); acc += p; });
+  bar.append("rect").attr("x", sc(acc)).attr("y", 4).attr("width", Math.max(0, sc(E) - sc(acc))).attr("height", BH - 8).attr("fill", "#ccc");
+  bar.append("text").attr("x", 4).attr("y", BH + 12).attr("font-size", 11).text(`${(100 * captured / E).toFixed(1).replace(".", ",")}% της ενέργειας στους όρους 0…${N27}`);
+  // γράφημα f και S_N
+  const H = 160, X = d3.scaleLinear([-L, L], [8, W - 8]), pts = d3.range(0, 601).map(j => -L + 2 * L * j / 600);
+  const fv = pts.map(g), sv = pts.map(SN), lo = Math.min(d3.min(fv), d3.min(sv), 0), hi = Math.max(d3.max(fv), d3.max(sv), 0);
+  const Y = d3.scaleLinear([lo - 0.08 * (hi - lo + 1e-9), hi + 0.08 * (hi - lo + 1e-9)], [H - 6, 6]);
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).style("width", "100%").style("max-width", "560px");
+  svg.append("line").attr("x1", 0).attr("x2", W).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#999");
+  svg.append("path").attr("d", d3.area().x((x, j) => X(x)).y0((x, j) => Y(fv[j])).y1((x, j) => Y(sv[j]))(pts)).attr("fill", "#c62828").attr("fill-opacity", 0.15);
+  svg.append("path").attr("d", d3.line()(pts.map((x, j) => [X(x), Y(fv[j])]))).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 2.5);
+  svg.append("path").attr("d", d3.line()(pts.map((x, j) => [X(x), Y(sv[j])]))).attr("fill", "none").attr("stroke", "#f28e2b").attr("stroke-width", 2);
+  const fm = (v, d = 4) => (Math.abs(v) < 5e-5 ? 0 : v).toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const td = s => { const t = html`<td></td>`; t.innerHTML = s; return t; };
+  const rows = [["(1/L) ∫ f<sup>2</sup> (όλη η ενέργεια)", `<b>${fm(E)}</b>`],
+    [`α<sub>0</sub><sup>2</sup>/2 + Σ<sub>n≤${N27}</sub> (α<sub>n</sub><sup>2</sup> + b<sub>n</sub><sup>2</sup>)`, fm(captured)],
+    ["υπόλοιπο / 2", fm(rest / 2)],
+    [`(1/2L) ∫ (f − S<sub>${N27}</sub>)<sup>2</sup> (απευθείας)`, `<b>${fm(mse)}</b>`]];
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = err || P.why;
+  return html`<div>${bar.node()}</div><div>${svg.node()}</div>
+    <table class="ix-tbl">${rows.map(([p, q]) => html`<tr>${td(p)}${td(q)}</tr>`)}</table>${note}`;
+}
+```
+:::
+
+## Επαλήθευση σε R
+
+Το άθροισμα $\sum 1/n^2$ πλησιάζει αργά το $\pi^2/6$, γιατί το υπόλοιπο μετά τον όρο $N$ είναι περίπου $1/N$:
+
+```{r}
+#| label: basel
+sapply(c(10, 1000, 100000), function(N) sum(1 / (1:N)^2))
+pi^2 / 6
+```
+
+Και η ταυτότητα του Parseval για την $|x|$ στο $(-\pi, \pi)$, με συντελεστές υπολογισμένους από την `integrate`:
+
+```{r}
+#| label: parseval
+f <- function(x) abs(x)
+a_n <- function(n) integrate(function(x) f(x) * cos(n * x), -pi, pi, subdivisions = 1000)$value / pi
+lhs <- integrate(function(x) f(x)^2, -pi, pi)$value / pi
+rhs <- a_n(0)^2 / 2 + sum(sapply(1:100, a_n)^2)
+c(lhs = lhs, rhs = rhs)
+```
+
+Εδώ τα $b_n$ είναι $0$, γιατί η $|x|$ είναι άρτια.
+
+## Σύνοψη
+
+- Με το εσωτερικό γινόμενο $\langle f, g \rangle = \frac1L\int_{-L}^{L} fg$, οι $\frac{1}{\sqrt2}$, $\cos\!\left(\frac{\pi}{L}nx\right)$, $\sin\!\left(\frac{\pi}{L}nx\right)$ είναι ορθοκανονικές, και οι συντελεστές Fourier είναι οι προβολές της $f$.
+- Ταυτότητα του Parseval: $\frac1L\int_{-L}^{L} f^2 = \frac{\alpha_0^2}{2} + \sum \left( \alpha_n^2 + b_n^2 \right)$, ή $\frac{1}{2L}\int |f|^2 = \sum |c_n|^2$. Είναι το Πυθαγόρειο θεώρημα σε άπειρες διαστάσεις.
+- Το μέσο τετραγωνικό σφάλμα του $S_N$ ισούται με την ενέργεια των αρμονικών που λείπουν, και τείνει στο $0$.
+- Εφαρμογή: από την $f(x) = x$ προκύπτει $\sum 1/n^2 = \pi^2/6$.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz27 = [
+  {q: "Στην αναλογία με τα διανύσματα, τι αντιστοιχεί στο Πυθαγόρειο θεώρημα;",
+   opts: ["Η ορθογωνιότητα των ημιτόνων", "Η ταυτότητα του Parseval", "Το θεώρημα του Dirichlet", "Το φαινόμενο Gibbs"], ans: 1,
+   why: "Το «μήκος στο τετράγωνο» (1/L) ∫ f<sup>2</sup> ισούται με το άθροισμα των τετραγώνων των συνιστωσών."},
+  {q: "Αν f(x) = 3 sin x + 4 cos 2x, πόσο κάνει το (1/π) ∫<sub>−π</sub><sup>π</sup> f<sup>2</sup> dx;",
+   opts: ["7", "25", "5", "49"], ans: 1,
+   why: "Από τον Parseval: 3<sup>2</sup> + 4<sup>2</sup> = 25."},
+  {q: "Ποιο από τα παρακάτω ΔΕΝ είναι μοναδιαίο ως προς ⟨f, g⟩ = (1/L) ∫<sub>−L</sub><sup>L</sup> fg;",
+   opts: ["1/√2", "cos(πx/L)", "sin(2πx/L)", "η σταθερή 1"], ans: 3,
+   why: "⟨1, 1⟩ = (1/L) · 2L = 2. Γι' αυτό η βάση χρησιμοποιεί το ζ<sub>0</sub> = 1/√2 και ο σταθερός όρος είναι α<sub>0</sub>/2."},
+  {q: "Τι συμβαίνει στο μέσο τετραγωνικό σφάλμα (1/2L) ∫ (f − S<sub>N</sub>)<sup>2</sup> καθώς N → ∞;",
+   opts: ["Τείνει στο 0", "Μένει σταθερό λόγω Gibbs", "Απειρίζεται", "Εξαρτάται από το L"], ans: 0,
+   why: "Ισούται με (1/2) Σ<sub>n>N</sub> (α<sub>n</sub><sup>2</sup> + b<sub>n</sub><sup>2</sup>), την ουρά μιας συγκλίνουσας σειράς."},
+  {q: "Από ποια συνάρτηση προκύπτει Σ 1/n<sup>2</sup> = π<sup>2</sup>/6 με την ταυτότητα του Parseval;",
+   opts: ["f(x) = x στο (−π, π)", "f(x) = |x| στο (−π, π)", "f(x) = sin x", "f(x) = 1"], ans: 0,
+   why: "b<sub>n</sub> = 2(−1)<sup>n+1</sup>/n, άρα 2π<sup>2</sup>/3 = Σ 4/n<sup>2</sup>."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup>, <sub> στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz27.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz27.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Η $2\pi$-περιοδική $f$ με $f(x) = -1$ για $-\pi \le x < 0$ και $f(x) = 1$ για $0 \le x < \pi$ έχει σειρά Fourier $\frac4\pi\sum_{k \ge 0} \frac{\sin[(2k+1)x]}{2k+1}$. Δείξτε με την ταυτότητα του Parseval ότι $\displaystyle\sum_{k=0}^{\infty} \frac{1}{(2k+1)^2} = \frac{\pi^2}{8}$.
+
+**3.** Για την περιττή $2\pi$-περιοδική $f$ με $f(x) = x$ στο $[0, \pi/2]$ και $f(x) = \pi - x$ στο $[\pi/2, \pi]$ (τριγωνικός παλμός) είναι
+
+$$
+f(x) = \frac4\pi\sum_{k=0}^{\infty} \frac{(-1)^k}{(2k+1)^2}\sin[(2k+1)x], \qquad x \in \mathbb{R}.
+$$
+
+Δείξτε ότι $\displaystyle\sum_{n=0}^{\infty} \frac{1}{(2n+1)^4} = \frac{\pi^4}{96}$.
+
+**4.** Έστω $f(x) = x$ για $0 \le x < 2$, $f(x) = 4 - x$ για $2 \le x < 4$, και $f(x + 4) = f(x)$. (α) Βρείτε τη σειρά Fourier της $f$. (β) Γράψτε την ταυτότητα του Parseval. (γ) Δείξτε ότι $\sum_{n \ge 0} \frac{1}{(2n+1)^4} = \frac{\pi^4}{96}$. (δ) Δείξτε ότι $\sum_{n \ge 1} \frac{1}{n^4} = \frac{\pi^4}{90}$.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. Είναι $b_{2k+1} = \frac{4}{\pi(2k+1)}$ και όλοι οι άλλοι συντελεστές $0$. Αφού $f^2 = 1$, η ταυτότητα δίνει $\frac1\pi\int_{-\pi}^{\pi} 1\,dx = 2 = \frac{16}{\pi^2}\sum_{k \ge 0} \frac{1}{(2k+1)^2}$, άρα το άθροισμα είναι $\frac{\pi^2}{8}$.
+3. Είναι $b_{2k+1}^2 = \frac{16}{\pi^2(2k+1)^4}$. Επειδή η $f^2$ είναι άρτια και συμμετρική ως προς το $\pi/2$,
+$$
+\frac1\pi\int_{-\pi}^{\pi} f^2\,dx = \frac4\pi\int_0^{\pi/2} x^2\,dx = \frac{\pi^2}{6} .
+$$
+Άρα $\frac{\pi^2}{6} = \frac{16}{\pi^2}\sum \frac{1}{(2k+1)^4}$, δηλαδή $\sum \frac{1}{(2k+1)^4} = \frac{\pi^4}{96}$.
+4. (α) Στο $(-2, 2)$ είναι $f(x) = |x|$: άρτια, με $L = 2$. Βρίσκουμε $\alpha_0 = \int_0^2 x\,dx = 2$, $\alpha_n = \int_0^2 x\cos\!\left(\frac{n\pi x}{2}\right)dx = \frac{4[(-1)^n - 1]}{n^2\pi^2}$, οπότε
+$$
+f(x) = 1 - \frac{8}{\pi^2}\sum_{k=0}^{\infty} \frac{1}{(2k+1)^2}\cos\!\left(\frac{(2k+1)\pi x}{2}\right).
+$$
+(β) $\frac12\int_{-2}^{2} f^2\,dx = \frac{\alpha_0^2}{2} + \sum \alpha_n^2$, δηλαδή $\frac83 = 2 + \frac{64}{\pi^4}\sum_{k \ge 0} \frac{1}{(2k+1)^4}$.
+(γ) Από το (β), $\sum \frac{1}{(2k+1)^4} = \frac23 \cdot \frac{\pi^4}{64} = \frac{\pi^4}{96}$.
+(δ) Χωρίζοντας περιττούς και άρτιους, $S = \sum \frac{1}{n^4} = \frac{\pi^4}{96} + \frac{S}{16}$, άρα $S = \frac{16}{15}\cdot\frac{\pi^4}{96} = \frac{\pi^4}{90}$.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Ο μετασχηματισμός Fourier: από τη σειρά στο ολοκλήρωμα.*
+
+```{ojs}
+//| echo: false
+// έτοιμες συναρτήσεις στο (−L, L)
+presets27 = ({
+  "Πριονωτή: x στο (−π, π)": {L: Math.PI, g: x => x,
+    why: "b<sub>n</sub> = 2(−1)<sup>n+1</sup>/n: η ενέργεια 2π<sup>2</sup>/3 μοιράζεται ως 4/n<sup>2</sup> και απλώνεται αργά. Από εδώ Σ 1/n<sup>2</sup> = π<sup>2</sup>/6."},
+  "Τετραγωνικός παλμός ±1": {L: Math.PI, g: x => x < 0 ? -1 : 1,
+    why: "Ενέργεια 2 = (16/π<sup>2</sup>) Σ 1/(2k+1)<sup>2</sup> (άσκηση 2). Μόνο οι περιττές αρμονικές έχουν ενέργεια."},
+  "Τρίγωνο: |x| στο (−π, π)": {L: Math.PI, g: x => Math.abs(x),
+    why: "Συνεχής συνάρτηση: τα α<sub>n</sub> πέφτουν σαν 1/n<sup>2</sup>, η ενέργεια σαν 1/n<sup>4</sup>, και σχεδόν όλη βρίσκεται στο α<sub>0</sub> και στην πρώτη αρμονική."},
+  "Τρίγωνο της άσκησης 4 (L = 2)": {L: 2, g: x => Math.abs(x),
+    why: "Ενέργεια 8/3 = 2 + (64/π<sup>4</sup>) Σ 1/(2k+1)<sup>4</sup>."},
+  "Δική σας (στο (−π, π))": {L: Math.PI, g: x => 0, own: true,
+    why: "Γράψτε μια έκφραση του x στο πεδίο f(x), για x στο (−π, π), και πατήστε OK. Διαθέσιμα: sin, cos, exp, abs, sqrt, PI, ?: κ.λπ."}
+})
+```

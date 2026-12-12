@@ -370,6 +370,20 @@ thumbs[["fourier-series"]] <- function() {
   lines(x, S, col = col["orange"], lwd = 5)
 }
 
+thumbs[["parseval"]] <- function() {
+  # ορθογώνιο τρίγωνο με τα τετράγωνα των πλευρών· το τετράγωνο της υποτείνουσας χωρισμένο σε λωρίδες ∝ 1/n² (Parseval)
+  plot.new(); plot.window(c(-3.4, 3.4), c(-2.3, 2.55), asp = 1)
+  A <- c(-1, -0.5); B <- c(0.7, -0.5); C <- c(-1, 0.75)
+  sq <- function(P, Q, cl) { d <- Q - P; n <- c(-d[2], d[1]); polygon(rbind(P, Q, Q + n, P + n), col = a(cl, 0.85), border = "white", lwd = 3) }
+  sq(B, A, col["orange"]); sq(A, C, col["green"])
+  # υποτείνουσα C→B, τετράγωνο προς τα έξω, σε λωρίδες
+  d <- B - C; nrm <- c(d[2], -d[1]); w <- 1 / (1:30)^2; w <- cumsum(c(0, w / sum(w)))
+  cls <- c(col["blue"], col["teal"])
+  for (k in 1:30) { P1 <- C + w[k] * d; P2 <- C + w[k + 1] * d
+    polygon(rbind(P1, P2, P2 - nrm, P1 - nrm), col = a(cls[(k - 1) %% 2 + 1], 0.9), border = "white", lwd = 1.5) }
+  polygon(rbind(A, B, C), col = "white", border = ink, lwd = 4)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))
