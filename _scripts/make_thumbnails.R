@@ -384,6 +384,16 @@ thumbs[["parseval"]] <- function() {
   polygon(rbind(A, B, C), col = "white", border = ink, lwd = 4)
 }
 
+thumbs[["fourier-transform"]] <- function() {
+  # γραμμές 2L|c_n| που γεμίζουν την καμπύλη |2 sin ω / ω| (από τη σειρά στο ολοκλήρωμα)
+  plot.new(); plot.window(c(-16, 16), c(-0.25, 2.25))
+  w <- seq(-15.5, 15.5, length.out = 1500); sinc <- function(w) ifelse(w == 0, 2, 2 * sin(w) / w)
+  L <- 6; wn <- pi * (-29:29) / L
+  segments(wn, 0, wn, abs(sinc(wn)), col = col["blue"], lwd = 5, lend = 1)
+  lines(w, abs(sinc(w)), col = col["orange"], lwd = 6)
+  segments(-16, 0, 16, 0, col = a(ink, 0.35), lwd = 2)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:300px">Πώς αναλύεται σε συχνότητες ένα σήμα που <span class="hl">δεν επαναλαμβάνεται</span>;</div>
+  <div class="big hl" id="q1" style="top:880px">Το κάνουμε περιοδικό… με άπειρη περίοδο.</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" id="h3" style="top:230px">&nbsp;</div>
+  <svg id="top" width="1080" height="300" style="position:absolute;left:0;top:470px"></svg>
+  <svg id="bot" width="1080" height="480" style="position:absolute;left:0;top:800px"></svg>
+  <div class="mid" id="tb" style="top:1310px;font-size:52px">&nbsp;</div>
+</div>
+<div class="scene" id="s5">
+  <div class="mid" style="top:260px">Το άθροισμα γίνεται ολοκλήρωμα:</div>
+  <div class="big hl" style="top:430px;font-size:84px;white-space:nowrap">f̂(ω) = ∫ f(<span class="m">x</span>) e<sup>−iω<span class="m">x</span></sup> d<span class="m">x</span></div>
+  <div class="mid" id="r1" style="top:700px">Ο μετασχηματισμός Fourier.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Από τη σειρά στο ολοκλήρωμα, με διαδραστικό:");
+const sinc = w => Math.abs(w) < 1e-9 ? 2 : 2 * Math.sin(w) / w;
+function draw(L) {
+  // πάνω: ορθογώνιος παλμός |x| ≤ 1 και η 2L-περιοδική επέκτασή του
+  const R = 24, X = x => 540 + 500 * x / R, Y = y => 250 - 170 * y;
+  let h = `<line x1="20" x2="1060" y1="${Y(0)}" y2="${Y(0)}" stroke="#a8a3bd" stroke-width="3"/>`;
+  for (let k = -Math.ceil(R / (2 * L)) - 1; k <= Math.ceil(R / (2 * L)) + 1; k++) { const c = 2 * L * k; if (Math.abs(c) - 1 > R) continue;
+    const col = k === 0 ? "#4e79a7" : "#b8b5c8";
+    h += `<path d="M${X(c - 1)},${Y(0)}L${X(c - 1)},${Y(1)}L${X(c + 1)},${Y(1)}L${X(c + 1)},${Y(0)}" fill="none" stroke="${col}" stroke-width="7"/>`; }
+  $("top").innerHTML = h;
+  // κάτω: 2L|c_n| = |2 sin ω_n / ω_n| και η καμπύλη |f̂|
+  const W = 16, XB = w => 540 + 500 * w / W, YB = y => 440 - 200 * y;
+  let b = `<line x1="20" x2="1060" y1="${YB(0)}" y2="${YB(0)}" stroke="#a8a3bd" stroke-width="3"/>`;
+  const nmax = Math.floor(W * L / Math.PI);
+  for (let n = -nmax; n <= nmax; n++) { const w = Math.PI * n / L;
+    b += `<line x1="${XB(w)}" x2="${XB(w)}" y1="${YB(0)}" y2="${YB(Math.abs(sinc(w)))}" stroke="#4e79a7" stroke-width="${L > 12 ? 3 : 7}"/>`; }
+  const pts = Array.from({length: 801}, (_, j) => -W + 2 * W * j / 800);
+  b += `<path d="M${pts.map(w => `${XB(w).toFixed(1)},${YB(Math.abs(sinc(w))).toFixed(1)}`).join("L")}" fill="none" stroke="#f28e2b" stroke-width="7" opacity="${$("bot").dataset.op || 1}"/>`;
+  $("bot").innerHTML = b;
+  return 2 * nmax + 1;
+}
+const scenes = [["s1", 0, 5.5], ["s3", 5.5, 22.5], ["s5", 22.5, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.1 || (t > 22.5 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.2);
+  const L = t < 9 ? 2 : Math.exp(lerp(Math.log(2), Math.log(30), ease((t - 9) / 9)));
+  $("bot").dataset.op = t < 15 ? 0 : Math.min(1, (t - 15) / 1.2);
+  const n = draw(L);
+  $("h3").innerHTML = t < 9 ? "Επαναλαμβάνουμε τον παλμό με περίοδο 2<span class='m'>L</span>. Κάτω: οι συντελεστές της σειράς Fourier."
+    : t < 15 ? "Μεγαλώνουμε το <span class='m'>L</span>: οι συχνότητες π<span class='m'>n</span>/<span class='m'>L</span> <span class='hl'>πυκνώνουν</span>."
+    : "Στο όριο γεμίζουν μια συνεχή καμπύλη: <span style='white-space:nowrap'>2 sin ω / ω</span>.";
+  $("tb").innerHTML = `<span class='m'>L</span> = ${L.toFixed(1).replace(".", ",")} &nbsp;·&nbsp; ${n} συχνότητες στο παράθυρο`;
+  $("r1").style.opacity = fadeIn(t, 23.8);
+};
+render(0);
+</script>
+</body></html>
