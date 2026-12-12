@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:300px">Ένα ολοκλήρωμα πάνω σε κλειστή καμπύλη;</div>
+  <div class="big hl" id="q1" style="top:720px">Αρκεί να μετρήσεις τι έχει μέσα.</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" id="h2" style="top:230px">&nbsp;</div>
+  <svg id="pz" width="1080" height="720" style="position:absolute;left:0;top:490px;overflow:hidden"></svg>
+  <div class="big" id="val" style="top:1250px;font-size:78px;white-space:nowrap">&nbsp;</div>
+</div>
+<div class="scene" id="s3">
+  <div class="big" style="top:330px;font-size:100px;white-space:nowrap">∮ <span class="m">f</span> d<span class="m">z</span> = 2π<span class="m">i</span> Σ Res</div>
+  <div class="mid" id="r1" style="top:560px">Μετράνε <b>μόνο</b> τα ολοκληρωτικά υπόλοιπα <span class="hl">μέσα</span> στην καμπύλη.</div>
+  <div class="mid" id="r2" style="top:860px">Και κάθε υπόλοιπο είναι ένας μόνο συντελεστής: ο <span class="m">a</span><sub>−1</sub> της σειράς Laurent.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Το θεώρημα των ολοκληρωτικών υπολοίπων, με διαδραστικό:");
+// τρεις πόλοι με ολοκληρωτικά υπόλοιπα 1, −2, 3· ένας κύκλος με κέντρο 0 που μεγαλώνει
+const P = plane($("pz"), 540, 360, 150, 3.5, 2.35, false);
+const poles = [{z: [-0.6, 0.5], r: 1}, {z: [0.9, -1.1], r: -2}, {z: [1.9, 0.6], r: 3}];
+const disc = svgEl($("pz"), "circle", {cx: 540, cy: 360, fill: "#f28e2b", "fill-opacity": 0.12, stroke: "#f28e2b", "stroke-width": 8});
+const marks = poles.map(p => {
+  const g = svgEl($("pz"), "g", {});
+  const X = P.X(p.z[0]), Y = P.Y(p.z[1]);
+  g.innerHTML = `<path d="M${X - 20},${Y - 20}L${X + 20},${Y + 20}M${X - 20},${Y + 20}L${X + 20},${Y - 20}" stroke-width="9"/>
+    <text x="${X + 28}" y="${Y - 22}" font-size="40" font-weight="800">Res = ${p.r < 0 ? "−" + Math.abs(p.r) : p.r}</text>`;
+  return g;
+});
+function frame(R) {
+  disc.setAttribute("r", 150 * R);
+  const inside = poles.map(p => Math.hypot(...p.z) < R);
+  marks.forEach((g, k) => { const c = inside[k] ? "#c62828" : "#a8a3bd"; g.querySelector("path").setAttribute("stroke", c); g.querySelector("text").setAttribute("fill", c); });
+  const rs = poles.filter((p, k) => inside[k]).map(p => p.r), s = rs.reduce((a, b) => a + b, 0);
+  const terms = rs.length ? rs.map((r, k) => (k ? (r < 0 ? " − " : " + ") : (r < 0 ? "−" : "")) + Math.abs(r)).join("") : "0";
+  const tot = 2 * s;
+  $("val").innerHTML = `∮ = 2π<span class="m">i</span> (${terms})` + (rs.length > 1 ? ` = <span class="hl">${tot < 0 ? "−" : ""}${Math.abs(tot) === 1 ? "" : Math.abs(tot)}π<span class="m">i</span></span>` : "");
+}
+// ακτίνα με τον χρόνο: σκαλοπάτια που περνούν έναν πόλο τη φορά
+function R(t) {
+  const steps = [[6, 7.2, 0.35, 0.35], [7.2, 9, 0.35, 1.05], [11, 12.8, 1.05, 1.65], [14.8, 16.6, 1.65, 2.25]];
+  let r = 0.35; for (const [a, b, r0, r1] of steps) if (t >= a) r = lerp(r0, r1, ease((t - a) / (b - a)));
+  return r;
+}
+const scenes = [["s1", 0, 5.5], ["s2", 5.5, 22.5], ["s3", 22.5, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.1 || (t > 22.5 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.2);
+  frame(R(t));
+  $("h2").innerHTML = t < 7.5 ? "Κανένας πόλος μέσα στον κύκλο: το ολοκλήρωμα είναι 0."
+    : t < 17 ? "Ο κύκλος μεγαλώνει. Κάθε πόλος που μπαίνει προσθέτει το ολοκληρωτικό υπόλοιπό του."
+    : "Και οι τρεις πόλοι μέσα: προσθέτουμε τα τρία υπόλοιπα.";
+  $("r1").style.opacity = fadeIn(t, 23.2); $("r2").style.opacity = fadeIn(t, 24.6);
+};
+render(0);
+</script>
+</body></html>

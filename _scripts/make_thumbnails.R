@@ -316,6 +316,20 @@ thumbs[["laurent-singularities"]] <- function() {
   panel(function(z) exp(1 / z), 0.35, 2.85)
 }
 
+thumbs[["residue-theorem"]] <- function() {
+  # καμπύλη γύρω από τρεις πόλους, με μικρό κύκλο γύρω από τον καθένα· ένας πόλος έξω (γκρι)
+  plot.new(); plot.window(c(-4.3, 4.3), c(-2.85, 2.85), asp = 1)
+  t <- seq(0, 2 * pi, length.out = 400)
+  b <- -0.4 + 0.1i + (2.6 + 0.3 * cos(3 * t + 0.5) + 0.15 * sin(2 * t)) * exp(1i * t) * complex(real = 1, imaginary = 0) * (1 + 0i)
+  b <- complex(real = Re(b) * 1.15, imaginary = Im(b) * 0.85)
+  polygon(Re(b), Im(b), col = a(col["orange"], 0.10), border = NA)
+  lines(Re(b), Im(b), col = col["orange"], lwd = 6)
+  for (k in c(60, 260)) arrows(Re(b[k]), Im(b[k]), Re(b[k + 6]), Im(b[k + 6]), col = col["orange"], lwd = 6, length = 0.18)
+  xx <- function(z, cl) { segments(Re(z) - 0.2, Im(z) - 0.2, Re(z) + 0.2, Im(z) + 0.2, col = cl, lwd = 7); segments(Re(z) - 0.2, Im(z) + 0.2, Re(z) + 0.2, Im(z) - 0.2, col = cl, lwd = 7) }
+  for (p in c(-1.7 + 0.6i, 0.3 - 0.8i, 0.9 + 1i)) { circ(p, 0.5, col = col["red"], lwd = 4); xx(p, col["red"]) }
+  xx(3.6 - 1.9i, a(ink, 0.45))
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))

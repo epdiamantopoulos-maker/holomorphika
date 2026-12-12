@@ -1,0 +1,356 @@
+---
+title: "The residue theorem"
+description: "Of all the Laurent coefficients only one survives integration: a₋₁, the residue. How to compute it without series for each kind of singularity, the theorem ∮ f dz = 2πi Σ Res, worked examples, and an interactive where you move a circle among poles."
+date: 2027-03-09
+image: thumbnail.png
+categories: [Residues, Singularities, R, Interactive]
+keywords: [residue, residue theorem, Cauchy residue theorem, pole, order of a pole, multiplicity of a zero, Res(f, z0), evaluating contour integrals]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+```
+
+In the [previous post](../laurent-singularities/index.qmd) we saw that around an isolated singularity $f$ can be written as a Laurent series $\sum_{n \in \mathbb{Z}} a_n (z - z_0)^n$. If we integrate this series over a small circle around $z_0$, something remarkable happens: every term vanishes except one. That term, the **residue**, is the basis of the most powerful method for evaluating integrals in complex analysis.
+
+## The residue
+
+From the [formula for the Laurent coefficients](../laurent-singularities/index.qmd#laurents-theorem), for $n = -1$:
+
+$$
+a_{-1} = \frac{1}{2\pi i} \oint_\gamma f(z)\,dz ,
+$$
+
+where $\gamma$ is a positively oriented circle $|z - z_0| = r$ inside the punctured disc.
+
+> **Definition.** The coefficient $a_{-1}$ of the term $\dfrac{1}{z - z_0}$ in the Laurent expansion is called the **residue** of $f$ at $z_0$ and is written $\operatorname{Res}(f, z_0)$:
+> $$
+> \operatorname{Res}(f, z_0) = a_{-1} = \frac{1}{2\pi i} \oint_\gamma f(z)\,dz .
+> $$
+
+**Why "residue".** If we integrate the Laurent series term by term,
+
+$$
+\frac{1}{2\pi i} \oint_\gamma f(z)\,dz = \sum_{n=-\infty}^{\infty} a_n \cdot \frac{1}{2\pi i} \oint_\gamma (z - z_0)^n\,dz = a_{-1} ,
+$$
+
+because $\oint_\gamma (z - z_0)^n\,dz = 0$ for every $n \neq -1$, while for $n = -1$ it is $2\pi i$. The coefficient $a_{-1}$ is literally what **remains** after integration.
+
+## Computing residues without series
+
+The Laurent expansion is often laborious, and the integral even more so. Fortunately, for most singularities there are shortcuts.
+
+**Removable singularity.** There is no principal part, so $\operatorname{Res}(f, z_0) = 0$.
+
+**Pole of order $m$.**
+
+> **Theorem.** If $z_0$ is a pole of order $m$ of $f$, then
+> $$
+> \operatorname{Res}(f, z_0) = \frac{1}{(m - 1)!} \lim_{z \to z_0} \frac{d^{m-1}}{dz^{m-1}} \Big[ (z - z_0)^m f(z) \Big] .
+> $$
+
+*Proof.* The function
+
+$$
+\begin{aligned}
+g(z) &= (z - z_0)^m f(z) \\
+&= a_{-m} + a_{-m+1}(z - z_0) + \cdots + a_{-1}(z - z_0)^{m-1} + \cdots
+\end{aligned}
+$$
+
+has a removable singularity at $z_0$, so this is its Taylor series. The coefficient $a_{-1}$ is the coefficient of $(z - z_0)^{m-1}$, that is, $g^{(m-1)}(z_0)/(m - 1)!$. $\blacksquare$
+
+The most common special cases:
+
+$$
+\begin{aligned}
+m = 1: &\quad \operatorname{Res}(f, z_0) = \lim_{z \to z_0} (z - z_0) f(z) , \\
+m = 2: &\quad \operatorname{Res}(f, z_0) = \lim_{z \to z_0} \frac{d}{dz}\Big[ (z - z_0)^2 f(z) \Big] , \\
+m = 3: &\quad \operatorname{Res}(f, z_0) = \frac12 \lim_{z \to z_0} \frac{d^2}{dz^2}\Big[ (z - z_0)^3 f(z) \Big] .
+\end{aligned}
+$$
+
+For $m = 1$ the limit is the same one we compute to recognise a simple pole. So if $\lim_{z \to z_0} (z - z_0) f(z) = \lambda \neq 0$, then $z_0$ is a simple pole **and** $\operatorname{Res}(f, z_0) = \lambda$ at the same time.
+
+**Essential singularity.** There is no shortcut: we find $a_{-1}$ from the Laurent expansion. For example, $e^{1/z} = 1 + \frac1z + \frac{1}{2z^2} + \cdots$, so $\operatorname{Res}(e^{1/z}, 0) = 1$.
+
+## Three useful tools
+
+1. **Linearity.** Laurent series add term by term, so
+$$
+\operatorname{Res}(f + g, z_0) = \operatorname{Res}(f, z_0) + \operatorname{Res}(g, z_0) .
+$$
+2. **Multiplying by a holomorphic function.** If $f$ has a simple pole at $z_0$ and $g$ is holomorphic around $z_0$, then
+$$
+\operatorname{Res}(f g, z_0) = \lim_{z \to z_0} (z - z_0) f(z) g(z) = g(z_0) \operatorname{Res}(f, z_0) .
+$$
+If $g(z_0) = 0$, then $z_0$ is a removable singularity of $fg$ and the formula correctly gives $0$.
+3. **Quotients.** $z_0$ is a **zero of multiplicity $m$** of $h$ if
+$$
+h(z_0) = h'(z_0) = \dots = h^{(m-1)}(z_0) = 0 , \qquad h^{(m)}(z_0) \neq 0 .
+$$
+If $f = g/h$, with $g(z_0) \neq 0$ and $z_0$ a zero of multiplicity $m$ of $h$, then $z_0$ is a pole of order $m$ of $f$. In particular, a simple zero ($h(z_0) = 0$, $h'(z_0) \neq 0$) gives a simple pole, and
+$$
+\operatorname{Res}\!\left( \frac{g}{h}, z_0 \right) = \lim_{z \to z_0} \frac{g(z)}{\frac{h(z) - h(z_0)}{z - z_0}} = \frac{g(z_0)}{h'(z_0)} .
+$$
+
+**Example.** The residue of $\tan z = \frac{\sin z}{\cos z}$ at $\pi/2$. The numerator does not vanish, $\sin\frac{\pi}{2} = 1$, while $\cos\frac{\pi}{2} = 0$ and $(\cos z)' = -\sin\frac{\pi}{2} = -1 \neq 0$. So $\pi/2$ is a simple pole and
+
+$$
+\operatorname{Res}\!\left(\tan z, \tfrac{\pi}{2}\right) = \frac{\sin(\pi/2)}{-\sin(\pi/2)} = -1 .
+$$
+
+**Example with a pole of order 2.** The function $f(z) = \dfrac{z^{10}}{(z - 1)^2 (z + 2)}$ has a simple pole at $-2$ and a pole of order $2$ at $1$:
+
+$$
+\begin{aligned}
+\operatorname{Res}(f, -2) &= \lim_{z \to -2} \frac{z^{10}}{(z - 1)^2} = \frac{1024}{9} , \\
+\operatorname{Res}(f, 1) &= \lim_{z \to 1} \frac{d}{dz} \frac{z^{10}}{z + 2} = \lim_{z \to 1} \frac{10 z^9 (z + 2) - z^{10}}{(z + 2)^2} = \frac{29}{9} .
+\end{aligned}
+$$
+
+## The theorem
+
+Since $\oint_\gamma f\,dz = 2\pi i\,\operatorname{Res}(f, z_0)$ for a circle around one singularity, what happens when a curve encloses several?
+
+> **Residue theorem.** Let $U$ be open, $z_1, \dots, z_n \in U$ and $f$ holomorphic on $U \setminus \{z_1, \dots, z_n\}$. If $\gamma$ is a simple closed positively oriented curve which, together with its interior, lies in $U$ and encloses $z_1, \dots, z_n$, then
+> $$
+> \oint_\gamma f(z)\,dz = 2\pi i \sum_{k=1}^{n} \operatorname{Res}(f, z_k) .
+> $$
+
+*Idea of the proof.* Around each $z_k$ take a small circle $C_k$. Joining $\gamma$ to the circles with suitable "cuts" gives a closed curve inside which $f$ is holomorphic. The integrals along the cuts cancel, as in [deforming contours](../cauchy-theorem/index.qmd#deforming-contours), and Cauchy's theorem leaves
+
+$$
+\oint_\gamma f\,dz = \sum_k \oint_{C_k} f\,dz = 2\pi i \sum_k \operatorname{Res}(f, z_k) . \qquad \blacksquare
+$$
+
+The theorem generalises everything before it. If $\gamma$ encloses no singularities, it gives $0$, which is Cauchy's theorem. If it encloses one point where $f(z) = g(z)/(z - \alpha)$, it gives $2\pi i\,g(\alpha)$, which is Cauchy's integral formula.
+
+**The method in three steps:**
+
+1. find the singularities of $f$ and keep those **inside** the curve,
+2. compute the residue at each one,
+3. add them up and multiply by $2\pi i$.
+
+**Example 1.** $\displaystyle\oint_{|z|=2} \frac{dz}{1 + z^2}$. The simple poles $\pm i$ are both inside the circle, with
+
+$$
+\operatorname{Res}\!\left(\frac{1}{1 + z^2}, i\right) = \lim_{z \to i} \frac{1}{z + i} = \frac{1}{2i} , \qquad \operatorname{Res}\!\left(\frac{1}{1 + z^2}, -i\right) = -\frac{1}{2i} ,
+$$
+
+so $\oint = 2\pi i \left(\frac{1}{2i} - \frac{1}{2i}\right) = 0$.
+
+**Example 2.** $\displaystyle\oint_{|z|=3/2} \frac{z^{10}}{(z - 1)^2 (z + 2)}\,dz$. Only $1$ is inside the circle, so $\oint = 2\pi i \cdot \frac{29}{9} = \frac{58\pi i}{9}$. On the circle $|z| = 3$ both points are inside, and $\oint = 2\pi i \left(\frac{29}{9} + \frac{1024}{9}\right) = 2\pi i \cdot 117 = 234\pi i$.
+
+**Example 3.** $\displaystyle\oint_{|z|=2} \frac{e^z}{z(z - 1)}\,dz$. Simple poles at $0$ and $1$, with $\operatorname{Res}(f, 0) = \frac{e^0}{0 - 1} = -1$ and $\operatorname{Res}(f, 1) = \frac{e^1}{1} = e$. So $\oint = 2\pi i\,(e - 1)$.
+
+## Try it: move the circle among the poles
+
+Choose a function. Each singularity is marked with a red ×, with its residue written next to it. Move the circle, also by clicking on the plane, or change its radius. The table compares $2\pi i \sum \operatorname{Res}$ over the singularities inside with the integral $\oint f\,dz$ computed numerically on the circle.
+
+Look at $\frac{1}{z \sin z}$: at $0$ it has a pole of order $2$, but residue $0$. A circle around $0$ alone gives integral $0$, even though the function blows up there.
+
+::: {.ix-panel}
+::: {.ix-title}
+Residues and the theorem ∮ f dz = 2πi Σ Res
+:::
+
+```{ojs}
+//| echo: false
+viewof f23 = Inputs.select(Object.keys(funcs23), {label: "f(z)", value: "z¹⁰/((z − 1)²(z + 2))"})
+viewof c23 = Inputs.form({re: Inputs.range([-3, 3], {step: 0.05, value: 0, label: "Re of centre"}), im: Inputs.range([-3, 3], {step: 0.05, value: 0, label: "Im of centre"})})
+viewof r23 = Inputs.range([0.2, 3.5], {step: 0.05, value: 1.5, label: "radius"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = funcs23[f23], c = C(c23.re, c23.im), r = r23;
+  const on = F.poles.some(p => Math.abs(cabs(csub(p.z, c)) - r) < 1e-9);
+  const ins = F.poles.filter(p => cabs(csub(p.z, c)) < r - 1e-9);
+  const S = ins.reduce((s, p) => cadd(s, p.res), C(0, 0)), T = cmul(C(0, 2 * Math.PI), S);
+  // ∮ f dz with the trapezoidal rule on the circle (shifted points)
+  let I = C(0, 0); const N = 6000;
+  if (!on) for (let k = 0; k < N; k++) { const e = cpolar(r, 2 * Math.PI * (k + 0.5) / N); I = cadd(I, cmul(F.f(cadd(c, e)), cmul(C(0, 2 * Math.PI / N), e))); }
+  // drawing on [−4, 4]²
+  const S0 = 340, L = 4, k = S0 / (2 * L), X = z => S0 / 2 + k * z.re, Y = z => S0 / 2 - k * z.im;
+  const g = d3.create("svg").attr("viewBox", `0 0 ${S0} ${S0}`).style("width", "100%").style("max-width", S0 + "px").style("cursor", "crosshair");
+  for (let j = -L; j <= L; j++) {
+    g.append("line").attr("x1", X(C(j, 0))).attr("x2", X(C(j, 0))).attr("y1", 0).attr("y2", S0).attr("stroke", j === 0 ? "#999" : "#eee");
+    g.append("line").attr("y1", Y(C(0, j))).attr("y2", Y(C(0, j))).attr("x1", 0).attr("x2", S0).attr("stroke", j === 0 ? "#999" : "#eee");
+  }
+  g.append("circle").attr("cx", X(c)).attr("cy", Y(c)).attr("r", k * r).attr("fill", "#f28e2b").attr("fill-opacity", 0.1).attr("stroke", "#f28e2b").attr("stroke-width", 3);
+  [0.125, 0.625].forEach(s => { const t = 2 * Math.PI * s, p = cadd(c, cpolar(r, t)), ang = -(t * 180 / Math.PI + 90);
+    g.append("path").attr("d", "M-7,-6L7,0L-7,6Z").attr("fill", "#f28e2b").attr("transform", `translate(${X(p)},${Y(p)}) rotate(${ang})`); });
+  F.poles.forEach(p => {
+    const inside = cabs(csub(p.z, c)) < r - 1e-9, col = inside ? "#c62828" : "#999";
+    g.append("path").attr("d", `M${X(p.z) - 6},${Y(p.z) - 6}L${X(p.z) + 6},${Y(p.z) + 6}M${X(p.z) - 6},${Y(p.z) + 6}L${X(p.z) + 6},${Y(p.z) - 6}`).attr("stroke", col).attr("stroke-width", 3);
+    g.append("text").attr("x", X(p.z) + 8).attr("y", Y(p.z) - 8).attr("font-size", 11).attr("fill", col).text(p.lab);
+  });
+  g.on("click", ev => { const [px, py] = d3.pointer(ev), sn = v => Math.max(-3, Math.min(3, Math.round(v * 20) / 20));
+    viewof c23.value = {re: sn((px - S0 / 2) / k), im: sn((S0 / 2 - py) / k)}; viewof c23.dispatchEvent(new Event("input", {bubbles: true})); });
+  const cl = z => C(Math.abs(z.re) < 5e-7 ? 0 : z.re, Math.abs(z.im) < 5e-7 ? 0 : z.im);
+  const why = on ? "The circle passes through a singularity: the integral is undefined. Move it a little."
+    : ins.length === 0 ? "No singularity inside the circle: the theorem gives 0, as does Cauchy's theorem."
+    : `Inside the circle: ${ins.map(p => p.name).join(", ")}. The numerical integral agrees with 2πi Σ Res.`;
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = why;
+  return html`<div class="ix-row"><div style="flex:0 1 340px">${g.node()}</div></div>
+    <table class="ix-tbl">
+      <tr><td>Σ Res (singularities inside)</td><td>${on ? "—" : cfmt(cl(S), 4)}</td></tr>
+      <tr><td>2πi Σ Res</td><td><b>${on ? "—" : cfmt(cl(T), 4)}</b></td></tr>
+      <tr><td>∮ f(z) dz numerically</td><td><b>${on ? "—" : cfmt(cl(I), 4)}</b></td></tr></table>${note}`;
+}
+```
+:::
+
+## Checking in R
+
+The residue is by definition $\frac{1}{2\pi i}\oint f\,dz$ over a small circle. This gives a simple numerical check of all the formulas:
+
+```{r}
+#| label: residues
+# Res(f, z0) = (1/2πi) ∮ f dz over a circle of radius r around z0
+res <- function(f, z0, r = 0.01, M = 4000) {
+  t <- 2 * pi * (seq_len(M) - 0.5) / M
+  z <- z0 + r * exp(1i * t)
+  sum(f(z) * 1i * r * exp(1i * t)) * 2 * pi / M / (2i * pi)
+}
+f <- function(z) z^10 / ((z - 1)^2 * (z + 2))
+round(c(res(f, 1), 29 / 9, res(f, -2), 1024 / 9), 6)
+round(c(res(tan, pi / 2), res(function(z) exp(1 / z), 0, r = 1)), 6)
+# 1/(z sin z): a pole of order 2 at 0, but residue 0
+round(res(function(z) 1 / (z * sin(z)), 0), 6)
+```
+
+And the theorem itself, for Example 2: the integral over a large circle equals $2\pi i$ times the sum of the residues.
+
+```{r}
+#| label: theorem
+round(c(res(f, 0, r = 3) * 2i * pi, 2i * pi * (29 / 9 + 1024 / 9)), 4)
+```
+
+## Summary
+
+- **Residue:** $\operatorname{Res}(f, z_0) = a_{-1} = \frac{1}{2\pi i}\oint f\,dz$ over a small circle around $z_0$. It is what remains when we integrate the Laurent series.
+- **Computation:**
+  - at a removable singularity it is $0$,
+  - at a pole of order $m$ it is $\frac{1}{(m-1)!}\lim \frac{d^{m-1}}{dz^{m-1}}[(z - z_0)^m f]$,
+  - at a simple pole of $g/h$ it is $g(z_0)/h'(z_0)$,
+  - at an essential singularity it is found from the Laurent series.
+- **Theorem:** $\oint_\gamma f\,dz = 2\pi i \sum \operatorname{Res}(f, z_k)$, over the singularities inside $\gamma$. It contains Cauchy's theorem and Cauchy's integral formula as special cases.
+
+In the next two posts we will use the theorem to evaluate **real** integrals, such as $\int_{-\infty}^{\infty} \frac{dx}{1 + x^4}$ and $\int_0^{2\pi} \frac{d\theta}{2 + \cos\theta}$, which are hard with the methods of real analysis.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz23 = [
+  {q: "What is Res(sin z / z<sup>2</sup>, 0)?",
+   opts: ["0", "1", "−1", "1/2"], ans: 1,
+   why: "sin z / z<sup>2</sup> = 1/z − z/6 + …, so a<sub>−1</sub> = 1."},
+  {q: "What is the residue at a removable singularity?",
+   opts: ["0", "1", "The limit of f", "It is undefined"], ans: 0,
+   why: "There is no principal part, so a<sub>−1</sub> = 0."},
+  {q: "f has a simple pole at 2 with Res(f, 2) = 3 and no other singularity. What is ∮<sub>|z|=5</sub> f(z) dz?",
+   opts: ["3", "6πi", "2πi", "0"], ans: 1,
+   why: "2πi · 3 = 6πi."},
+  {q: "What is Res(e<sup>z</sup>/(z − 1), 1)?",
+   opts: ["1", "e", "2πie", "0"], ans: 1,
+   why: "A simple pole: lim (z − 1) · e<sup>z</sup>/(z − 1) = e<sup>1</sup> = e."},
+  {q: "Which formula gives the residue of g/h at a simple zero z<sub>0</sub> of h, with g(z<sub>0</sub>) ≠ 0?",
+   opts: ["g(z<sub>0</sub>)/h(z<sub>0</sub>)", "g′(z<sub>0</sub>)/h′(z<sub>0</sub>)", "g(z<sub>0</sub>)/h′(z<sub>0</sub>)", "h′(z<sub>0</sub>)/g(z<sub>0</sub>)"], ans: 2,
+   why: "lim (z − z<sub>0</sub>) g/h = g(z<sub>0</sub>) / lim (h(z) − h(z<sub>0</sub>))/(z − z<sub>0</sub>) = g(z<sub>0</sub>)/h′(z<sub>0</sub>)."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz23.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz23.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Find the residue of $f(z) = \dfrac{e^{2z}}{(z - 1)^3}$ at $1$.
+
+**3.** Find the residue of $f(z) = \dfrac{1}{z \sin z}$ at $0$. *Hint:* what is the multiplicity of $0$ as a zero of $z \sin z$?
+
+**4.** Find the residues of $\dfrac{1 - \cos z}{z^3}$ and $\dfrac{z^2}{1 - \cos z}$ at $0$.
+
+**5.** Find the residues of $f(z) = \dfrac{1 + z}{z(2 - z)}$ at its singularities and compute $\oint_{|z|=3} f(z)\,dz$.
+
+**6.** Find the residue of $\dfrac{z}{\sin^2 z}$ at $0$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. A pole of order $3$: $\operatorname{Res} = \frac12 \lim_{z \to 1} \frac{d^2}{dz^2} e^{2z} = \frac12 \cdot 4e^2 = 2e^2$.
+3. $z \sin z = z^2 - \frac{z^4}{6} + \cdots$, so $0$ is a zero of multiplicity $2$ and a pole of order $2$ of $f$. By the formula, $\operatorname{Res} = \lim_{z \to 0} \frac{d}{dz} \frac{z}{\sin z} = 0$, because $z/\sin z$ is even and its derivative vanishes at $0$. The same can be seen from the series $\frac{1}{z \sin z} = \frac{1}{z^2} + \frac16 + \cdots$, which has no $1/z$ term.
+4. $\frac{1 - \cos z}{z^3} = \frac{1}{2z} - \frac{z}{24} + \cdots$, so $\operatorname{Res} = \frac12$. The function $\frac{z^2}{1 - \cos z}$ has a removable singularity, since $\lim_{z \to 0} \frac{z^2}{1 - \cos z} = 2$, so $\operatorname{Res} = 0$.
+5. Simple poles at $0$ and $2$, with $\operatorname{Res}(f, 0) = \frac{1 + 0}{2 - 0} = \frac12$ and $\operatorname{Res}(f, 2) = \lim_{z \to 2} (z - 2)\frac{1 + z}{z(2 - z)} = -\frac32$. The circle $|z| = 3$ encloses both, so $\oint = 2\pi i \left(\frac12 - \frac32\right) = -2\pi i$.
+6. $\sin^2 z = z^2 - \frac{z^4}{3} + \cdots$, so $\frac{z}{\sin^2 z} = \frac1z \left(1 - \frac{z^2}{3} + \cdots\right)^{-1} = \frac1z + \frac{z}{3} + \cdots$: a simple pole with $\operatorname{Res} = 1$.
+:::
+
+---
+
+**Next post:** *Real integrals with complex tools, part 1.*
+
+```{ojs}
+//| echo: false
+// functions of the interactive with their singularities and residues
+funcs23 = {
+  const sin = z => C(Math.sin(z.re) * Math.cosh(z.im), Math.cos(z.re) * Math.sinh(z.im));
+  const cos = z => C(Math.cos(z.re) * Math.cosh(z.im), -Math.sin(z.re) * Math.sinh(z.im));
+  const exp = z => cpolar(Math.exp(z.re), z.im), inv = z => cdiv(C(1, 0), z);
+  const pw = (z, n) => { let p = C(1, 0); for (let j = 0; j < n; j++) p = cmul(p, z); return p; };
+  const P = (z, res, name) => ({z, res, name, lab: "Res = " + cfmt(res, 3)});
+  const pi = Math.PI;
+  return {
+    "z¹⁰/((z − 1)²(z + 2))": {f: z => cdiv(pw(z, 10), cmul(pw(csub(z, C(1, 0)), 2), cadd(z, C(2, 0)))),
+      poles: [P(C(1, 0), C(29 / 9, 0), "1 (order 2)"), P(C(-2, 0), C(1024 / 9, 0), "−2 (simple)")]},
+    "1/(1 + z²)": {f: z => inv(cadd(C(1, 0), cmul(z, z))), poles: [P(C(0, 1), C(0, -0.5), "i"), P(C(0, -1), C(0, 0.5), "−i")]},
+    "eᶻ/(z(z − 1))": {f: z => cdiv(exp(z), cmul(z, csub(z, C(1, 0)))), poles: [P(C(0, 0), C(-1, 0), "0"), P(C(1, 0), C(Math.E, 0), "1")]},
+    "(1 + z)/(z(2 − z))": {f: z => cdiv(cadd(C(1, 0), z), cmul(z, csub(C(2, 0), z))), poles: [P(C(0, 0), C(0.5, 0), "0"), P(C(2, 0), C(-1.5, 0), "2")]},
+    "tan z": {f: z => cdiv(sin(z), cos(z)), poles: [P(C(pi / 2, 0), C(-1, 0), "π/2"), P(C(-pi / 2, 0), C(-1, 0), "−π/2")]},
+    "1/(z sin z)": {f: z => inv(cmul(z, sin(z))), poles: [P(C(0, 0), C(0, 0), "0 (order 2)"), P(C(pi, 0), C(-1 / pi, 0), "π"), P(C(-pi, 0), C(1 / pi, 0), "−π")]}
+  };
+}
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
