@@ -1,0 +1,271 @@
+---
+title: "Συνέλιξη και διαφορικές εξισώσεις με Fourier"
+description: "Ο μετασχηματισμός Fourier μετατρέπει τη συνέλιξη σε γινόμενο και την παράγωγο σε πολλαπλασιασμό με iω. Έτσι υπολογίζουμε τον μετασχηματισμό της καμπάνας του Gauss, λύνουμε διαφορικές εξισώσεις και βρίσκουμε τη λύση της εξίσωσης θερμότητας. Με διαδραστικό όπου η θερμότητα «σβήνει» τις υψηλές συχνότητες."
+date: 2027-03-30
+image: thumbnail.png
+categories: [Fourier, R, Διαδραστικό]
+keywords: [συνέλιξη, convolution, θεώρημα συνέλιξης, μετασχηματισμός Fourier παραγώγου, καμπάνα Gauss, συνάρτηση δέλτα Dirac, εξίσωση θερμότητας, θερμικός πυρήνας, διαφορικές εξισώσεις με Fourier, ολοκληρωτικές εξισώσεις]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+```
+
+Στο [προηγούμενο άρθρο](../fourier-transform/index.qmd) ορίσαμε τον μετασχηματισμό Fourier. Η πραγματική του δύναμη φαίνεται σε δύο ιδιότητες: μετατρέπει τη **συνέλιξη** σε απλό γινόμενο, και την **παράγωγο** σε πολλαπλασιασμό με $i\omega$. Μια διαφορική εξίσωση γίνεται έτσι αλγεβρική. Τη λύνουμε στον «χώρο των συχνοτήτων» και γυρίζουμε πίσω με τον αντίστροφο μετασχηματισμό.
+
+## Συνέλιξη
+
+> **Ορισμός.** Η **συνέλιξη** (convolution) δύο συναρτήσεων $f, g$ είναι η
+> $$
+> (f * g)(x) = \int_{-\infty}^{\infty} f(x - y)g(y)\,dy .
+> $$
+
+Η συνέλιξη δεν υπάρχει πάντα· υπάρχει, για παράδειγμα, όταν $f, g \in L^2(\mathbb{R})$. Όταν υπάρχει, είναι αντιμεταθετική ($f * g = g * f$), προσεταιριστική και επιμεριστική ως προς την πρόσθεση. Διαισθητικά, η $f * g$ είναι ένας «κινητός μέσος όρος»: σε κάθε $x$, η $g$ ζυγίζει τις τιμές της $f$ γύρω από το $x$.
+
+> **Θεώρημα συνέλιξης.** Αν οι $f, g$ έχουν μετασχηματισμό Fourier, τότε
+> $$
+> \widehat{f * g}(\omega) = \hat f(\omega)\,\hat g(\omega) .
+> $$
+
+*Απόδειξη.* Γράφουμε $e^{-i\omega x} = e^{-i\omega(x - y)}e^{-i\omega y}$ και αλλάζουμε τη σειρά ολοκλήρωσης:
+
+$$
+\widehat{f * g}(\omega) = \int\!\!\int e^{-i\omega(x - y)}f(x - y)\,e^{-i\omega y}g(y)\,dy\,dx = \int e^{-i\omega u}f(u)\,du \int e^{-i\omega y}g(y)\,dy . \qquad \blacksquare
+$$
+
+Ανάλογα αποδεικνύεται ότι $\widehat{f \cdot g} = \frac{1}{2\pi}\,\hat f * \hat g$.
+
+**Παράδειγμα.** Έστω $g(x) = 1$ για $|x| < 1$ και $0$ αλλιώς. Η $g * g$ είναι ο τριγωνικός παλμός $f(x) = 2 - |x|$ για $|x| < 2$ (και $0$ αλλιώς), γιατί $(g * g)(x)$ είναι το μήκος της επικάλυψης των διαστημάτων $(-1, 1)$ και $(x - 1, x + 1)$. Χωρίς κανέναν υπολογισμό ολοκληρώματος, το θεώρημα δίνει
+
+$$
+\hat f(\omega) = \hat g(\omega)^2 = \frac{4\sin^2\omega}{\omega^2} .
+$$
+
+## Παράγωγοι
+
+Αν η $f$ είναι παραγωγίσιμη και $f' \in L^1(\mathbb{R})$, ολοκλήρωση κατά παράγοντες δίνει, αφού $f(x) \to 0$ στο $\pm\infty$,
+
+$$
+\widehat{f'}(\omega) = \Big[ e^{-i\omega x}f(x) \Big]_{-\infty}^{\infty} + i\omega\int e^{-i\omega x}f(x)\,dx = i\omega\,\hat f(\omega) .
+$$
+
+Επαγωγικά $\widehat{f''} = (i\omega)^2\hat f = -\omega^2\hat f$. Αντίστροφα, αν η $xf(x)$ είναι ολοκληρώσιμη, παραγωγίζοντας μέσα στο ολοκλήρωμα βρίσκουμε $\widehat{xf}(\omega) = i\,\frac{d}{d\omega}\hat f(\omega)$.
+
+**Η καμπάνα του Gauss.** Για $f(x) = \frac{1}{\sqrt{2\pi}}e^{-x^2/2}$ ισχύει $f'(x) = -xf(x)$. Παίρνοντας μετασχηματισμό στα δύο μέλη:
+
+$$
+i\omega\,\hat f(\omega) = -i\,\frac{d}{d\omega}\hat f(\omega) \quad\Longrightarrow\quad \frac{\hat f'(\omega)}{\hat f(\omega)} = -\omega \quad\Longrightarrow\quad \hat f(\omega) = Ce^{-\omega^2/2} .
+$$
+
+Η σταθερά είναι $C = \hat f(0) = \int f(x)\,dx = 1$. Άρα $\hat f(\omega) = e^{-\omega^2/2}$: η καμπάνα του Gauss είναι, μέχρι σταθερά, ο εαυτός της. Γενικότερα, η κανονική πυκνότητα με τυπική απόκλιση $\sigma$ έχει $\hat f(\omega) = e^{-\sigma^2\omega^2/2}$: μια στενή καμπάνα έχει πλατύ φάσμα.
+
+## Η συνάρτηση δέλτα
+
+Η «συνάρτηση» δέλτα του Dirac $\delta(x)$ μηδενίζεται για $x \neq 0$ και έχει $\int \delta(x)\,dx = 1$. Δεν είναι συνάρτηση με τη συνήθη έννοια, αλλά όριο των παλμών $\delta_\varepsilon(x) = \frac{1}{2\varepsilon}$ για $|x| \le \varepsilon$ (και $0$ αλλιώς) καθώς $\varepsilon \to 0^+$. Η βασική της ιδιότητα είναι
+
+$$
+\int_{-\infty}^{\infty} \delta(x - \alpha)f(x)\,dx = f(\alpha), \qquad\text{άρα}\qquad \hat\delta(\omega) = e^{-i\omega \cdot 0} = 1 .
+$$
+
+Η δ περιέχει όλες τις συχνότητες με το ίδιο βάρος. Επίσης $f * \delta = f$: η δ είναι το «ουδέτερο στοιχείο» της συνέλιξης.
+
+## Η εξίσωση θερμότητας
+
+Μια πολύ λεπτή ράβδος έχει αρχική θερμοκρασία $u(0, x) = u_0(x)$. Η θερμοκρασία $u(t, x)$ ικανοποιεί την **εξίσωση θερμότητας**
+
+$$
+u_t = u_{xx}, \qquad x \in \mathbb{R},\ t > 0 .
+$$
+
+Παίρνουμε μετασχηματισμό Fourier ως προς $x$. Η παράγωγος $u_{xx}$ γίνεται $-\omega^2\hat u$, και για κάθε $\omega$ μένει μια απλή συνήθης διαφορική εξίσωση ως προς $t$:
+
+$$
+\frac{d}{dt}\hat u(t, \omega) = -\omega^2\hat u(t, \omega) \quad\Longrightarrow\quad \hat u(t, \omega) = \hat u_0(\omega)\,e^{-\omega^2 t} .
+$$
+
+Κάθε συχνότητα $\omega$ σβήνει εκθετικά, με ρυθμό $\omega^2$: οι υψηλές συχνότητες, δηλαδή οι απότομες λεπτομέρειες, χάνονται πρώτες. Για $u_0 = \delta$ είναι $\hat u = e^{-\omega^2 t}$, που είναι ο μετασχηματισμός της κανονικής πυκνότητας με $\sigma^2 = 2t$:
+
+$$
+u(t, x) = G_t(x) = \frac{1}{\sqrt{4\pi t}}\,e^{-x^2/(4t)} .
+$$
+
+Αυτός είναι ο **θερμικός πυρήνας**. Για γενική αρχική συνθήκη, το $\hat u = \hat u_0 \cdot \hat G_t$ είναι γινόμενο, άρα από το θεώρημα συνέλιξης
+
+$$
+u(t, \cdot) = G_t * u_0 .
+$$
+
+Η θερμοκρασία τη στιγμή $t$ είναι ένας κινητός μέσος όρος της αρχικής, με βάρη μια καμπάνα του Gauss που πλαταίνει σαν $\sqrt t$.
+
+## Δοκιμάστε το: η θερμότητα σβήνει τις υψηλές συχνότητες
+
+Διαλέξτε μια αρχική θερμοκρασία $u_0$ και αυξήστε τον χρόνο $t$. Το πάνω γράφημα δείχνει την $u_0$ (γκρι) και τη λύση $u(t, \cdot) = G_t * u_0$ (πορτοκαλί), υπολογισμένη ως συνέλιξη. Το κάτω δείχνει τα φάσματα $|\hat u_0(\omega)|$ (γκρι) και $|\hat u(t, \omega)| = |\hat u_0(\omega)|e^{-\omega^2 t}$ (πορτοκαλί).
+
+Στους δύο στενούς παλμούς, δείτε πώς για μικρό $t$ οι γωνίες στρογγυλεύουν (χάνονται οι υψηλές συχνότητες), ενώ για μεγαλύτερο $t$ οι δύο παλμοί ενώνονται σε μία καμπάνα. Το εμβαδόν $\int u\,dx = \hat u(t, 0)$ μένει σταθερό: η θερμότητα δεν χάνεται, απλώς απλώνεται.
+
+::: {.ix-panel}
+::: {.ix-title}
+Εξίσωση θερμότητας: συνέλιξη με τον θερμικό πυρήνα
+:::
+
+```{ojs}
+//| echo: false
+viewof u029 = Inputs.select(Object.keys(init29), {label: "u₀", value: "Δύο στενοί παλμοί"})
+viewof t29 = Inputs.range([0, 2], {step: 0.005, value: 0.02, label: "χρόνος t"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const U = init29[u029], t = t29;
+  // πλέγμα μέσων σημείων στο [−8, 8]· συνέλιξη G_t * u0 με άθροισμα Riemann
+  const A = 8, M = 1600, h = 2 * A / M, xs = Array.from({length: M}, (_, j) => -A + (j + 0.5) * h), u0 = xs.map(U);
+  let u;
+  if (t < 1e-9) u = u0.slice();
+  else { const G = d3.range(-M, M + 1).map(k => Math.exp(-((k * h) ** 2) / (4 * t)) / Math.sqrt(4 * Math.PI * t));
+    u = xs.map((_, i) => { let s = 0; for (let j = 0; j < M; j++) if (u0[j]) s += G[i - j + M] * u0[j]; return s * h; }); }
+  const mass = d3.sum(u) * h, mass0 = d3.sum(u0) * h;
+  // φάσματα
+  const W = 12, ws = d3.range(0, 401).map(k => -W + 2 * W * k / 400);
+  const F0 = ws.map(w => { let re = 0, im = 0; for (let j = 0; j < M; j++) if (u0[j]) { re += u0[j] * Math.cos(w * xs[j]); im -= u0[j] * Math.sin(w * xs[j]); } return Math.hypot(re, im) * h; });
+  const Ft = F0.map((v, k) => v * Math.exp(-(ws[k] ** 2) * t));
+  const Wd = 340, H1 = 160, X = d3.scaleLinear([-5, 5], [8, Wd - 8]), top = Math.max(d3.max(u0), d3.max(u)) * 1.1, Y = d3.scaleLinear([0, top], [H1 - 8, 6]);
+  const keep = xs.map((x, j) => j).filter(j => Math.abs(xs[j]) <= 5);
+  const s1 = d3.create("svg").attr("viewBox", `0 0 ${Wd} ${H1}`).style("width", "100%").style("max-width", "560px");
+  s1.append("line").attr("x1", 0).attr("x2", Wd).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#999");
+  s1.append("path").attr("d", d3.line()(keep.map(j => [X(xs[j]), Y(u0[j])]))).attr("fill", "none").attr("stroke", "#bbb").attr("stroke-width", 2.5);
+  s1.append("path").attr("d", d3.area().x(j => X(xs[j])).y0(Y(0)).y1(j => Y(u[j]))(keep)).attr("fill", "#f28e2b").attr("fill-opacity", 0.15);
+  s1.append("path").attr("d", d3.line()(keep.map(j => [X(xs[j]), Y(u[j])]))).attr("fill", "none").attr("stroke", "#f28e2b").attr("stroke-width", 2.5);
+  const H2 = 130, X2 = d3.scaleLinear([-W, W], [8, Wd - 8]), Y2 = d3.scaleLinear([0, d3.max(F0) * 1.08], [H2 - 18, 6]);
+  const s2 = d3.create("svg").attr("viewBox", `0 0 ${Wd} ${H2}`).style("width", "100%").style("max-width", "560px");
+  s2.append("line").attr("x1", 0).attr("x2", Wd).attr("y1", Y2(0)).attr("y2", Y2(0)).attr("stroke", "#999");
+  s2.append("path").attr("d", d3.line()(ws.map((w, k) => [X2(w), Y2(F0[k])]))).attr("fill", "none").attr("stroke", "#bbb").attr("stroke-width", 2);
+  s2.append("path").attr("d", d3.line()(ws.map((w, k) => [X2(w), Y2(Ft[k])]))).attr("fill", "none").attr("stroke", "#f28e2b").attr("stroke-width", 2.5);
+  [-W, 0, W].forEach(v => s2.append("text").attr("x", X2(v)).attr("y", H2 - 4).attr("text-anchor", v < 0 ? "start" : v > 0 ? "end" : "middle").attr("font-size", 10).text(`ω = ${v < 0 ? "−" : ""}${Math.abs(v)}`));
+  const fm = (v, d = 4) => (Math.abs(v) < 5e-5 ? 0 : v).toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const td = s => { const c = html`<td></td>`; c.innerHTML = s; return c; };
+  const rows = [["πλάτος του πυρήνα G<sub>t</sub>: σ = √(2t)", fm(Math.sqrt(2 * t), 3)],
+    ["μέγιστη θερμοκρασία", fm(d3.max(u))], ["∫ u dx (t) / ∫ u<sub>0</sub> dx", `${fm(mass)} / ${fm(mass0)}`],
+    ["απόσβεση της συχνότητας ω = 5: e<sup>−25t</sup>", fm(Math.exp(-25 * t))]];
+  return html`<div>${s1.node()}</div><div style="font-size:0.85em;color:#666">|û<sub>0</sub>(ω)| (γκρι) και |û(t, ω)| = |û<sub>0</sub>(ω)| e<sup>−ω²t</sup> (πορτοκαλί)</div><div>${s2.node()}</div>
+    <table class="ix-tbl">${rows.map(([p, q]) => html`<tr>${td(p)}${td(q)}</tr>`)}</table>`;
+}
+```
+:::
+
+## Επαλήθευση σε R
+
+Η συνέλιξη $g * g$ του παραδείγματος, αριθμητικά, δίπλα στο $2 - |x|$:
+
+```{r}
+#| label: conv
+g <- function(x) as.numeric(abs(x) < 1)
+gg <- function(x) integrate(function(y) g(x - y) * g(y), -1, 1)$value
+x <- c(-1.5, -0.5, 0, 0.7, 1.9)
+rbind(numeric = sapply(x, gg), formula = 2 - abs(x))
+```
+
+Και ο μετασχηματισμός της καμπάνας του Gauss, δίπλα στο $e^{-\omega^2/2}$:
+
+```{r}
+#| label: gauss
+f <- function(x) exp(-x^2 / 2) / sqrt(2 * pi)
+w <- c(0, 0.5, 1, 2, 3)
+rbind(numeric = sapply(w, function(v) integrate(function(x) f(x) * cos(v * x), -Inf, Inf)$value),
+      formula = exp(-w^2 / 2))
+```
+
+## Σύνοψη
+
+- Συνέλιξη: $(f * g)(x) = \int f(x - y)g(y)\,dy$, και $\widehat{f * g} = \hat f\,\hat g$.
+- Παράγωγος: $\widehat{f'} = i\omega\hat f$, $\widehat{f''} = -\omega^2\hat f$. Μια γραμμική διαφορική εξίσωση με σταθερούς συντελεστές γίνεται αλγεβρική.
+- $\hat\delta = 1$ και $\mathcal F\!\left(\frac{1}{\sqrt{2\pi}}e^{-x^2/2}\right) = e^{-\omega^2/2}$.
+- Εξίσωση θερμότητας: $\hat u = \hat u_0 e^{-\omega^2 t}$, δηλαδή $u = G_t * u_0$ με τον θερμικό πυρήνα $G_t(x) = \frac{1}{\sqrt{4\pi t}}e^{-x^2/(4t)}$.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz29 = [
+  {q: "Ο μετασχηματισμός Fourier της συνέλιξης f * g είναι…",
+   opts: ["f̂ + ĝ", "f̂ · ĝ", "f̂ * ĝ", "f̂ / ĝ"], ans: 1,
+   why: "Είναι το θεώρημα συνέλιξης."},
+  {q: "Πόσο κάνει ο μετασχηματισμός της f''', της τρίτης παραγώγου;",
+   opts: ["−iω<sup>3</sup> f̂", "iω<sup>3</sup> f̂", "−ω<sup>3</sup> f̂", "3iω f̂"], ans: 0,
+   why: "(iω)<sup>3</sup> = i<sup>3</sup>ω<sup>3</sup> = −iω<sup>3</sup>."},
+  {q: "Ποιος είναι ο μετασχηματισμός Fourier της δ;",
+   opts: ["0", "δ", "1", "e<sup>−ω²</sup>"], ans: 2,
+   why: "∫ δ(x) e<sup>−iωx</sup> dx = e<sup>0</sup> = 1: όλες οι συχνότητες με το ίδιο βάρος."},
+  {q: "Στην εξίσωση θερμότητας u<sub>t</sub> = u<sub>xx</sub>, πώς εξελίσσεται η συχνότητα ω;",
+   opts: ["Μένει σταθερή", "Ταλαντώνεται", "Σβήνει σαν e<sup>−ω²t</sup>", "Μεγαλώνει σαν e<sup>ω²t</sup>"], ans: 2,
+   why: "dû/dt = −ω<sup>2</sup> û, άρα û(t, ω) = û<sub>0</sub>(ω) e<sup>−ω²t</sup>."},
+  {q: "Τι μένει σταθερό στην εξίσωση θερμότητας καθώς περνά ο χρόνος;",
+   opts: ["Η μέγιστη θερμοκρασία", "Το ∫ u dx", "Το πλάτος της καμπάνας", "Τίποτα"], ans: 1,
+   why: "∫ u dx = û(t, 0) = û<sub>0</sub>(0) e<sup>0</sup> = û<sub>0</sub>(0)."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup>, <sub> στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz29.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz29.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Δείξτε ότι $\mathcal F(e^{-|x|})(\omega) = \frac{2}{1 + \omega^2}$, και βρείτε μια λύση της $u - u'' = e^{-|x|}$ στο $\mathbb{R}$ που τείνει στο $0$ στο $\pm\infty$.
+
+**3.** Δείξτε ότι για την $f(x) = \frac{1}{\sigma\sqrt{2\pi}}e^{-x^2/(2\sigma^2)}$ είναι $\hat f(\omega) = e^{-\sigma^2\omega^2/2}$. *Υπόδειξη:* ιδιότητα της κλίμακας.
+
+**4.** Βρείτε μια συνεχή $f$ στο $(0, \infty)$ για την οποία $\displaystyle\int_0^{\infty} f(x)\sin(\omega x)\,dx = \frac\pi2(1 - \omega)$ για $0 \le \omega \le 1$ και $0$ για $\omega > 1$. *Υπόδειξη:* για περιττή $g$ είναι $\hat g(\omega) = -2i\int_0^\infty g(x)\sin(\omega x)\,dx$ και $g(x) = \frac{i}{\pi}\int_0^\infty \hat g(\omega)\sin(\omega x)\,d\omega$.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. Η $e^{-|x|}$ είναι άρτια: $2\int_0^\infty e^{-x}\cos(\omega x)\,dx = 2\operatorname{Re}\frac{1}{1 + i\omega} = \frac{2}{1 + \omega^2}$. Παίρνοντας μετασχηματισμό στην εξίσωση, $(1 + \omega^2)\hat u = \frac{2}{1 + \omega^2}$, δηλαδή $\hat u = \frac12\left( \frac{2}{1 + \omega^2} \right)^2$. Από το θεώρημα συνέλιξης, $u = \frac12\, e^{-|x|} * e^{-|x|}$, και ο υπολογισμός της συνέλιξης δίνει
+$$
+u(x) = \frac{(1 + |x|)\,e^{-|x|}}{2} .
+$$
+Επαλήθευση για $x > 0$: $u'' = \frac{(x - 1)e^{-x}}{2}$, άρα $u - u'' = e^{-x}$.
+3. Είναι $f(x) = \frac1\sigma\,g\!\left(\frac x\sigma\right)$ με $g(x) = \frac{1}{\sqrt{2\pi}}e^{-x^2/2}$ και $\hat g(\omega) = e^{-\omega^2/2}$. Από την ιδιότητα της κλίμακας, με $c = 1/\sigma$: $\hat f(\omega) = \frac1\sigma \cdot \sigma\,\hat g(\sigma\omega) = e^{-\sigma^2\omega^2/2}$.
+4. Επεκτείνουμε την $f$ περιττά σε μια $g$. Τότε $\hat g(\omega) = -2i \cdot \frac\pi2(1 - \omega) = -i\pi(1 - \omega)$ για $0 \le \omega \le 1$ και $0$ για $\omega > 1$, οπότε για $x > 0$
+$$
+f(x) = \frac i\pi\int_0^1 \big(-i\pi(1 - \omega)\big)\sin(\omega x)\,d\omega = \int_0^1 (1 - \omega)\sin(\omega x)\,d\omega = \frac{x - \sin x}{x^2} .
+$$
+:::
+
+---
+
+**Επόμενο άρθρο:** *Ο μετασχηματισμός Laplace και οι ιδιότητές του.*
+
+```{ojs}
+//| echo: false
+// αρχικές θερμοκρασίες u0
+init29 = ({
+  "Δύο στενοί παλμοί": x => (Math.abs(x + 1) < 0.25 || Math.abs(x - 1) < 0.25) ? 1 : 0,
+  "Ορθογώνιος παλμός, |x| < 1": x => Math.abs(x) < 1 ? 1 : 0,
+  "Τριγωνικός παλμός 1 − |x|": x => Math.max(0, 1 - Math.abs(x)),
+  "Πριονωτό δόντι": x => x > -2 && x < 2 ? (x + 2) / 4 : 0,
+  "Σχεδόν δ: 1/(2ε) στο |x| < ε, ε = 0,05": x => Math.abs(x) < 0.05 ? 10 : 0
+})
+```

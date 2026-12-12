@@ -394,6 +394,17 @@ thumbs[["fourier-transform"]] <- function() {
   segments(-16, 0, 16, 0, col = a(ink, 0.35), lwd = 2)
 }
 
+thumbs[["fourier-convolution-ode"]] <- function() {
+  # εξίσωση θερμότητας: δύο παλμοί που λειαίνονται και ενώνονται (G_t * u0 για διάφορα t)
+  plot.new(); plot.window(c(-4, 4), c(-0.08, 1.1))
+  x <- seq(-4, 4, length.out = 1200)
+  u <- function(x, t) 0.5 * (pnorm((x + 1.25) / sqrt(2 * t)) - pnorm((x + 0.75) / sqrt(2 * t)) + pnorm((x - 0.75) / sqrt(2 * t)) - pnorm((x - 1.25) / sqrt(2 * t))) * 2
+  segments(-4, 0, 4, 0, col = a(ink, 0.35), lwd = 2)
+  lines(c(-4, -1.25, -1.25, -0.75, -0.75, 0.75, 0.75, 1.25, 1.25, 4), c(0, 0, 1, 1, 0, 0, 1, 1, 0, 0), col = a(ink, 0.3), lwd = 4)
+  ts <- c(0.01, 0.05, 0.15, 0.5); cl <- c(col["blue"], col["teal"], col["green"], col["orange"])
+  for (k in seq_along(ts)) lines(x, u(x, ts[k]), col = cl[k], lwd = 6)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))
