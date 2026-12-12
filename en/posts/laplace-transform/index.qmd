@@ -1,0 +1,282 @@
+---
+title: "The Laplace transform and its properties"
+description: "The Laplace transform F(s) = ∫₀^∞ f(t) e^(−st) dt as a \"damped\" Fourier transform: functions of exponential order, the half-plane of convergence, the table of basic transforms and the properties that turn a differential equation into an algebraic one. With an interactive in the complex s-plane."
+date: 2027-04-01
+image: thumbnail.png
+categories: [Laplace, R, Interactive]
+keywords: [Laplace transform, exponential order, half-plane of convergence, table of Laplace transforms, frequency shift, time delay, Laplace transform of a derivative, convolution, periodic function]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+```
+
+The [Fourier transform](../fourier-transform/index.qmd) solves differential equations, but it needs functions that decay: $f(t) = 1$, $t$ or $e^{t}$ have no Fourier transform. Moreover, in a circuit or a mechanical system time starts at $t = 0$ and the initial conditions matter. The **Laplace transform** handles both: it multiplies $f$ by a damping factor $e^{-\gamma t}$ and integrates only over $[0, \infty)$.
+
+## The definition
+
+> **Definition.** The **Laplace transform** of $f: [0, +\infty) \to \mathbb{R}$ is the function of the complex variable $s = \gamma + i\omega$
+> $$
+> F(s) = \mathcal L(f)(s) = \int_0^{\infty} f(t)e^{-st}\,dt = \lim_{b \to +\infty} \int_0^{b} f(t)e^{-st}\,dt .
+> $$
+
+For complex $f$ we define $\mathcal L(f) = \mathcal L(\operatorname{Re} f) + i\,\mathcal L(\operatorname{Im} f)$.
+
+**Laplace and Fourier.** With $s = \gamma + i\omega$ we have $e^{-st} = e^{-\gamma t}e^{-i\omega t}$, so
+
+$$
+\mathcal L(f)(\gamma + i\omega) = \int_{-\infty}^{\infty} \big[ H(t)f(t)e^{-\gamma t} \big] e^{-i\omega t}\,dt = \hat g(\omega), \qquad g(t) = H(t)f(t)e^{-\gamma t},
+$$
+
+where $H$ is the Heaviside function ($H(t) = 1$ for $t \ge 0$, $0$ otherwise). The Laplace transform is thus the Fourier transform of the "damped" $f$. The factor $e^{-\gamma t}$ lets the integral exist even for functions that are not integrable.
+
+## When it exists
+
+$f$ is said to be of **exponential order** if there are $\alpha \in \mathbb{R}$, $M > 0$ and $c \ge 0$ with $|f(t)| \le Me^{\alpha t}$ for all $t \ge c$. Examples are every bounded function, polynomials, $e^{\lambda t}$, and their products. On the other hand, $e^{t^2}$ is not of exponential order, because $e^{t^2}/e^{\alpha t} \to +\infty$ for every $\alpha$.
+
+> **Existence criterion.** If $f$ is piecewise continuous and of exponential order with $|f(t)| \le Me^{\alpha t}$, then $\mathcal L(f)(s)$ is defined for every $s$ with $\operatorname{Re} s > \alpha$, and $F(s) \to 0$ as $s \to +\infty$.
+
+Indeed, $|e^{-st}| = e^{-\gamma t}$, so the part of the integral from $c$ onwards is bounded by $M\int_c^\infty e^{(\alpha - \gamma)t}\,dt = \frac{Me^{(\alpha - \gamma)c}}{\gamma - \alpha}$ when $\gamma > \alpha$.
+
+So $F$ is defined on a **half-plane** $\operatorname{Re} s > \alpha$ of the complex plane, and there it is a holomorphic function of $s$. In all the examples below $F(s)$ is a rational function, and the half-plane of convergence reaches exactly up to its rightmost pole. From now on, as in the slides, we write the formulas for real $s$.
+
+## The table
+
+From the definition, with integrals that need nothing more than $\int e^{(a - s)t}dt$ and integration by parts:
+
+| $f(t)$ | $F(s) = \mathcal L(f)(s)$ | for |
+|---|---|---|
+| $1$ | $\frac{1}{s}$ | $s > 0$ |
+| $t^n$, $n \in \mathbb{N}$ | $\frac{n!}{s^{n+1}}$ | $s > 0$ |
+| $e^{\alpha t}$ | $\frac{1}{s - \alpha}$ | $s > \alpha$ |
+| $\sin(\alpha t)$ | $\frac{\alpha}{s^2 + \alpha^2}$ | $s > 0$ |
+| $\cos(\alpha t)$ | $\frac{s}{s^2 + \alpha^2}$ | $s > 0$ |
+
+For example, $\int_0^\infty e^{\alpha t}e^{-st}\,dt = \frac{1}{\alpha - s}\Big[ e^{(\alpha - s)t} \Big]_0^\infty = \frac{1}{s - \alpha}$ when $s > \alpha$, while for $s \le \alpha$ the integral diverges. The $\sin$ and $\cos$ entries also follow from this one, with $\alpha \to i\alpha$: $\frac{1}{s - i\alpha} = \frac{s + i\alpha}{s^2 + \alpha^2}$, and the real and imaginary parts give $\mathcal L(\cos\alpha t)$ and $\mathcal L(\sin\alpha t)$.
+
+## Properties
+
+Let $F = \mathcal L(f)$, defined for $s > c$.
+
+1. **Linearity:** $\mathcal L(\alpha f + \beta g) = \alpha\mathcal L(f) + \beta\mathcal L(g)$, on the intersection of the domains.
+2. **Frequency shift:** $\mathcal L\big( e^{\lambda t}f(t) \big)(s) = F(s - \lambda)$, for $s > c + \lambda$.
+3. **Time delay:** if $g(t) = 0$ for $t < \lambda$ and $g(t) = f(t - \lambda)$ for $t \ge \lambda$, with $\lambda > 0$, then $\mathcal L(g)(s) = e^{-\lambda s}F(s)$.
+4. **Scaling:** $\mathcal L\big( f(\lambda t) \big)(s) = \frac1\lambda F\!\left(\frac s\lambda\right)$, for $\lambda > 0$.
+5. **Multiplication by $t^n$:** $\mathcal L\big( t^n f(t) \big)(s) = (-1)^n F^{(n)}(s)$.
+6. **Derivatives:** if the derivatives are of exponential order,
+$$
+\mathcal L(f')(s) = sF(s) - f(0), \qquad \mathcal L(f'')(s) = s^2F(s) - sf(0) - f'(0) .
+$$
+7. **Convolution:** for $f, g$ on $[0, \infty)$ the convolution is $(f * g)(t) = \int_0^t f(t - y)g(y)\,dy$, and $\mathcal L(f * g) = \mathcal L(f)\,\mathcal L(g)$.
+8. **Periodic $f$ with period $T$:** $\displaystyle\mathcal L(f)(s) = \frac{1}{1 - e^{-sT}}\int_0^T f(t)e^{-st}\,dt$.
+
+Property 6 follows by integration by parts:
+
+$$
+\begin{aligned}
+\int_0^\infty f'(t)e^{-st}\,dt &= \big[ f(t)e^{-st} \big]_0^\infty + s\int_0^\infty f(t)e^{-st}\,dt \\
+&= -f(0) + sF(s) .
+\end{aligned}
+$$
+
+Unlike Fourier, the **initial conditions** enter the formula automatically.
+
+**Example.** $y$ satisfies $y' + 2y = e^{-3t}$, $y(0) = 1$. With $Y = \mathcal L(y)$, properties 1 and 6 and the table give
+
+$$
+sY - 1 + 2Y = \frac{1}{s + 3} \quad\Longrightarrow\quad Y(s) = \frac{s + 4}{(s + 2)(s + 3)}, \qquad s > -2 .
+$$
+
+The differential equation has become an algebraic equation for $Y$. How to get back from $Y$ to $y$ is the subject of the next article.
+
+## Try it: where the integral converges
+
+Choose an $f$ and a real $s$, and increase the upper limit $b$ of the integral $\int_0^b f(t)e^{-st}\,dt$. The left plot shows $f(t)e^{-st}$ and the area up to $b$. The right plot shows the complex $s$-plane: the shaded region is the half-plane of convergence, × marks the poles of $F(s)$, and the dot is the $s$ you chose.
+
+For $e^{t}$ set $s = 0.5$: $f(t)e^{-st} = e^{0.5t}$ grows and the integral diverges, while the dot lies outside the shaded half-plane. With $s = 2$ the dot moves inside and the integral approaches $\frac{1}{s - 1} = 1$.
+
+::: {.ix-panel}
+::: {.ix-title}
+The Laplace transform: the integral and the half-plane of convergence
+:::
+
+```{ojs}
+//| echo: false
+viewof f30 = Inputs.select(Object.keys(table30), {label: "f(t)", value: "e^t"})
+viewof s30 = Inputs.range([-2, 4], {step: 0.05, value: 2, label: "s (real)"})
+viewof b30 = Inputs.range([1, 30], {step: 0.5, value: 10, label: "upper limit b"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const P = table30[f30], s = s30, b = b30;
+  const g = t => P.f(t) * Math.exp(-s * t);
+  // integral over [0, b] with Simpson's rule
+  const n = 4000, h = b / n; let I = g(0) + g(b);
+  for (let j = 1; j < n; j++) I += (j % 2 ? 4 : 2) * g(j * h);
+  I *= h / 3;
+  const conv = s > P.abscissa;
+  // left: f(t) e^{−st}
+  const W = 340, H = 180, ts = d3.range(0, 501).map(j => b * j / 500), gv = ts.map(g);
+  const lo = Math.min(0, d3.min(gv)), hi = Math.max(0.1, d3.max(gv));
+  const X = d3.scaleLinear([0, b], [30, W - 8]), Y = d3.scaleLinear([lo - 0.05 * (hi - lo), hi + 0.08 * (hi - lo)], [H - 18, 6]);
+  const s1 = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).style("width", "100%").style("max-width", "420px");
+  s1.append("path").attr("d", d3.area().x((t, j) => X(t)).y0(Y(0)).y1((t, j) => Y(gv[j]))(ts)).attr("fill", conv ? "#4e79a7" : "#c62828").attr("fill-opacity", 0.18);
+  s1.append("line").attr("x1", 30).attr("x2", W).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#999");
+  s1.append("line").attr("x1", 30).attr("x2", 30).attr("y1", 0).attr("y2", H - 16).attr("stroke", "#999");
+  s1.append("path").attr("d", d3.line()(ts.map((t, j) => [X(t), Y(gv[j])]))).attr("fill", "none").attr("stroke", conv ? "#4e79a7" : "#c62828").attr("stroke-width", 2.5);
+  s1.append("text").attr("x", W - 8).attr("y", H - 4).attr("text-anchor", "end").attr("font-size", 10).text(`t = ${b.toLocaleString("en-GB")}`);
+  s1.append("text").attr("x", 32).attr("y", H - 4).attr("font-size", 10).text("0");
+  // right: the complex s-plane
+  const R = 4, S = 170, k = (S - 10) / (2 * R), Xc = x => S / 2 + k * x, Yc = y => S / 2 - k * y;
+  const s2 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", "220px");
+  const a = Math.max(-R, Math.min(R, P.abscissa));
+  s2.append("rect").attr("x", 0.5).attr("y", 0.5).attr("width", S - 1).attr("height", S - 1).attr("fill", "white").attr("stroke", "#ccc");
+  s2.append("rect").attr("x", Xc(a)).attr("y", 0).attr("width", S - Xc(a)).attr("height", S).attr("fill", "#59a14f").attr("fill-opacity", 0.15);
+  s2.append("line").attr("x1", Xc(a)).attr("x2", Xc(a)).attr("y1", 0).attr("y2", S).attr("stroke", "#59a14f").attr("stroke-width", 1.5).attr("stroke-dasharray", "4 3");
+  s2.append("line").attr("x1", 0).attr("x2", S).attr("y1", Yc(0)).attr("y2", Yc(0)).attr("stroke", "#999");
+  s2.append("line").attr("x1", Xc(0)).attr("x2", Xc(0)).attr("y1", 0).attr("y2", S).attr("stroke", "#999");
+  P.poles.forEach(([x, y]) => { const u = Xc(x), v = Yc(y);
+    s2.append("path").attr("d", `M${u - 5},${v - 5}L${u + 5},${v + 5}M${u - 5},${v + 5}L${u + 5},${v - 5}`).attr("stroke", "#c62828").attr("stroke-width", 2.5); });
+  s2.append("circle").attr("cx", Xc(Math.max(-R, Math.min(R, s)))).attr("cy", Yc(0)).attr("r", 5.5).attr("fill", "#f28e2b").attr("stroke", "white").attr("stroke-width", 1.5);
+  s2.append("text").attr("x", S - 4).attr("y", Yc(0) - 4).attr("text-anchor", "end").attr("font-size", 10).text("Re s");
+  const fm = (v, d = 4) => !Number.isFinite(v) ? "—" : Math.abs(v) > 1e6 ? v.toExponential(2) : (Math.abs(v) < 5e-5 ? 0 : v).toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const td = q => { const c = html`<td></td>`; c.innerHTML = q; return c; };
+  const rows = [["F(s)", P.F],
+    [`∫<sub>0</sub><sup>b</sup> f(t) e<sup>−st</sup> dt`, `<b>${fm(I)}</b>`],
+    ["F(s) from the formula", conv ? `<b>${fm(P.Fs(s))}</b>` : `<span class="ix-no">diverges (s ≤ ${fm(P.abscissa, 2)})</span>`]];
+  return html`<div class="ix-row"><div style="flex:1 1 300px">${s1.node()}</div><div style="flex:0 1 200px">${s2.node()}</div></div>
+    <table class="ix-tbl">${rows.map(([p, q]) => html`<tr>${td(p)}${td(q)}</tr>`)}</table>
+    <div class="ix-note">Half-plane of convergence: Re s > ${fm(P.abscissa, 2)}.</div>`;
+}
+```
+:::
+
+## Checking in R
+
+A few transforms numerically, next to the formulas, for $s = 3$:
+
+```{r}
+#| label: table
+lap <- function(f, s) integrate(function(t) f(t) * exp(-s * t), 0, 200, subdivisions = 1000)$value
+s <- 3
+rbind(
+  numeric = c(lap(function(t) t^2, s), lap(function(t) exp(2 * t), s),
+              lap(function(t) sin(2 * t), s), lap(function(t) t * cos(2 * t), s)),
+  formula = c(2 / s^3, 1 / (s - 2), 2 / (s^2 + 4), (s^2 - 4) / (s^2 + 4)^2))
+```
+
+The last column checks property 5: $\mathcal L(t\cos 2t) = -\frac{d}{ds}\frac{s}{s^2 + 4} = \frac{s^2 - 4}{(s^2 + 4)^2}$.
+
+And the differential equation example: the solution of $y' + 2y = e^{-3t}$, $y(0) = 1$, is $y(t) = 2e^{-2t} - e^{-3t}$. Its transform, computed numerically, agrees with $Y(s) = \frac{s + 4}{(s + 2)(s + 3)}$:
+
+```{r}
+#| label: ode
+y <- function(t) 2 * exp(-2 * t) - exp(-3 * t)
+s <- c(-1, 0, 1, 5)
+rbind(numeric = sapply(s, function(v) lap(y, v)), formula = (s + 4) / ((s + 2) * (s + 3)))
+```
+
+Note that the formula also holds for $s = -1$ and $s = 0$, where $s > -2$.
+
+## Summary
+
+- $\mathcal L(f)(s) = \int_0^\infty f(t)e^{-st}\,dt$: the Fourier transform of $H(t)f(t)e^{-\gamma t}$, with $s = \gamma + i\omega$.
+- For piecewise continuous $f$ of exponential order $\alpha$, $F(s)$ is defined on the half-plane $\operatorname{Re} s > \alpha$ and tends to $0$ as $s \to +\infty$.
+- Basic table: $1 \to \frac1s$, $t^n \to \frac{n!}{s^{n+1}}$, $e^{\alpha t} \to \frac{1}{s - \alpha}$, $\sin\alpha t \to \frac{\alpha}{s^2 + \alpha^2}$, $\cos\alpha t \to \frac{s}{s^2 + \alpha^2}$.
+- $\mathcal L(f') = sF - f(0)$: differential equations with initial conditions become algebraic.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz30 = [
+  {q: "Which of these CANNOT be the Laplace transform of a piecewise continuous function of exponential order?",
+   opts: ["1/(s − 2)", "s/(s<sup>2</sup> + 1)", "s/(s + 1)", "2/s<sup>3</sup>"], ans: 2,
+   why: "s/(s + 1) → 1 as s → +∞, while every such transform tends to 0."},
+  {q: "Where is 𝓛(e<sup>3t</sup>)(s) defined?",
+   opts: ["For s > 0", "For s > 3", "For s < 3", "For every s"], ans: 1,
+   why: "∫<sub>0</sub><sup>∞</sup> e<sup>(3 − s)t</sup> dt converges only for s > 3, and equals 1/(s − 3)."},
+  {q: "What is 𝓛(e<sup>2t</sup> sin t)?",
+   opts: ["1/(s<sup>2</sup> + 1)", "1/((s − 2)<sup>2</sup> + 1)", "(s − 2)/((s − 2)<sup>2</sup> + 1)", "2/(s<sup>2</sup> + 4)"], ans: 1,
+   why: "Frequency shift: F(s − 2) with F(s) = 1/(s<sup>2</sup> + 1)."},
+  {q: "What is 𝓛(y'')?",
+   opts: ["s<sup>2</sup>Y", "s<sup>2</sup>Y − s y(0) − y'(0)", "s<sup>2</sup>Y − y(0) − s y'(0)", "−ω<sup>2</sup>Y"], ans: 1,
+   why: "Apply 𝓛(f') = sF − f(0) twice."},
+  {q: "The Laplace transform of f at s = γ + iω is the Fourier transform of which function?",
+   opts: ["f", "H(t) f(t) e<sup>−γt</sup>", "f(t) e<sup>γt</sup>", "f(−t)"], ans: 1,
+   why: "e<sup>−st</sup> = e<sup>−γt</sup> e<sup>−iωt</sup>, and we integrate only over t ≥ 0."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz30.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz30.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Compute the Laplace transforms of (a) $1 + 2t$, (b) $\sinh(\alpha t)$, (c) $\sin^2(\alpha t)$. *Hint for (c):* $\sin^2 x = \frac{1 - \cos 2x}{2}$.
+
+**3.** Show that $\mathcal L(te^{2t})(s) = \frac{1}{(s - 2)^2}$ for $s > 2$.
+
+**4.** $y$ satisfies $y'' + 2y' - 3y = 1$, with $y(0) = 2$ and $y'(0) = 1$. Show that $\mathcal L(y)(s) = \frac{2s^2 + 5s + 1}{s(s - 1)(s + 3)}$ for $s > 1$.
+
+**5.** $f$ is periodic with period $T = 1$ and $f(t) = t$ for $0 \le t < 1$. Find $\mathcal L(f)$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. (a) $\frac1s + \frac{2}{s^2} = \frac{s + 2}{s^2}$, for $s > 0$.
+(b) $\sinh(\alpha t) = \frac{e^{\alpha t} - e^{-\alpha t}}{2}$, so $\frac12\left( \frac{1}{s - \alpha} - \frac{1}{s + \alpha} \right) = \frac{\alpha}{s^2 - \alpha^2}$, for $s > |\alpha|$.
+(c) $\frac12\left( \frac1s - \frac{s}{s^2 + 4\alpha^2} \right) = \frac{2\alpha^2}{s(s^2 + 4\alpha^2)}$, for $s > 0$.
+3. By property 5: $\mathcal L(te^{2t}) = -\frac{d}{ds}\frac{1}{s - 2} = \frac{1}{(s - 2)^2}$. Or by the shift: $\mathcal L(t) = \frac{1}{s^2}$, so $\mathcal L(te^{2t}) = \frac{1}{(s - 2)^2}$.
+4. $s^2Y - 2s - 1 + 2(sY - 2) - 3Y = \frac1s$, that is, $(s^2 + 2s - 3)Y = 2s + 5 + \frac1s$. Since $s^2 + 2s - 3 = (s - 1)(s + 3)$, we get $Y = \frac{2s^2 + 5s + 1}{s(s - 1)(s + 3)}$. The rightmost pole is $1$, so $s > 1$.
+5. By property 8 and $\int_0^1 te^{-st}dt = \frac{1 - e^{-s} - se^{-s}}{s^2}$:
+$$
+\mathcal L(f)(s) = \frac{1 - e^{-s} - se^{-s}}{s^2(1 - e^{-s})}, \qquad s > 0 .
+$$
+Check: as $s \to 0^+$ the expression behaves like $\frac{1}{2s}$, as expected for a function with mean value $\frac12$.
+:::
+
+---
+
+**Next article:** *The inverse Laplace transform.*
+
+```{ojs}
+//| echo: false
+// functions: f, the formula F(s), the abscissa of convergence, the poles of F
+table30 = ({
+  "1": {f: t => 1, F: "1/s", Fs: s => 1 / s, abscissa: 0, poles: [[0, 0]]},
+  "t": {f: t => t, F: "1/s<sup>2</sup>", Fs: s => 1 / (s * s), abscissa: 0, poles: [[0, 0]]},
+  "e^t": {f: t => Math.exp(t), F: "1/(s − 1)", Fs: s => 1 / (s - 1), abscissa: 1, poles: [[1, 0]]},
+  "e^(−t)": {f: t => Math.exp(-t), F: "1/(s + 1)", Fs: s => 1 / (s + 1), abscissa: -1, poles: [[-1, 0]]},
+  "sin 2t": {f: t => Math.sin(2 * t), F: "2/(s<sup>2</sup> + 4)", Fs: s => 2 / (s * s + 4), abscissa: 0, poles: [[0, 2], [0, -2]]},
+  "cos 2t": {f: t => Math.cos(2 * t), F: "s/(s<sup>2</sup> + 4)", Fs: s => s / (s * s + 4), abscissa: 0, poles: [[0, 2], [0, -2]]},
+  "e^(−t) cos 3t": {f: t => Math.exp(-t) * Math.cos(3 * t), F: "(s + 1)/((s + 1)<sup>2</sup> + 9)", Fs: s => (s + 1) / ((s + 1) ** 2 + 9), abscissa: -1, poles: [[-1, 3], [-1, -3]]},
+  "2e^(−2t) − e^(−3t) (solution of the example)": {f: t => 2 * Math.exp(-2 * t) - Math.exp(-3 * t), F: "(s + 4)/((s + 2)(s + 3))", Fs: s => (s + 4) / ((s + 2) * (s + 3)), abscissa: -2, poles: [[-2, 0], [-3, 0]]}
+})
+```
+

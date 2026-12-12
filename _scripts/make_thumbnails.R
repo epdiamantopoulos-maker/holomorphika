@@ -405,6 +405,17 @@ thumbs[["fourier-convolution-ode"]] <- function() {
   for (k in seq_along(ts)) lines(x, u(x, ts[k]), col = cl[k], lwd = 6)
 }
 
+thumbs[["laplace-transform"]] <- function() {
+  # επίπεδο του s: ημιεπίπεδο σύγκλισης δεξιά από τον πιο δεξιό πόλο, και πόλοι του F(s)
+  plot.new(); plot.window(c(-4.3, 4.3), c(-2.85, 2.85), asp = 1)
+  rect(0.6, -2.85, 4.3, 2.85, col = a(col["green"], 0.18), border = NA)
+  segments(0.6, -2.85, 0.6, 2.85, col = col["green"], lwd = 4, lty = 2)
+  segments(-4.2, 0, 4.2, 0, col = a(ink, 0.35), lwd = 2); segments(0, -2.8, 0, 2.8, col = a(ink, 0.35), lwd = 2)
+  xx <- function(x, y) { segments(x - 0.22, y - 0.22, x + 0.22, y + 0.22, col = col["red"], lwd = 8); segments(x - 0.22, y + 0.22, x + 0.22, y - 0.22, col = col["red"], lwd = 8) }
+  xx(0.6, 0); xx(-1.2, 1.8); xx(-1.2, -1.8); xx(-2.6, 0)
+  points(2.3, 0, pch = 21, bg = col["orange"], col = "white", cex = 4.5, lwd = 3)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))

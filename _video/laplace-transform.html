@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:300px">Η <span class="m">e<sup>t</sup></span> μεγαλώνει χωρίς όριο. Πώς της βρίσκουμε <span class="hl">φάσμα</span>;</div>
+  <div class="big hl" id="q1" style="top:880px">Την «φρενάρουμε» με το e<sup>−s<span class="m">t</span></sup>.</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" id="h3" style="top:230px">&nbsp;</div>
+  <svg id="top" width="1080" height="420" style="position:absolute;left:0;top:470px"></svg>
+  <svg id="pl" width="1080" height="330" style="position:absolute;left:0;top:920px"></svg>
+  <div class="mid" id="tb" style="top:1290px;font-size:52px;line-height:1.4">&nbsp;</div>
+</div>
+<div class="scene" id="s5">
+  <div class="mid" style="top:260px">Ο μετασχηματισμός Laplace:</div>
+  <div class="big hl" style="top:400px;font-size:80px;white-space:nowrap">𝓛(e<sup><span class="m">t</span></sup>)(s) = 1/(s − 1)</div>
+  <div class="mid" id="r1" style="top:640px">ολόμορφη συνάρτηση στο ημιεπίπεδο Re s > 1, με πόλο ακριβώς στο σύνορο.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Ο μετασχηματισμός Laplace και οι ιδιότητές του, με διαδραστικό:");
+function draw(s) {
+  // πάνω: e^{(1−s)t} στο [0, 6] και εμβαδόν
+  const X = t => 70 + 160 * t, Y = y => 380 - 110 * Math.min(y, 20), ts = Array.from({length: 401}, (_, j) => 6 * j / 400), g = t => Math.exp((1 - s) * t);
+  const conv = s > 1, cl = conv ? "#4e79a7" : "#c62828";
+  let h = `<path d="M${X(0)},${Y(0)}L${ts.map(t => `${X(t).toFixed(1)},${Y(g(t)).toFixed(1)}`).join("L")}L${X(6)},${Y(0)}Z" fill="${cl}" fill-opacity="0.18"/>`;
+  h += `<line x1="60" x2="1040" y1="${Y(0)}" y2="${Y(0)}" stroke="#a8a3bd" stroke-width="3"/><line x1="${X(0)}" x2="${X(0)}" y1="0" y2="400" stroke="#a8a3bd" stroke-width="3"/>`;
+  h += `<path d="M${ts.map(t => `${X(t).toFixed(1)},${Y(g(t)).toFixed(1)}`).join("L")}" fill="none" stroke="${cl}" stroke-width="8"/>`;
+  $("top").innerHTML = h;
+  // κάτω: πραγματικός άξονας του s, ημιεπίπεδο Re s > 1, πόλος στο 1
+  const Xs = x => 540 + 230 * (x - 1), y0 = 165;
+  let p = `<rect x="${Xs(1)}" y="0" width="${1080 - Xs(1)}" height="330" fill="#59a14f" fill-opacity="0.16"/>`;
+  p += `<line x1="${Xs(1)}" x2="${Xs(1)}" y1="0" y2="330" stroke="#59a14f" stroke-width="5" stroke-dasharray="14 10"/>`;
+  p += `<line x1="0" x2="1080" y1="${y0}" y2="${y0}" stroke="#a8a3bd" stroke-width="3"/><line x1="${Xs(0)}" x2="${Xs(0)}" y1="0" y2="330" stroke="#a8a3bd" stroke-width="3"/>`;
+  p += `<path d="M${Xs(1) - 20},${y0 - 20}L${Xs(1) + 20},${y0 + 20}M${Xs(1) - 20},${y0 + 20}L${Xs(1) + 20},${y0 - 20}" stroke="#c62828" stroke-width="9"/>`;
+  p += `<circle cx="${Xs(s)}" cy="${y0}" r="24" fill="#f28e2b" stroke="white" stroke-width="5"/>`;
+  p += `<text x="1040" y="${y0 - 22}" text-anchor="end" font-size="40" fill="#33415c">Re s</text>`;
+  $("pl").innerHTML = p;
+  return conv;
+}
+const scenes = [["s1", 0, 5.5], ["s3", 5.5, 22.5], ["s5", 22.5, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.1 || (t > 22.5 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.2);
+  const s = t < 8 ? 0 : t < 12 ? lerp(0, 0.7, ease((t - 8) / 4)) : t < 18 ? lerp(0.7, 2.2, ease((t - 12) / 6)) : 2.2;
+  const conv = draw(s);
+  $("h3").innerHTML = t < 12 ? "Πάνω: e<sup><span class='m'>t</span></sup> · e<sup>−s<span class='m'>t</span></sup>. Κάτω: το s πάνω στον άξονα."
+    : t < 17 ? "Όταν το s περάσει το 1, το εμβαδόν γίνεται <span class='hl'>πεπερασμένο</span>."
+    : "Για κάθε s > 1 το ολοκλήρωμα δίνει 1/(s − 1).";
+  $("tb").innerHTML = `s = ${s.toFixed(2).replace(".", ",")} &nbsp;→&nbsp; ` + (conv ? `∫ = <b>${(1 / (s - 1)).toFixed(3).replace(".", ",")}</b>` : `<span style="color:#c62828"><b>αποκλίνει</b></span>`);
+  $("r1").style.opacity = fadeIn(t, 23.8);
+};
+render(0);
+</script>
+</body></html>

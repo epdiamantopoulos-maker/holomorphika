@@ -1,0 +1,281 @@
+---
+title: "Ο μετασχηματισμός Laplace και οι ιδιότητές του"
+description: "Ο μετασχηματισμός Laplace F(s) = ∫₀^∞ f(t) e^(−st) dt ως «αποσβεσμένος» μετασχηματισμός Fourier: συναρτήσεις εκθετικής τάξης, το ημιεπίπεδο σύγκλισης, ο πίνακας των βασικών μετασχηματισμών και οι ιδιότητες που μετατρέπουν μια διαφορική εξίσωση σε αλγεβρική. Με διαδραστικό στο μιγαδικό επίπεδο του s."
+date: 2027-04-01
+image: thumbnail.png
+categories: [Laplace, R, Διαδραστικό]
+keywords: [μετασχηματισμός Laplace, Laplace transform, εκθετική τάξη, ημιεπίπεδο σύγκλισης, πίνακας μετασχηματισμών Laplace, μετατόπιση στη συχνότητα, καθυστέρηση, Laplace παραγώγου, συνέλιξη, περιοδική συνάρτηση]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+```
+
+Ο [μετασχηματισμός Fourier](../fourier-transform/index.qmd) λύνει διαφορικές εξισώσεις, αλλά θέλει συναρτήσεις που φθίνουν: η $f(t) = 1$, η $t$ ή η $e^{t}$ δεν έχουν μετασχηματισμό Fourier. Επιπλέον, σε ένα κύκλωμα ή σε ένα μηχανικό σύστημα ο χρόνος ξεκινά από το $t = 0$ και μας ενδιαφέρουν οι αρχικές συνθήκες. Ο **μετασχηματισμός Laplace** λύνει και τα δύο: πολλαπλασιάζει την $f$ με έναν παράγοντα απόσβεσης $e^{-\gamma t}$ και ολοκληρώνει μόνο στο $[0, \infty)$.
+
+## Ο ορισμός
+
+> **Ορισμός.** Ο **μετασχηματισμός Laplace** μιας $f: [0, +\infty) \to \mathbb{R}$ είναι η συνάρτηση της μιγαδικής μεταβλητής $s = \gamma + i\omega$
+> $$
+> F(s) = \mathcal L(f)(s) = \int_0^{\infty} f(t)e^{-st}\,dt = \lim_{b \to +\infty} \int_0^{b} f(t)e^{-st}\,dt .
+> $$
+
+Για μιγαδική $f$ ορίζουμε $\mathcal L(f) = \mathcal L(\operatorname{Re} f) + i\,\mathcal L(\operatorname{Im} f)$.
+
+**Laplace και Fourier.** Με $s = \gamma + i\omega$ είναι $e^{-st} = e^{-\gamma t}e^{-i\omega t}$, άρα
+
+$$
+\mathcal L(f)(\gamma + i\omega) = \int_{-\infty}^{\infty} \big[ H(t)f(t)e^{-\gamma t} \big] e^{-i\omega t}\,dt = \hat g(\omega), \qquad g(t) = H(t)f(t)e^{-\gamma t},
+$$
+
+όπου $H$ η συνάρτηση Heaviside ($H(t) = 1$ για $t \ge 0$, $0$ αλλιώς). Ο μετασχηματισμός Laplace είναι λοιπόν ο μετασχηματισμός Fourier της «αποσβεσμένης» $f$. Ο παράγοντας $e^{-\gamma t}$ επιτρέπει στο ολοκλήρωμα να υπάρχει και για συναρτήσεις που δεν είναι ολοκληρώσιμες.
+
+## Πότε υπάρχει
+
+Η $f$ λέγεται **εκθετικής τάξης** αν υπάρχουν $\alpha \in \mathbb{R}$, $M > 0$ και $c \ge 0$ με $|f(t)| \le Me^{\alpha t}$ για κάθε $t \ge c$. Τέτοιες είναι κάθε φραγμένη συνάρτηση, τα πολυώνυμα, οι $e^{\lambda t}$, και γινόμενά τους. Αντίθετα, η $e^{t^2}$ δεν είναι εκθετικής τάξης, γιατί $e^{t^2}/e^{\alpha t} \to +\infty$ για κάθε $\alpha$.
+
+> **Κριτήριο ύπαρξης.** Αν η $f$ είναι τμηματικά συνεχής και εκθετικής τάξης με $|f(t)| \le Me^{\alpha t}$, τότε το $\mathcal L(f)(s)$ ορίζεται για κάθε $s$ με $\operatorname{Re} s > \alpha$, και $F(s) \to 0$ όταν $s \to +\infty$.
+
+Πράγματι, $|e^{-st}| = e^{-\gamma t}$, οπότε το κομμάτι του ολοκληρώματος από το $c$ και μετά φράσσεται από $M\int_c^\infty e^{(\alpha - \gamma)t}\,dt = \frac{Me^{(\alpha - \gamma)c}}{\gamma - \alpha}$ όταν $\gamma > \alpha$.
+
+Το $F$ ορίζεται λοιπόν σε ένα **ημιεπίπεδο** $\operatorname{Re} s > \alpha$ του μιγαδικού επιπέδου, και εκεί είναι ολόμορφη συνάρτηση του $s$. Σε όλα τα παραδείγματα που ακολουθούν, το $F(s)$ είναι ρητή συνάρτηση, και το ημιεπίπεδο σύγκλισης φτάνει ακριβώς μέχρι τον πιο δεξιό πόλο της. Στη συνέχεια, όπως και στις διαφάνειες, γράφουμε τους τύπους για πραγματικό $s$.
+
+## Ο πίνακας
+
+Από τον ορισμό, με ολοκληρώσεις που δεν θέλουν τίποτα περισσότερο από το $\int e^{(a - s)t}dt$ και ολοκλήρωση κατά παράγοντες:
+
+| $f(t)$ | $F(s) = \mathcal L(f)(s)$ | για |
+|---|---|---|
+| $1$ | $\frac{1}{s}$ | $s > 0$ |
+| $t^n$, $n \in \mathbb{N}$ | $\frac{n!}{s^{n+1}}$ | $s > 0$ |
+| $e^{\alpha t}$ | $\frac{1}{s - \alpha}$ | $s > \alpha$ |
+| $\sin(\alpha t)$ | $\frac{\alpha}{s^2 + \alpha^2}$ | $s > 0$ |
+| $\cos(\alpha t)$ | $\frac{s}{s^2 + \alpha^2}$ | $s > 0$ |
+
+Για παράδειγμα, $\int_0^\infty e^{\alpha t}e^{-st}\,dt = \frac{1}{\alpha - s}\Big[ e^{(\alpha - s)t} \Big]_0^\infty = \frac{1}{s - \alpha}$ όταν $s > \alpha$, ενώ για $s \le \alpha$ το ολοκλήρωμα αποκλίνει. Τα $\sin$ και $\cos$ προκύπτουν και από αυτό, με $\alpha \to i\alpha$: $\frac{1}{s - i\alpha} = \frac{s + i\alpha}{s^2 + \alpha^2}$, και το πραγματικό και το φανταστικό μέρος δίνουν τα $\mathcal L(\cos\alpha t)$ και $\mathcal L(\sin\alpha t)$.
+
+## Ιδιότητες
+
+Έστω $F = \mathcal L(f)$, ορισμένος για $s > c$.
+
+1. **Γραμμικότητα:** $\mathcal L(\alpha f + \beta g) = \alpha\mathcal L(f) + \beta\mathcal L(g)$, στην τομή των πεδίων ορισμού.
+2. **Μετατόπιση στη συχνότητα:** $\mathcal L\big( e^{\lambda t}f(t) \big)(s) = F(s - \lambda)$, για $s > c + \lambda$.
+3. **Καθυστέρηση:** αν $g(t) = 0$ για $t < \lambda$ και $g(t) = f(t - \lambda)$ για $t \ge \lambda$, με $\lambda > 0$, τότε $\mathcal L(g)(s) = e^{-\lambda s}F(s)$.
+4. **Κλίμακα:** $\mathcal L\big( f(\lambda t) \big)(s) = \frac1\lambda F\!\left(\frac s\lambda\right)$, για $\lambda > 0$.
+5. **Πολλαπλασιασμός με $t^n$:** $\mathcal L\big( t^n f(t) \big)(s) = (-1)^n F^{(n)}(s)$.
+6. **Παράγωγοι:** αν οι παράγωγοι είναι εκθετικής τάξης,
+$$
+\mathcal L(f')(s) = sF(s) - f(0), \qquad \mathcal L(f'')(s) = s^2F(s) - sf(0) - f'(0) .
+$$
+7. **Συνέλιξη:** για $f, g$ στο $[0, \infty)$ η συνέλιξη είναι $(f * g)(t) = \int_0^t f(t - y)g(y)\,dy$, και $\mathcal L(f * g) = \mathcal L(f)\,\mathcal L(g)$.
+8. **Περιοδική $f$ με περίοδο $T$:** $\displaystyle\mathcal L(f)(s) = \frac{1}{1 - e^{-sT}}\int_0^T f(t)e^{-st}\,dt$.
+
+Η 6 προκύπτει με ολοκλήρωση κατά παράγοντες:
+
+$$
+\begin{aligned}
+\int_0^\infty f'(t)e^{-st}\,dt &= \big[ f(t)e^{-st} \big]_0^\infty + s\int_0^\infty f(t)e^{-st}\,dt \\
+&= -f(0) + sF(s) .
+\end{aligned}
+$$
+
+Σε αντίθεση με τον Fourier, οι **αρχικές συνθήκες** μπαίνουν αυτόματα στον τύπο.
+
+**Παράδειγμα.** Η $y$ ικανοποιεί $y' + 2y = e^{-3t}$, $y(0) = 1$. Με $Y = \mathcal L(y)$, οι ιδιότητες 1 και 6 και ο πίνακας δίνουν
+
+$$
+sY - 1 + 2Y = \frac{1}{s + 3} \quad\Longrightarrow\quad Y(s) = \frac{s + 4}{(s + 2)(s + 3)}, \qquad s > -2 .
+$$
+
+Η διαφορική εξίσωση έγινε μια αλγεβρική εξίσωση για το $Y$. Πώς επιστρέφουμε από το $Y$ στο $y$ είναι το θέμα του επόμενου άρθρου.
+
+## Δοκιμάστε το: πού συγκλίνει το ολοκλήρωμα
+
+Διαλέξτε μια $f$ και ένα πραγματικό $s$, και μεγαλώστε το άνω όριο $b$ του ολοκληρώματος $\int_0^b f(t)e^{-st}\,dt$. Το αριστερό γράφημα δείχνει τη συνάρτηση $f(t)e^{-st}$ και το εμβαδόν μέχρι το $b$. Το δεξί δείχνει το μιγαδικό επίπεδο του $s$: σκιασμένο είναι το ημιεπίπεδο σύγκλισης, × οι πόλοι του $F(s)$, και η κουκκίδα το $s$ που διαλέξατε.
+
+Στην $e^{t}$ βάλτε $s = 0{,}5$: η $f(t)e^{-st} = e^{0{,}5t}$ μεγαλώνει και το ολοκλήρωμα αποκλίνει, ενώ η κουκκίδα είναι έξω από το σκιασμένο ημιεπίπεδο. Με $s = 2$ η κουκκίδα μπαίνει μέσα και το ολοκλήρωμα πλησιάζει το $\frac{1}{s - 1} = 1$.
+
+::: {.ix-panel}
+::: {.ix-title}
+Μετασχηματισμός Laplace: ολοκλήρωμα και ημιεπίπεδο σύγκλισης
+:::
+
+```{ojs}
+//| echo: false
+viewof f30 = Inputs.select(Object.keys(table30), {label: "f(t)", value: "e^t"})
+viewof s30 = Inputs.range([-2, 4], {step: 0.05, value: 2, label: "s (πραγματικό)"})
+viewof b30 = Inputs.range([1, 30], {step: 0.5, value: 10, label: "άνω όριο b"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const P = table30[f30], s = s30, b = b30;
+  const g = t => P.f(t) * Math.exp(-s * t);
+  // ολοκλήρωμα στο [0, b] με κανόνα του Simpson
+  const n = 4000, h = b / n; let I = g(0) + g(b);
+  for (let j = 1; j < n; j++) I += (j % 2 ? 4 : 2) * g(j * h);
+  I *= h / 3;
+  const conv = s > P.abscissa;
+  // αριστερά: f(t) e^{−st}
+  const W = 340, H = 180, ts = d3.range(0, 501).map(j => b * j / 500), gv = ts.map(g);
+  const lo = Math.min(0, d3.min(gv)), hi = Math.max(0.1, d3.max(gv));
+  const X = d3.scaleLinear([0, b], [30, W - 8]), Y = d3.scaleLinear([lo - 0.05 * (hi - lo), hi + 0.08 * (hi - lo)], [H - 18, 6]);
+  const s1 = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).style("width", "100%").style("max-width", "420px");
+  s1.append("path").attr("d", d3.area().x((t, j) => X(t)).y0(Y(0)).y1((t, j) => Y(gv[j]))(ts)).attr("fill", conv ? "#4e79a7" : "#c62828").attr("fill-opacity", 0.18);
+  s1.append("line").attr("x1", 30).attr("x2", W).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#999");
+  s1.append("line").attr("x1", 30).attr("x2", 30).attr("y1", 0).attr("y2", H - 16).attr("stroke", "#999");
+  s1.append("path").attr("d", d3.line()(ts.map((t, j) => [X(t), Y(gv[j])]))).attr("fill", "none").attr("stroke", conv ? "#4e79a7" : "#c62828").attr("stroke-width", 2.5);
+  s1.append("text").attr("x", W - 8).attr("y", H - 4).attr("text-anchor", "end").attr("font-size", 10).text(`t = ${b.toLocaleString("el-GR")}`);
+  s1.append("text").attr("x", 32).attr("y", H - 4).attr("font-size", 10).text("0");
+  // δεξιά: μιγαδικό επίπεδο του s
+  const R = 4, S = 170, k = (S - 10) / (2 * R), Xc = x => S / 2 + k * x, Yc = y => S / 2 - k * y;
+  const s2 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", "220px");
+  const a = Math.max(-R, Math.min(R, P.abscissa));
+  s2.append("rect").attr("x", 0.5).attr("y", 0.5).attr("width", S - 1).attr("height", S - 1).attr("fill", "white").attr("stroke", "#ccc");
+  s2.append("rect").attr("x", Xc(a)).attr("y", 0).attr("width", S - Xc(a)).attr("height", S).attr("fill", "#59a14f").attr("fill-opacity", 0.15);
+  s2.append("line").attr("x1", Xc(a)).attr("x2", Xc(a)).attr("y1", 0).attr("y2", S).attr("stroke", "#59a14f").attr("stroke-width", 1.5).attr("stroke-dasharray", "4 3");
+  s2.append("line").attr("x1", 0).attr("x2", S).attr("y1", Yc(0)).attr("y2", Yc(0)).attr("stroke", "#999");
+  s2.append("line").attr("x1", Xc(0)).attr("x2", Xc(0)).attr("y1", 0).attr("y2", S).attr("stroke", "#999");
+  P.poles.forEach(([x, y]) => { const u = Xc(x), v = Yc(y);
+    s2.append("path").attr("d", `M${u - 5},${v - 5}L${u + 5},${v + 5}M${u - 5},${v + 5}L${u + 5},${v - 5}`).attr("stroke", "#c62828").attr("stroke-width", 2.5); });
+  s2.append("circle").attr("cx", Xc(Math.max(-R, Math.min(R, s)))).attr("cy", Yc(0)).attr("r", 5.5).attr("fill", "#f28e2b").attr("stroke", "white").attr("stroke-width", 1.5);
+  s2.append("text").attr("x", S - 4).attr("y", Yc(0) - 4).attr("text-anchor", "end").attr("font-size", 10).text("Re s");
+  const fm = (v, d = 4) => !Number.isFinite(v) ? "—" : Math.abs(v) > 1e6 ? v.toExponential(2).replace(".", ",") : (Math.abs(v) < 5e-5 ? 0 : v).toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const td = q => { const c = html`<td></td>`; c.innerHTML = q; return c; };
+  const rows = [["F(s)", P.F],
+    [`∫<sub>0</sub><sup>b</sup> f(t) e<sup>−st</sup> dt`, `<b>${fm(I)}</b>`],
+    ["F(s) από τον τύπο", conv ? `<b>${fm(P.Fs(s))}</b>` : `<span class="ix-no">αποκλίνει (s ≤ ${fm(P.abscissa, 2)})</span>`]];
+  return html`<div class="ix-row"><div style="flex:1 1 300px">${s1.node()}</div><div style="flex:0 1 200px">${s2.node()}</div></div>
+    <table class="ix-tbl">${rows.map(([p, q]) => html`<tr>${td(p)}${td(q)}</tr>`)}</table>
+    <div class="ix-note">Ημιεπίπεδο σύγκλισης: Re s > ${fm(P.abscissa, 2)}.</div>`;
+}
+```
+:::
+
+## Επαλήθευση σε R
+
+Μερικοί μετασχηματισμοί αριθμητικά, δίπλα στους τύπους, για $s = 3$:
+
+```{r}
+#| label: table
+lap <- function(f, s) integrate(function(t) f(t) * exp(-s * t), 0, 200, subdivisions = 1000)$value
+s <- 3
+rbind(
+  numeric = c(lap(function(t) t^2, s), lap(function(t) exp(2 * t), s),
+              lap(function(t) sin(2 * t), s), lap(function(t) t * cos(2 * t), s)),
+  formula = c(2 / s^3, 1 / (s - 2), 2 / (s^2 + 4), (s^2 - 4) / (s^2 + 4)^2))
+```
+
+Η τελευταία στήλη επαληθεύει την ιδιότητα 5: $\mathcal L(t\cos 2t) = -\frac{d}{ds}\frac{s}{s^2 + 4} = \frac{s^2 - 4}{(s^2 + 4)^2}$.
+
+Και το παράδειγμα με τη διαφορική εξίσωση: η λύση της $y' + 2y = e^{-3t}$, $y(0) = 1$, είναι $y(t) = 2e^{-2t} - e^{-3t}$. Ο μετασχηματισμός της, αριθμητικά, συμφωνεί με το $Y(s) = \frac{s + 4}{(s + 2)(s + 3)}$:
+
+```{r}
+#| label: ode
+y <- function(t) 2 * exp(-2 * t) - exp(-3 * t)
+s <- c(-1, 0, 1, 5)
+rbind(numeric = sapply(s, function(v) lap(y, v)), formula = (s + 4) / ((s + 2) * (s + 3)))
+```
+
+Παρατηρήστε ότι ο τύπος ισχύει και για $s = -1$ και $s = 0$, όπου $s > -2$.
+
+## Σύνοψη
+
+- $\mathcal L(f)(s) = \int_0^\infty f(t)e^{-st}\,dt$: ο μετασχηματισμός Fourier της $H(t)f(t)e^{-\gamma t}$, με $s = \gamma + i\omega$.
+- Για τμηματικά συνεχή $f$ εκθετικής τάξης $\alpha$, το $F(s)$ ορίζεται στο ημιεπίπεδο $\operatorname{Re} s > \alpha$ και τείνει στο $0$ όταν $s \to +\infty$.
+- Βασικός πίνακας: $1 \to \frac1s$, $t^n \to \frac{n!}{s^{n+1}}$, $e^{\alpha t} \to \frac{1}{s - \alpha}$, $\sin\alpha t \to \frac{\alpha}{s^2 + \alpha^2}$, $\cos\alpha t \to \frac{s}{s^2 + \alpha^2}$.
+- $\mathcal L(f') = sF - f(0)$: οι διαφορικές εξισώσεις με αρχικές συνθήκες γίνονται αλγεβρικές.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz30 = [
+  {q: "Ποια από τις παρακάτω ΔΕΝ μπορεί να είναι μετασχηματισμός Laplace μιας τμηματικά συνεχούς συνάρτησης εκθετικής τάξης;",
+   opts: ["1/(s − 2)", "s/(s<sup>2</sup> + 1)", "s/(s + 1)", "2/s<sup>3</sup>"], ans: 2,
+   why: "s/(s + 1) → 1 όταν s → +∞, ενώ κάθε τέτοιος μετασχηματισμός τείνει στο 0."},
+  {q: "Πού ορίζεται ο 𝓛(e<sup>3t</sup>)(s);",
+   opts: ["Για s > 0", "Για s > 3", "Για s < 3", "Για κάθε s"], ans: 1,
+   why: "∫<sub>0</sub><sup>∞</sup> e<sup>(3 − s)t</sup> dt συγκλίνει μόνο για s > 3, και δίνει 1/(s − 3)."},
+  {q: "Πόσο κάνει ο 𝓛(e<sup>2t</sup> sin t);",
+   opts: ["1/(s<sup>2</sup> + 1)", "1/((s − 2)<sup>2</sup> + 1)", "(s − 2)/((s − 2)<sup>2</sup> + 1)", "2/(s<sup>2</sup> + 4)"], ans: 1,
+   why: "Μετατόπιση στη συχνότητα: F(s − 2) με F(s) = 1/(s<sup>2</sup> + 1)."},
+  {q: "Με τι ισούται ο 𝓛(y'');",
+   opts: ["s<sup>2</sup>Y", "s<sup>2</sup>Y − s y(0) − y'(0)", "s<sup>2</sup>Y − y(0) − s y'(0)", "−ω<sup>2</sup>Y"], ans: 1,
+   why: "Εφαρμόζουμε δύο φορές το 𝓛(f') = sF − f(0)."},
+  {q: "Ο Laplace της f στο s = γ + iω είναι ο Fourier ποιας συνάρτησης;",
+   opts: ["της f", "της H(t) f(t) e<sup>−γt</sup>", "της f(t) e<sup>γt</sup>", "της f(−t)"], ans: 1,
+   why: "e<sup>−st</sup> = e<sup>−γt</sup> e<sup>−iωt</sup>, και ολοκληρώνουμε μόνο για t ≥ 0."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup>, <sub> στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz30.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz30.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Υπολογίστε τους μετασχηματισμούς Laplace των (α) $1 + 2t$, (β) $\sinh(\alpha t)$, (γ) $\sin^2(\alpha t)$. *Υπόδειξη για το (γ):* $\sin^2 x = \frac{1 - \cos 2x}{2}$.
+
+**3.** Δείξτε ότι $\mathcal L(te^{2t})(s) = \frac{1}{(s - 2)^2}$ για $s > 2$.
+
+**4.** Η $y$ ικανοποιεί $y'' + 2y' - 3y = 1$, με $y(0) = 2$ και $y'(0) = 1$. Δείξτε ότι $\mathcal L(y)(s) = \frac{2s^2 + 5s + 1}{s(s - 1)(s + 3)}$ για $s > 1$.
+
+**5.** Η $f$ είναι περιοδική με περίοδο $T = 1$ και $f(t) = t$ για $0 \le t < 1$. Βρείτε τον $\mathcal L(f)$.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. (α) $\frac1s + \frac{2}{s^2} = \frac{s + 2}{s^2}$, για $s > 0$.
+(β) $\sinh(\alpha t) = \frac{e^{\alpha t} - e^{-\alpha t}}{2}$, άρα $\frac12\left( \frac{1}{s - \alpha} - \frac{1}{s + \alpha} \right) = \frac{\alpha}{s^2 - \alpha^2}$, για $s > |\alpha|$.
+(γ) $\frac12\left( \frac1s - \frac{s}{s^2 + 4\alpha^2} \right) = \frac{2\alpha^2}{s(s^2 + 4\alpha^2)}$, για $s > 0$.
+3. Με την ιδιότητα 5: $\mathcal L(te^{2t}) = -\frac{d}{ds}\frac{1}{s - 2} = \frac{1}{(s - 2)^2}$. Ή με τη μετατόπιση: $\mathcal L(t) = \frac{1}{s^2}$, άρα $\mathcal L(te^{2t}) = \frac{1}{(s - 2)^2}$.
+4. $s^2Y - 2s - 1 + 2(sY - 2) - 3Y = \frac1s$, δηλαδή $(s^2 + 2s - 3)Y = 2s + 5 + \frac1s$. Αφού $s^2 + 2s - 3 = (s - 1)(s + 3)$, προκύπτει $Y = \frac{2s^2 + 5s + 1}{s(s - 1)(s + 3)}$. Ο πιο δεξιός πόλος είναι το $1$, άρα $s > 1$.
+5. Από την ιδιότητα 8 και το $\int_0^1 te^{-st}dt = \frac{1 - e^{-s} - se^{-s}}{s^2}$:
+$$
+\mathcal L(f)(s) = \frac{1 - e^{-s} - se^{-s}}{s^2(1 - e^{-s})}, \qquad s > 0 .
+$$
+Έλεγχος: για $s \to 0^+$ η έκφραση συμπεριφέρεται σαν $\frac{1}{2s}$, όπως αναμένεται για συνάρτηση με μέση τιμή $\frac12$.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Ο αντίστροφος μετασχηματισμός Laplace.*
+
+```{ojs}
+//| echo: false
+// συναρτήσεις: f, ο τύπος F(s), η τετμημένη σύγκλισης, οι πόλοι του F
+table30 = ({
+  "1": {f: t => 1, F: "1/s", Fs: s => 1 / s, abscissa: 0, poles: [[0, 0]]},
+  "t": {f: t => t, F: "1/s<sup>2</sup>", Fs: s => 1 / (s * s), abscissa: 0, poles: [[0, 0]]},
+  "e^t": {f: t => Math.exp(t), F: "1/(s − 1)", Fs: s => 1 / (s - 1), abscissa: 1, poles: [[1, 0]]},
+  "e^(−t)": {f: t => Math.exp(-t), F: "1/(s + 1)", Fs: s => 1 / (s + 1), abscissa: -1, poles: [[-1, 0]]},
+  "sin 2t": {f: t => Math.sin(2 * t), F: "2/(s<sup>2</sup> + 4)", Fs: s => 2 / (s * s + 4), abscissa: 0, poles: [[0, 2], [0, -2]]},
+  "cos 2t": {f: t => Math.cos(2 * t), F: "s/(s<sup>2</sup> + 4)", Fs: s => s / (s * s + 4), abscissa: 0, poles: [[0, 2], [0, -2]]},
+  "e^(−t) cos 3t": {f: t => Math.exp(-t) * Math.cos(3 * t), F: "(s + 1)/((s + 1)<sup>2</sup> + 9)", Fs: s => (s + 1) / ((s + 1) ** 2 + 9), abscissa: -1, poles: [[-1, 3], [-1, -3]]},
+  "2e^(−2t) − e^(−3t) (λύση του παραδείγματος)": {f: t => 2 * Math.exp(-2 * t) - Math.exp(-3 * t), F: "(s + 4)/((s + 2)(s + 3))", Fs: s => (s + 4) / ((s + 2) * (s + 3)), abscissa: -2, poles: [[-2, 0], [-3, 0]]}
+})
+```
