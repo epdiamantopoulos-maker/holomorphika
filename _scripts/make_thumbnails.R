@@ -428,6 +428,17 @@ thumbs[["inverse-laplace"]] <- function() {
   xx(-0.3, 1.2); xx(-0.3, -1.2); xx(-0.8, 0); xx(0.6, 0)
 }
 
+thumbs[["laplace-applications"]] <- function() {
+  # φορτίο Q(t) σε κύκλωμα RLC: υποκρίσιμη, κρίσιμη και υπερκρίσιμη απόσβεση
+  plot.new(); plot.window(c(0, 6), c(-0.1, 1.55))
+  t <- seq(0, 6, length.out = 800)
+  segments(0, 0, 6, 0, col = a(ink, 0.35), lwd = 2); segments(0, 1, 6, 1, col = a(col["green"], 0.6), lwd = 3, lty = 2)
+  under <- 1 - exp(-0.6 * t) * (cos(3 * t) + 0.2 * sin(3 * t))
+  crit <- 1 - (1 + 2 * t) * exp(-2 * t)
+  over <- 1 + (-6 * exp(-0.6 * t) + 0.6 * exp(-6 * t)) / 5.4
+  lines(t, over, col = col["blue"], lwd = 6); lines(t, crit, col = col["teal"], lwd = 6); lines(t, under, col = col["orange"], lwd = 6)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:300px">Θα ταλαντωθεί το κύκλωμα ή όχι; Η απάντηση είναι στους <span class="hl">πόλους</span>.</div>
+  <div class="big hl" id="q1" style="top:860px">Κύκλωμα RLC με μετασχηματισμό Laplace.</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" id="h3" style="top:230px">&nbsp;</div>
+  <svg id="pl" width="1080" height="440" style="position:absolute;left:0;top:470px;overflow:hidden"></svg>
+  <svg id="qt" width="1080" height="360" style="position:absolute;left:0;top:930px"></svg>
+  <div class="mid" id="tb" style="top:1320px;font-size:52px">&nbsp;</div>
+</div>
+<div class="scene" id="s5">
+  <div class="mid" style="top:260px">Μιγαδικοί πόλοι: ταλάντωση. Πραγματικοί: ομαλή άνοδος.</div>
+  <div class="big hl" style="top:600px;font-size:60px;white-space:nowrap">Q̂(s) = V / (s (Ls² + Rs + 1/C))</div>
+  <div class="mid" id="r1" style="top:780px">Ο μετασχηματισμός Laplace κάνει τη διαφορική εξίσωση άλγεβρα.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Εφαρμογές του Laplace: κύκλωμα RLC και ραδιενεργή διάσπαση, με διαδραστικά:");
+const L = 1, C = 0.01, V = 100;
+function draw(R) {
+  const a = R / (2 * L), D = R * R - 4 * L / C;
+  let poles, Q;
+  if (Math.abs(D) < 1e-6) { poles = [[-a, 0], [-a, 0]]; Q = t => C * V * (1 - (1 + a * t) * Math.exp(-a * t)); }
+  else if (D > 0) { const r = Math.sqrt(D) / (2 * L), s1 = -a + r, s2 = -a - r; poles = [[s1, 0], [s2, 0]]; Q = t => C * V * (1 + (s2 * Math.exp(s1 * t) - s1 * Math.exp(s2 * t)) / (s1 - s2)); }
+  else { const w = Math.sqrt(-D) / (2 * L); poles = [[-a, w], [-a, -w]]; Q = t => C * V * (1 - Math.exp(-a * t) * (Math.cos(w * t) + a / w * Math.sin(w * t))); }
+  const X = x => 860 + 18 * x, Y = y => 220 - 18 * y;
+  let h = `<line x1="0" x2="1080" y1="${Y(0)}" y2="${Y(0)}" stroke="#a8a3bd" stroke-width="3"/><line x1="${X(0)}" x2="${X(0)}" y1="0" y2="440" stroke="#a8a3bd" stroke-width="3"/>`;
+  h += `<path d="M${X(0) - 16},${Y(0) - 16}L${X(0) + 16},${Y(0) + 16}M${X(0) - 16},${Y(0) + 16}L${X(0) + 16},${Y(0) - 16}" stroke="#59a14f" stroke-width="8"/>`;
+  poles.forEach(([x, y]) => { h += `<path d="M${X(x) - 18},${Y(y) - 18}L${X(x) + 18},${Y(y) + 18}M${X(x) - 18},${Y(y) + 18}L${X(x) + 18},${Y(y) - 18}" stroke="#c62828" stroke-width="9"/>`; });
+  h += `<text x="1040" y="${Y(0) - 14}" text-anchor="end" font-size="38" fill="#33415c">Re s</text>`;
+  $("pl").innerHTML = h;
+  const Xt = t => 80 + 920 * t / 1.2, Yt = y => 330 - 150 * y, ts = Array.from({length: 601}, (_, j) => 1.2 * j / 600);
+  let q = `<line x1="60" x2="1040" y1="${Yt(0)}" y2="${Yt(0)}" stroke="#a8a3bd" stroke-width="3"/><line x1="60" x2="1040" y1="${Yt(1)}" y2="${Yt(1)}" stroke="#59a14f" stroke-width="4" stroke-dasharray="14 10"/>`;
+  q += `<path d="M${ts.map(t => `${Xt(t).toFixed(1)},${Yt(Q(t)).toFixed(1)}`).join("L")}" fill="none" stroke="#4e79a7" stroke-width="8"/>`;
+  $("qt").innerHTML = q;
+  return D;
+}
+const scenes = [["s1", 0, 5.5], ["s3", 5.5, 22.5], ["s5", 22.5, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.1 || (t > 22.5 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.2);
+  const R = t < 8 ? 2 : t < 14 ? lerp(2, 20, ease((t - 8) / 6)) : t < 15.5 ? 20 : lerp(20, 34, ease((t - 15.5) / 5));
+  const D = draw(R);
+  $("h3").innerHTML = t < 8 ? "Μικρή αντίσταση: μιγαδικοί πόλοι κοντά στον φανταστικό άξονα, έντονη <span class='hl'>ταλάντωση</span>."
+    : t < 14 ? "Μεγαλώνουμε το <span class='m'>R</span>: οι πόλοι κατεβαίνουν προς τον πραγματικό άξονα."
+    : t < 15.5 ? "<span class='m'>R</span> = 2√(<span class='m'>L</span>/<span class='m'>C</span>): οι πόλοι συναντώνται. Κρίσιμη απόσβεση."
+    : "Ακόμα μεγαλύτερο <span class='m'>R</span>: δύο πραγματικοί πόλοι, άνοδος χωρίς ταλάντωση.";
+  $("tb").innerHTML = `<span class='m'>R</span> = ${R.toFixed(1).replace(".", ",")} Ω &nbsp;·&nbsp; ${Math.abs(D) < 1e-6 ? "κρίσιμη" : D < 0 ? "υποκρίσιμη" : "υπερκρίσιμη"} απόσβεση`;
+  $("r1").style.opacity = fadeIn(t, 23.8);
+};
+render(0);
+</script>
+</body></html>
