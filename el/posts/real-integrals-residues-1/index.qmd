@@ -1,0 +1,334 @@
+---
+title: "Πραγματικά ολοκληρώματα με μιγαδικά εργαλεία, μέρος 1"
+description: "Πώς το θεώρημα των ολοκληρωτικών υπολοίπων υπολογίζει πραγματικά ολοκληρώματα: τριγωνομετρικά στο [0, 2π] με την αντικατάσταση z = e^(iθ), και ρητά στο (−∞, +∞) με ένα ημικύκλιο που μεγαλώνει. Με την κύρια τιμή κατά Cauchy, λυμένα παραδείγματα και ένα διαδραστικό όπου βλέπετε το τόξο να «σβήνει»."
+date: 2027-03-11
+image: thumbnail.png
+categories: [Ολοκληρωτικά υπόλοιπα, Εφαρμογές, R, Διαδραστικό]
+keywords: [υπολογισμός πραγματικών ολοκληρωμάτων, ολοκληρωτικά υπόλοιπα, contour integration, τριγωνομετρικά ολοκληρώματα, γενικευμένο ολοκλήρωμα, κύρια τιμή Cauchy, ημικυκλικό μονοπάτι, ρητές συναρτήσεις, 1/(1 + x⁴)]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+```
+
+Πόσο κάνει $\displaystyle\int_{-\infty}^{\infty} \frac{dx}{1 + x^4}$; Με τις μεθόδους της πραγματικής ανάλυσης, ο υπολογισμός θέλει παραγοντοποίηση του $1 + x^4$, ανάλυση σε απλά κλάσματα και αρκετή υπομονή. Με το [θεώρημα των ολοκληρωτικών υπολοίπων](../residue-theorem/index.qmd), η απάντηση $\frac{\pi}{\sqrt2}$ βγαίνει σε λίγες γραμμές. Η ιδέα είναι να δούμε το πραγματικό ολοκλήρωμα ως **κομμάτι** ενός επικαμπύλιου ολοκληρώματος στο μιγαδικό επίπεδο, να κλείσουμε την καμπύλη και να μετρήσουμε τους πόλους που περικλείει. Σε αυτό το άρθρο βλέπουμε τις δύο πιο συνηθισμένες κατηγορίες.
+
+## Κατηγορία 1: τριγωνομετρικά ολοκληρώματα στο [0, 2π]
+
+Ολοκληρώματα της μορφής
+
+$$
+\int_0^{2\pi} F(\cos\theta, \sin\theta)\,d\theta ,
+$$
+
+όπου $F$ ρητή συνάρτηση. Το διάστημα $[0, 2\pi]$ είναι ακριβώς μία περιφορά του μοναδιαίου κύκλου. Θέτουμε $z = e^{i\theta}$. Τότε $dz = ie^{i\theta}\,d\theta$, και από τον [τύπο του Euler](../polar-form-euler/index.qmd):
+
+$$
+\cos\theta = \frac12\left(z + \frac1z\right), \qquad \sin\theta = \frac{1}{2i}\left(z - \frac1z\right), \qquad d\theta = \frac{dz}{iz} .
+$$
+
+Το ολοκλήρωμα γίνεται $\oint_{|z|=1} g(z)\,dz$ για μια ρητή συνάρτηση $g$. Από εκεί:
+
+1. βρίσκουμε τους πόλους της $g$ **μέσα** στον μοναδιαίο δίσκο,
+2. υπολογίζουμε τα ολοκληρωτικά υπόλοιπα,
+3. εφαρμόζουμε το θεώρημα.
+
+**Παράδειγμα.** $\displaystyle\int_0^{2\pi} \frac{d\theta}{2 + \cos\theta}$. Με την αντικατάσταση,
+
+$$
+\int_0^{2\pi} \frac{d\theta}{2 + \cos\theta} = \oint_{|z|=1} \frac{1}{2 + \frac{z^2 + 1}{2z}} \cdot \frac{dz}{iz} = \frac{2}{i} \oint_{|z|=1} \frac{dz}{z^2 + 4z + 1} .
+$$
+
+Οι πόλοι είναι οι ρίζες του $z^2 + 4z + 1$, δηλαδή $z = -2 \pm \sqrt3$. Μόνο ο $z_0 = -2 + \sqrt3 \approx -0{,}27$ είναι μέσα στον μοναδιαίο κύκλο. Είναι απλός πόλος, με
+
+$$
+\operatorname{Res}\!\left(\frac{1}{z^2 + 4z + 1}, z_0\right) = \frac{1}{2z_0 + 4} = \frac{1}{2\sqrt3} .
+$$
+
+Άρα
+
+$$
+\int_0^{2\pi} \frac{d\theta}{2 + \cos\theta} = \frac{2}{i} \cdot 2\pi i \cdot \frac{1}{2\sqrt3} = \frac{2\pi}{\sqrt3} = \frac{2\pi\sqrt3}{3} .
+$$
+
+Το ίδιο ολοκλήρωμα υπολογίζεται και με την αντικατάσταση $t = \tan(\theta/2)$, αλλά με πολύ περισσότερες πράξεις.
+
+## Κατηγορία 2: ολοκληρώματα στο (−∞, +∞)
+
+### Κύρια τιμή κατά Cauchy
+
+Το γενικευμένο ολοκλήρωμα $\int_{-\infty}^{\infty} f(x)\,dx$ υπάρχει όταν υπάρχει το **διπλό** όριο $\lim_{\alpha \to -\infty}\lim_{\beta \to +\infty} \int_\alpha^\beta f(x)\,dx$, δηλαδή όταν τα δύο «μισά» $\int_{-\infty}^{c}$ και $\int_{c}^{\infty}$ συγκλίνουν χωριστά. Η μέθοδος των ολοκληρωτικών υπολοίπων όμως δίνει ένα **συμμετρικό** όριο,
+
+$$
+\operatorname{PV}\!\int_{-\infty}^{\infty} f(x)\,dx = \lim_{R \to \infty} \int_{-R}^{R} f(x)\,dx ,
+$$
+
+που λέγεται **κύρια τιμή κατά Cauchy**. Αν το γενικευμένο ολοκλήρωμα υπάρχει, οι δύο τιμές συμπίπτουν. Η κύρια τιμή όμως μπορεί να υπάρχει και όταν το ολοκλήρωμα δεν υπάρχει. Για παράδειγμα, $\operatorname{PV}\!\int_{-\infty}^{\infty} x\,dx = \lim_R \left[\frac{x^2}{2}\right]_{-R}^{R} = 0$, ενώ το $\int_0^\infty x\,dx$ αποκλίνει. Στα παρακάτω θα υποθέτουμε ότι το ολοκλήρωμα υπάρχει, οπότε η κύρια τιμή είναι η τιμή του.
+
+### Το ημικύκλιο
+
+Κλείνουμε το διάστημα $[-R, R]$ με το ημικύκλιο $\gamma_R(t) = Re^{it}$, $0 \le t \le \pi$, στο άνω ημιεπίπεδο. Για $R$ αρκετά μεγάλο, η κλειστή καμπύλη περικλείει όλους τους πόλους της $f$ με $\operatorname{Im} z > 0$, και από το θεώρημα:
+
+$$
+\int_{-R}^{R} f(x)\,dx + \int_{\gamma_R} f(z)\,dz = 2\pi i \sum_{\operatorname{Im} z_k > 0} \operatorname{Res}(f, z_k) .
+$$
+
+Αν δείξουμε ότι το ολοκλήρωμα στο τόξο τείνει στο $0$ καθώς $R \to \infty$, τότε το ζητούμενο ολοκλήρωμα είναι το δεξί μέλος. Αυτό το εξασφαλίζει η [ανισότητα ML](../contour-integrals/index.qmd#μήκος-καμπύλης-και-ανισότητα-ml) για ρητές συναρτήσεις:
+
+> **Πρόταση.** Αν $f = P/Q$, με $P, Q$ πολυώνυμα, $\deg Q \ge \deg P + 2$ και το $Q$ χωρίς ρίζες στον πραγματικό άξονα, τότε
+> $$
+> \int_{-\infty}^{\infty} \frac{P(x)}{Q(x)}\,dx = 2\pi i \sum_{\operatorname{Im} z_k > 0} \operatorname{Res}\!\left(\frac{P}{Q}, z_k\right) .
+> $$
+
+Πράγματι, πάνω στο τόξο $|f(z)| \le c/R^2$ για μεγάλο $R$, και το μήκος του τόξου είναι $\pi R$. Άρα το ολοκλήρωμα στο τόξο είναι το πολύ $\pi c / R \to 0$.
+
+**Παράδειγμα.** $\displaystyle\int_{-\infty}^{\infty} \frac{x^2}{1 + x^4}\,dx$. Η $f(z) = \frac{z^2}{1 + z^4}$ έχει τέσσερις απλούς πόλους, τις ρίζες του $z^4 = -1$:
+
+$$
+z_k = e^{i(\pi/4 + k\pi/2)}, \qquad k = 0, 1, 2, 3,
+$$
+
+έναν σε κάθε τεταρτημόριο. Στο άνω ημιεπίπεδο είναι οι $z_0 = e^{i\pi/4}$ και $z_1 = e^{3i\pi/4}$. Με τον κανόνα $g/h'$ και επειδή $z_k^4 = -1$:
+
+$$
+\operatorname{Res}(f, z_k) = \frac{z_k^2}{4z_k^3} = \frac{1}{4z_k} = \frac14 e^{-i(\pi/4 + k\pi/2)} .
+$$
+
+Το άθροισμα για $k = 0, 1$ είναι $\frac14\left(e^{-i\pi/4} + e^{-3i\pi/4}\right) = \frac14 \cdot (-i\sqrt2)$, άρα
+
+$$
+\int_{-\infty}^{\infty} \frac{x^2}{1 + x^4}\,dx = 2\pi i \cdot \left(-\frac{i\sqrt2}{4}\right) = \frac{\pi\sqrt2}{2} .
+$$
+
+Για το τόξο: $|1 + R^4 e^{4it}| \ge R^4 - 1$, άρα
+
+$$
+\left|\int_{\gamma_R} \frac{z^2}{1 + z^4}\,dz\right| \le \int_0^\pi \frac{R^2 \cdot R}{R^4 - 1}\,dt = \frac{\pi R^3}{R^4 - 1} \xrightarrow[R \to \infty]{} 0 .
+$$
+
+**Άρτιες συναρτήσεις.** Αν η $f$ είναι άρτια, $f(-x) = f(x)$, τότε $\int_0^\infty f(x)\,dx = \frac12 \int_{-\infty}^{\infty} f(x)\,dx$, οπότε η ίδια μέθοδος υπολογίζει και ολοκληρώματα στο $[0, \infty)$.
+
+**Γιατί χρειάζεται το $\deg Q \ge \deg P + 2$.** Για την $\frac{z}{1 + z^2}$ η διαφορά βαθμών είναι μόνο $1$. Το ολοκλήρωμα στο τόξο **δεν** μηδενίζεται: τείνει στο $\pi i$. Η κύρια τιμή είναι $0$, γιατί η συνάρτηση είναι περιττή, ενώ το γενικευμένο ολοκλήρωμα αποκλίνει. Δοκιμάστε το στο διαδραστικό.
+
+## Δοκιμάστε το: το τόξο που σβήνει
+
+Διαλέξτε μια συνάρτηση και μεγαλώστε το $R$. Το μονοπάτι αποτελείται από το ευθύγραμμο τμήμα $[-R, R]$ και το ημικύκλιο ακτίνας $R$. Ο πίνακας δείχνει τα δύο ολοκληρώματα, υπολογισμένα αριθμητικά, και το $2\pi i \sum \operatorname{Res}$ για τους πόλους που είναι μέσα στο μονοπάτι. Οι πόλοι σημειώνονται με ×, κόκκινοι όσοι είναι μέσα.
+
+Καθώς το $R$ μεγαλώνει, το ολοκλήρωμα στο τόξο τείνει στο $0$ και το ολοκλήρωμα στο τμήμα πλησιάζει την ακριβή τιμή. Με την $x/(1 + x^2)$ το τόξο **δεν** σβήνει.
+
+::: {.ix-panel}
+::: {.ix-title}
+Ημικυκλικό μονοπάτι για ολοκληρώματα στο (−∞, +∞)
+:::
+
+```{ojs}
+//| echo: false
+viewof f24 = Inputs.select(Object.keys(funcs24), {label: "f(x)", value: "x²/(1 + x⁴)"})
+viewof R24 = Inputs.range([0.5, 20], {step: 0.1, value: 2, label: "R"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = funcs24[f24], R = R24;
+  // Simpson σε [a, b] για μιγαδική συνάρτηση μιας πραγματικής μεταβλητής
+  const simpson = (g, a, b, n) => { const h = (b - a) / n; let s = C(0, 0);
+    for (let j = 0; j <= n; j++) { const w = j === 0 || j === n ? 1 : j % 2 ? 4 : 2; s = cadd(s, cmul(C(w * h / 3, 0), g(a + j * h))); } return s; };
+  const onArc = F.poles.some(p => Math.abs(cabs(p) - R) < 1e-9);
+  const seg = simpson(x => F.f(C(x, 0)), -R, R, 4000);
+  const arc = onArc ? null : simpson(t => cmul(F.f(cpolar(R, t)), cmul(C(0, R), cpolar(1, t))), 0, Math.PI, 2000);
+  // ολοκληρωτικό υπόλοιπο αριθμητικά: (1/2πi) ∮ f σε μικρό κύκλο
+  const res = p => { let s = C(0, 0); const M = 400, r = 1e-3; for (let k = 0; k < M; k++) { const e = cpolar(r, 2 * Math.PI * (k + 0.5) / M); s = cadd(s, cmul(F.f(cadd(p, e)), cmul(C(0, 2 * Math.PI / M), e))); } return cdiv(s, C(0, 2 * Math.PI)); };
+  const ins = F.poles.filter(p => p.im > 0 && cabs(p) < R);
+  const T = cmul(C(0, 2 * Math.PI), ins.reduce((s, p) => cadd(s, res(p)), C(0, 0)));
+  // σχέδιο: ημιεπίπεδο με κλίμακα που προσαρμόζεται στο R
+  const W = 340, H = 220, L = Math.max(2.2, 1.15 * R), k = (W / 2 - 10) / L, X = x => W / 2 + k * x, Y = y => H - 30 - k * y;
+  const g = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).style("width", "100%").style("max-width", W + "px");
+  g.append("line").attr("x1", 0).attr("x2", W).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#999");
+  g.append("line").attr("x1", X(0)).attr("x2", X(0)).attr("y1", 0).attr("y2", H).attr("stroke", "#999");
+  const pts = d3.range(0, 101).map(j => cpolar(R, Math.PI * j / 100));
+  g.append("path").attr("d", `M${X(-R)},${Y(0)}L${X(R)},${Y(0)}` + pts.map(p => `L${X(p.re)},${Y(p.im)}`).join("") + "Z")
+    .attr("fill", "#f28e2b").attr("fill-opacity", 0.1).attr("stroke", "#f28e2b").attr("stroke-width", 3);
+  g.append("path").attr("d", "M-7,-6L7,0L-7,6Z").attr("fill", "#f28e2b").attr("transform", `translate(${X(R / 2)},${Y(0)})`);
+  g.append("path").attr("d", "M-7,-6L7,0L-7,6Z").attr("fill", "#f28e2b").attr("transform", `translate(${X(0)},${Y(R)}) rotate(180)`);
+  F.poles.filter(p => Math.abs(p.re) < L && p.im > -30 / k).forEach(p => {
+    const c = ins.includes(p) ? "#c62828" : "#999";
+    g.append("path").attr("d", `M${X(p.re) - 5},${Y(p.im) - 5}L${X(p.re) + 5},${Y(p.im) + 5}M${X(p.re) - 5},${Y(p.im) + 5}L${X(p.re) + 5},${Y(p.im) - 5}`).attr("stroke", c).attr("stroke-width", 2.5);
+  });
+  g.append("text").attr("x", X(R)).attr("y", Y(0) + 16).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", "#777").text("R");
+  g.append("text").attr("x", X(-R)).attr("y", Y(0) + 16).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", "#777").text("−R");
+  const cl = z => C(Math.abs(z.re) < 5e-7 ? 0 : z.re, Math.abs(z.im) < 5e-7 ? 0 : z.im);
+  const why = onArc ? "Ένας πόλος είναι πάνω στο τόξο: αλλάξτε λίγο το R."
+    : F.bad ? "Εδώ deg Q = deg P + 1: το τόξο δεν σβήνει, αλλά τείνει στο πi. Η κύρια τιμή του τμήματος είναι 0, ενώ το γενικευμένο ολοκλήρωμα αποκλίνει."
+    : `Καθώς το R μεγαλώνει, το τόξο τείνει στο 0 και το τμήμα στην ακριβή τιμή ${F.exact}.`;
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = why;
+  const td = s => { const t = html`<td></td>`; t.innerHTML = s; return t; };
+  return html`<div class="ix-row"><div style="flex:0 1 340px">${g.node()}</div></div>
+    <table class="ix-tbl">
+      <tr>${td("∫<sub>−R</sub><sup>R</sup> f(x) dx")}<td><b>${cfmt(cl(seg), 5)}</b></td></tr>
+      <tr>${td("∫ στο τόξο")}<td>${onArc ? "—" : cfmt(cl(arc), 5)}</td></tr>
+      <tr><td>άθροισμα</td><td>${onArc ? "—" : cfmt(cl(cadd(seg, arc)), 5)}</td></tr>
+      <tr>${td("2πi Σ Res (πόλοι μέσα)")}<td>${onArc ? "—" : cfmt(cl(T), 5)}</td></tr></table>${note}`;
+}
+```
+:::
+
+## Επαλήθευση σε R
+
+Για ρητές συναρτήσεις με απλούς πόλους, όλη η μέθοδος χωράει σε λίγες γραμμές: η `polyroot` βρίσκει τις ρίζες του παρονομαστή, κρατάμε όσες έχουν θετικό φανταστικό μέρος, και αθροίζουμε τα $P(z_k)/Q'(z_k)$. Τα πολυώνυμα δίνονται με τους συντελεστές τους από τον σταθερό όρο προς τα πάνω:
+
+```{r}
+#| label: rational
+# ∫ P/Q στο (−∞, ∞) με ολοκληρωτικά υπόλοιπα στο άνω ημιεπίπεδο (απλοί πόλοι)
+pq_integral <- function(p, q) {
+  val <- function(cf, z) sapply(z, function(w) sum(cf * w^(seq_along(cf) - 1)))
+  dq <- q[-1] * seq_along(q[-1])          # συντελεστές της Q′
+  up <- polyroot(q)[Im(polyroot(q)) > 0]
+  2i * pi * sum(val(p, up) / val(dq, up))
+}
+# x²/(1 + x⁴), 1/(1 + x⁴), 1/(x² + 2x + 2)
+ex <- list(list(c(0, 0, 1), c(1, 0, 0, 0, 1), function(x) x^2 / (1 + x^4)),
+           list(1, c(1, 0, 0, 0, 1), function(x) 1 / (1 + x^4)),
+           list(1, c(2, 2, 1), function(x) 1 / (x^2 + 2 * x + 2)))
+t(sapply(ex, function(e) c(residues = Re(pq_integral(e[[1]], e[[2]])),
+                           integrate = integrate(e[[3]], -Inf, Inf)$value)))
+```
+
+Και για την κατηγορία 1, το παράδειγμα και η άσκηση 2:
+
+```{r}
+#| label: trig
+c(integrate(function(t) 1 / (2 + cos(t)), 0, 2 * pi)$value, 2 * pi / sqrt(3))
+c(integrate(function(t) cos(t) / (5 + 3 * cos(t)), 0, 2 * pi)$value, -pi / 6)
+```
+
+## Σύνοψη
+
+- **Κατηγορία 1:** για $\int_0^{2\pi} F(\cos\theta, \sin\theta)\,d\theta$ θέτουμε $z = e^{i\theta}$, $\cos\theta = \frac12(z + \frac1z)$, $\sin\theta = \frac{1}{2i}(z - \frac1z)$, $d\theta = \frac{dz}{iz}$, και αθροίζουμε τα ολοκληρωτικά υπόλοιπα **μέσα στον μοναδιαίο δίσκο**.
+- **Κατηγορία 2:** για $\int_{-\infty}^{\infty} P/Q$, με $\deg Q \ge \deg P + 2$ και χωρίς πραγματικές ρίζες του $Q$, κλείνουμε με ημικύκλιο. Το τόξο σβήνει από την ανισότητα ML, και το ολοκλήρωμα είναι $2\pi i$ επί το άθροισμα των ολοκληρωτικών υπολοίπων **στο άνω ημιεπίπεδο**.
+- Η μέθοδος δίνει την **κύρια τιμή κατά Cauchy**, που συμπίπτει με το γενικευμένο ολοκλήρωμα όταν αυτό υπάρχει.
+
+Στο επόμενο άρθρο προσθέτουμε τριγωνομετρικούς όρους, όπως στο $\int \frac{\cos x}{x^2 + 1}\,dx$. Εκεί η ανισότητα ML δεν αρκεί, και χρειαζόμαστε το λήμμα του Jordan.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz24 = [
+  {q: "Με την αντικατάσταση z = e<sup>iθ</sup>, με τι ισούται το dθ;",
+   opts: ["dz", "i dz", "dz/(iz)", "z dz"], ans: 2,
+   why: "dz = ie<sup>iθ</sup> dθ = iz dθ, άρα dθ = dz/(iz)."},
+  {q: "Στη μέθοδο του ημικυκλίου, ποιοι πόλοι μετράνε;",
+   opts: ["Όλοι", "Όσοι είναι στο άνω ημιεπίπεδο", "Όσοι είναι στο κάτω ημιεπίπεδο", "Όσοι είναι στον μοναδιαίο δίσκο"], ans: 1,
+   why: "Το ημικύκλιο κλείνει το [−R, R] στο άνω ημιεπίπεδο, οπότε περικλείει μόνο τους πόλους με Im z > 0."},
+  {q: "Πόσο κάνει το ∫<sub>−∞</sub><sup>∞</sup> dx/(1 + x<sup>2</sup>);",
+   opts: ["1", "π/2", "π", "2π"], ans: 2,
+   why: "Ο μόνος πόλος στο άνω ημιεπίπεδο είναι το i, με Res = 1/(2i). Άρα 2πi · 1/(2i) = π."},
+  {q: "Ποια συνθήκη εξασφαλίζει ότι το ολοκλήρωμα της P/Q στο τόξο τείνει στο 0;",
+   opts: ["deg Q ≥ deg P", "deg Q ≥ deg P + 1", "deg Q ≥ deg P + 2", "deg P ≥ deg Q"], ans: 2,
+   why: "Τότε |P/Q| ≤ c/R<sup>2</sup> στο τόξο, και με μήκος πR η ανισότητα ML δίνει πc/R → 0."},
+  {q: "Πόσο είναι η κύρια τιμή PV ∫<sub>−∞</sub><sup>∞</sup> x dx;",
+   opts: ["0", "∞", "Δεν υπάρχει", "1/2"], ans: 0,
+   why: "∫<sub>−R</sub><sup>R</sup> x dx = 0 για κάθε R. Το γενικευμένο ολοκλήρωμα όμως αποκλίνει."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup>, <sub> στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz24.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz24.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Υπολογίστε τα
+$$
+\int_0^{2\pi} \frac{\cos x}{5 + 3\cos x}\,dx \qquad \text{και} \qquad \int_0^{2\pi} \frac{\sin x}{5 + 3\cos x}\,dx .
+$$
+
+**3.** Υπολογίστε το $\displaystyle\int_0^{2\pi} \frac{dx}{e^{ix}(5 + 3\cos x)}$.
+
+**4.** Δείξτε ότι $\displaystyle\int_{-\infty}^{\infty} \frac{dx}{(1 + x^2)^2} = \frac{\pi}{2}$.
+
+**5.** Δείξτε ότι $\displaystyle\int_{-\infty}^{\infty} \frac{dx}{1 + x^4} = \frac{\pi\sqrt2}{2}$.
+
+**6.** Υπολογίστε το $\displaystyle\int_0^{\infty} \frac{dx}{(x^2 + a^2)^2}$, για $a > 0$.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. Γράφουμε $\frac{\cos x}{5 + 3\cos x} = \frac13\left(1 - \frac{5}{5 + 3\cos x}\right)$. Με τη μέθοδο της κατηγορίας 1, όπως στο παράδειγμα, $\int_0^{2\pi} \frac{dx}{5 + 3\cos x} = \frac{2\pi}{4} = \frac{\pi}{2}$: ο πόλος μέσα στον δίσκο είναι το $-\frac13$. Άρα το πρώτο είναι $\frac13\left(2\pi - \frac{5\pi}{2}\right) = -\frac{\pi}{6}$. Το δεύτερο είναι $0$, γιατί η συνάρτηση είναι περιττή ως προς $x = \pi$: η αντικατάσταση $x \mapsto 2\pi - x$ αλλάζει το πρόσημό της.
+3. Με $z = e^{ix}$ γίνεται
+$$
+\frac{2}{i}\oint_{|z|=1} \frac{dz}{z(3z^2 + 10z + 3)} = \frac{2}{3i}\oint_{|z|=1} \frac{dz}{z\left(z + \frac13\right)(z + 3)} .
+$$
+Μέσα στον κύκλο είναι οι πόλοι $0$ και $-\frac13$, με ολοκληρωτικά υπόλοιπα $\frac{1}{(1/3) \cdot 3} = 1$ και $\frac{1}{(-1/3)(8/3)} = -\frac98$. Άρα $\frac{2}{3i} \cdot 2\pi i \left(1 - \frac98\right) = -\frac{\pi}{6}$. Το αποτέλεσμα συμφωνεί με την άσκηση 2, αφού $e^{-ix} = \cos x - i\sin x$.
+4. Ο μόνος πόλος στο άνω ημιεπίπεδο είναι το $i$, τάξης $2$:
+$$
+\operatorname{Res}\!\left(\frac{1}{(z^2 + 1)^2}, i\right) = \lim_{z \to i} \frac{d}{dz} \frac{1}{(z + i)^2} = \frac{-2}{(2i)^3} = \frac{1}{4i} ,
+$$
+άρα $2\pi i \cdot \frac{1}{4i} = \frac{\pi}{2}$.
+5. Πόλοι στο άνω ημιεπίπεδο οι $e^{i\pi/4}$ και $e^{3i\pi/4}$, με $\operatorname{Res} = \frac{1}{4z_k^3} = -\frac{z_k}{4}$, αφού $z_k^4 = -1$. Το άθροισμα είναι $-\frac14\left(e^{i\pi/4} + e^{3i\pi/4}\right) = -\frac{i\sqrt2}{4}$, άρα $2\pi i \cdot \left(-\frac{i\sqrt2}{4}\right) = \frac{\pi\sqrt2}{2}$.
+6. Η συνάρτηση είναι άρτια, άρα $\int_0^\infty = \frac12\int_{-\infty}^{\infty}$. Πόλος τάξης $2$ στο $ia$:
+$$
+\operatorname{Res} = \lim_{z \to ia} \frac{d}{dz}\frac{1}{(z + ia)^2} = \frac{-2}{(2ia)^3} = \frac{1}{4ia^3} ,
+$$
+άρα $\int_{-\infty}^{\infty} = \frac{2\pi i}{4ia^3} = \frac{\pi}{2a^3}$ και $\int_0^\infty = \frac{\pi}{4a^3}$.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Πραγματικά ολοκληρώματα, μέρος 2: το λήμμα του Jordan.*
+
+```{ojs}
+//| echo: false
+// συναρτήσεις του διαδραστικού, οι πόλοι τους και η ακριβής τιμή
+funcs24 = {
+  const one = C(1, 0), pw = (z, n) => { let p = one; for (let j = 0; j < n; j++) p = cmul(p, z); return p; };
+  const r4 = [1, 3, 5, 7].map(k => cpolar(1, k * Math.PI / 4));
+  return {
+    "x²/(1 + x⁴)": {f: z => cdiv(cmul(z, z), cadd(one, pw(z, 4))), poles: r4, exact: "π√2/2 ≈ 2,22144"},
+    "1/(1 + x⁴)": {f: z => cdiv(one, cadd(one, pw(z, 4))), poles: r4, exact: "π√2/2 ≈ 2,22144"},
+    "1/(1 + x²)²": {f: z => cdiv(one, pw(cadd(one, cmul(z, z)), 2)), poles: [C(0, 1), C(0, -1)], exact: "π/2 ≈ 1,5708"},
+    "1/(x² + 2x + 2)": {f: z => cdiv(one, cadd(cadd(cmul(z, z), cmul(C(2, 0), z)), C(2, 0))), poles: [C(-1, 1), C(-1, -1)], exact: "π ≈ 3,14159"},
+    "x/(1 + x²)": {f: z => cdiv(z, cadd(one, cmul(z, z))), poles: [C(0, 1), C(0, -1)], exact: "—", bad: true}
+  };
+}
+// πράξεις με μιγαδικούς ως αντικείμενα {re, im}
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

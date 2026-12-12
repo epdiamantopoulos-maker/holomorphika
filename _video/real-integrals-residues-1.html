@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:300px">Πόσο κάνει <span style="white-space:nowrap">∫ d<span class="m">x</span> / (1 + <span class="m">x</span>⁴)</span> σε όλο το ℝ;</div>
+  <div class="big hl" id="q1" style="top:740px">Η απάντηση έρχεται από το μιγαδικό επίπεδο.</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" style="top:260px">Θέλουμε το εμβαδόν κάτω από την καμπύλη, από το −∞ ως το +∞.</div>
+  <svg id="pr" width="1080" height="640" style="position:absolute;left:0;top:560px"></svg>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" id="h3" style="top:230px">&nbsp;</div>
+  <svg id="pc" width="1080" height="660" style="position:absolute;left:0;top:470px;overflow:hidden"></svg>
+  <div class="mid" id="tb" style="top:1150px;font-size:52px;line-height:1.45">&nbsp;</div>
+</div>
+<div class="scene" id="s5">
+  <div class="big" style="top:320px;font-size:84px;white-space:nowrap">= 2π<span class="m">i</span> (Res + Res)</div>
+  <div class="big hl" style="top:470px;font-size:96px;white-space:nowrap">= π / √2 ≈ 2,221</div>
+  <div class="mid" id="r1" style="top:760px">Δύο ολοκληρωτικά υπόλοιπα στη θέση μιας δύσκολης ολοκλήρωσης.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Πραγματικά ολοκληρώματα με μιγαδικά εργαλεία, με διαδραστικό:");
+// σκηνή 2: η 1/(1 + x⁴) και το εμβαδόν
+const xs = Array.from({length: 601}, (_, k) => -4 + 8 * k / 600), sx = 120, ox = 540, oy = 560, sy = 420;
+const curve = xs.map(x => `${(ox + sx * x).toFixed(1)},${(oy - sy / (1 + x ** 4)).toFixed(1)}`);
+$("pr").innerHTML = `<path id="area" d="M${ox - sx * 4},${oy}L${curve.join("L")}L${ox + sx * 4},${oy}Z" fill="#4e79a7" fill-opacity="0.25"/>
+  <line x1="20" x2="1060" y1="${oy}" y2="${oy}" stroke="#a8a3bd" stroke-width="3"/>
+  <line x1="${ox}" x2="${ox}" y1="40" y2="620" stroke="#a8a3bd" stroke-width="3"/>
+  <path d="M${curve.join("L")}" fill="none" stroke="#4e79a7" stroke-width="9"/>`;
+// σκηνή 3: ημικύκλιο ακτίνας R· ολοκληρώματα στο τμήμα και στο τόξο (Simpson)
+const f = (re, im) => { // 1/(1 + z⁴)
+  const a = re * re - im * im, b = 2 * re * im, c = a * a - b * b + 1, d = 2 * a * b, m = c * c + d * d; return [c / m, -d / m]; };
+function simpson(g, a, b, n) { const h = (b - a) / n; let s = [0, 0];
+  for (let j = 0; j <= n; j++) { const w = j === 0 || j === n ? 1 : j % 2 ? 4 : 2, v = g(a + j * h); s[0] += w * v[0]; s[1] += w * v[1]; } return [s[0] * h / 3, s[1] * h / 3]; }
+function draw(R) {
+  const L = Math.max(1.6, 1.2 * R), k = 480 / L, X = x => 540 + k * x, Y = y => 600 - k * y;
+  let h = `<line x1="0" x2="1080" y1="${Y(0)}" y2="${Y(0)}" stroke="#a8a3bd" stroke-width="3"/><line x1="${X(0)}" x2="${X(0)}" y1="0" y2="660" stroke="#a8a3bd" stroke-width="3"/>`;
+  const arc = Array.from({length: 121}, (_, j) => { const t = Math.PI * j / 120; return `${X(R * Math.cos(t)).toFixed(1)},${Y(R * Math.sin(t)).toFixed(1)}`; });
+  h += `<path d="M${X(-R)},${Y(0)}L${arc.slice().reverse().join("L")}Z" fill="#f28e2b" fill-opacity="0.12" stroke="#f28e2b" stroke-width="8"/>`;
+  [1, 3, 5, 7].forEach(j => { const x = X(Math.cos(j * Math.PI / 4)), y = Y(Math.sin(j * Math.PI / 4)), inside = j < 5 && R > 1;
+    const c = inside ? "#c62828" : "#a8a3bd";
+    h += `<path d="M${x - 18},${y - 18}L${x + 18},${y + 18}M${x - 18},${y + 18}L${x + 18},${y - 18}" stroke="${c}" stroke-width="8"/>`; });
+  $("pc").innerHTML = h;
+  const seg = simpson(x => f(x, 0), -R, R, 2000);
+  const ar = simpson(t => { const re = R * Math.cos(t), im = R * Math.sin(t), v = f(re, im); return [-(v[0] * im + v[1] * re), v[0] * re - v[1] * im]; }, 0, Math.PI, 2000);
+  const n = v => v.toLocaleString("el-GR", {minimumFractionDigits: 3, maximumFractionDigits: 3}).replace("-", "−");
+  $("tb").innerHTML = `τμήμα [−R, R]: <b>${n(seg[0])}</b><br>τόξο: <b>${n(Math.abs(ar[0]) < 5e-4 ? 0 : ar[0])}</b><br>άθροισμα: <span class="hl"><b>${n(seg[0] + ar[0])}</b></span> &nbsp;(R = ${n(R).replace(/0+$/, "").replace(/,$/, "")})`;
+}
+const scenes = [["s1", 0, 5.5], ["s2", 5.5, 10.5], ["s3", 10.5, 22.5], ["s5", 22.5, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.1 || (t > 22.5 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.2);
+  const R = t < 13 ? 0.8 : t < 15.5 ? lerp(0.8, 1.6, ease((t - 13) / 2.5)) : Math.exp(lerp(Math.log(1.6), Math.log(12), ease((t - 16) / 5.5)));
+  draw(R);
+  $("h3").innerHTML = t < 13.5 ? "Κλείνουμε το [−<span class='m'>R</span>, <span class='m'>R</span>] με ένα ημικύκλιο."
+    : t < 16 ? "Μόλις οι δύο πάνω πόλοι μπουν μέσα, το άθροισμα είναι 2π<span class='m'>i</span> Σ Res."
+    : "Όσο μεγαλώνει το <span class='m'>R</span>, το ολοκλήρωμα στο τόξο <span class='hl'>σβήνει</span>.";
+  $("r1").style.opacity = fadeIn(t, 23.6);
+};
+render(0);
+</script>
+</body></html>
