@@ -235,6 +235,23 @@ thumbs[["mobius-transformations"]] <- function() {
   arrows(-0.45, 2.45, 0.45, 2.45, lwd = 5, col = a(ink, 0.5), length = 0.15)
 }
 
+thumbs[["contour-integrals"]] <- function() {
+  # κλειστή καμπύλη με διαμέριση (αριστερά) και η «διαδρομή» των μερικών αθροισμάτων Riemann της z̄³ (δεξιά)
+  plot.new(); plot.window(c(-4.3, 4.3), c(-2.85, 2.85), asp = 1)
+  g <- function(t) (1 + 0.25 * cos(3 * t)) * exp(1i * t)
+  n <- 22; tk <- 2 * pi * (0:n) / n; zk <- g(tk); fine <- g(seq(0, 2 * pi, length.out = 400))
+  pal <- grDevices::colorRampPalette(c(col["blue"], col["teal"], col["orange"]))(n)
+  lines(-2.2 + 1.7 * Re(fine), 1.7 * Im(fine), col = a(col["blue"], 0.35), lwd = 10)
+  for (k in 1:n) segments(-2.2 + 1.7 * Re(zk[k]), 1.7 * Im(zk[k]), -2.2 + 1.7 * Re(zk[k + 1]), 1.7 * Im(zk[k + 1]), col = pal[k], lwd = 5)
+  points(-2.2 + 1.7 * Re(zk[-1]), 1.7 * Im(zk[-1]), pch = 19, cex = 1.3, col = ink)
+  w <- c(0, cumsum(Conj(zk[1:n])^3 * diff(zk)))
+  s <- 3.6 / max(diff(range(Re(w))), diff(range(Im(w))))
+  x0 <- 2.35 - s * mean(range(Re(w))); y0 <- -s * mean(range(Im(w)))
+  for (k in 1:n) segments(x0 + s * Re(w[k]), y0 + s * Im(w[k]), x0 + s * Re(w[k + 1]), y0 + s * Im(w[k + 1]), col = pal[k], lwd = 7)
+  points(x0, y0, pch = 19, cex = 2, col = ink)
+  circ(complex(real = x0 + s * Re(w[n + 1]), imaginary = y0 + s * Im(w[n + 1])), 0.16, col = col["red"], lwd = 5)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))

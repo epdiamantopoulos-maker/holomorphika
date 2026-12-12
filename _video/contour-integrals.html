@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:300px">Ολοκλήρωμα πάνω σε κύκλο;</div>
+  <div class="big hl" id="q1" style="top:620px">Βάζουμε τα βήματα <span class="m">f</span>(<span class="m">z</span>)·Δ<span class="m">z</span> το ένα μετά το άλλο.</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" id="h2" style="top:220px">&nbsp;</div>
+  <svg id="pz" width="1080" height="430" style="position:absolute;left:0;top:470px"></svg>
+  <svg id="pw" width="1080" height="520" style="position:absolute;left:0;top:920px;overflow:hidden"></svg>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:300px">Η διαφορά;</div>
+  <div class="mid" id="r1" style="top:440px">Η <span class="m">z</span>² έχει παράγουσα, την <span class="m">z</span>³/3: σε κλειστή διαδρομή δίνει <span class="hl">0</span>.</div>
+  <div class="mid" id="r2" style="top:760px">Η 1/<span class="m">z</span> δεν έχει παράγουσα γύρω από το 0: δίνει <span class="hl">2π<span class="m">i</span></span>.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Επικαμπύλιο ολοκλήρωμα, με διαδραστικό:");
+// πάνω: ο μοναδιαίος κύκλος με τη διαμέριση· κάτω: τα μερικά αθροίσματα Σ f(z_k)Δz_k
+const N = 40, zk = Array.from({length: N + 1}, (_, k) => [Math.cos(2 * Math.PI * k / N), Math.sin(2 * Math.PI * k / N)]);
+const PZ = plane($("pz"), 540, 215, 170, 2.6, 1.2, false);
+svgEl($("pz"), "text", {x: 60, y: 50, "font-size": 40, fill: "#8f8aa6", "font-weight": 600}).textContent = "z";
+svgEl($("pz"), "circle", {cx: 540, cy: 215, r: 170, fill: "none", stroke: "#4e79a7", "stroke-opacity": 0.3, "stroke-width": 14});
+const chords = svgEl($("pz"), "path", {fill: "none", stroke: "#4e79a7", "stroke-width": 6});
+const cur = svgEl($("pz"), "circle", {r: 15, fill: "#f28e2b", stroke: "#fff", "stroke-width": 4});
+const wg = svgEl($("pw"), "g", {});
+const wlab = svgEl($("pw"), "text", {x: 60, y: 50, "font-size": 40, fill: "#8f8aa6", "font-weight": 600});
+const walk = svgEl($("pw"), "path", {fill: "none", stroke: "#f28e2b", "stroke-width": 7, "stroke-linejoin": "round"});
+const w0 = svgEl($("pw"), "circle", {r: 12, fill: "#241f35"});
+const wend = svgEl($("pw"), "circle", {r: 12, fill: "#f28e2b"});
+const res = svgEl($("pw"), "text", {"font-size": 56, "font-weight": 800, fill: "#c62828"});
+const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+const fs = {inv: z => { const d = z[0] * z[0] + z[1] * z[1]; return [z[0] / d, -z[1] / d]; }, sq: z => mul(z, z)};
+// κάτω επίπεδο: κέντρο και κλίμακα για κάθε συνάρτηση
+const view = {inv: [540, 480, 68], sq: [660, 260, 430]};
+function frame(fn, p) {
+  const m = Math.min(N, p * N), K = Math.floor(m), [ox, oy, s] = view[fn];
+  wg.innerHTML = ""; plane(wg, ox, oy, s, 20, 20, false);
+  const pts = [[0, 0]];
+  for (let k = 0; k < K; k++) {
+    const dz = [zk[k + 1][0] - zk[k][0], zk[k + 1][1] - zk[k][1]], st = mul(fs[fn](zk[k]), dz);
+    pts.push([pts[k][0] + st[0], pts[k][1] + st[1]]);
+  }
+  const P = q => `${(ox + s * q[0]).toFixed(1)},${(oy - s * q[1]).toFixed(1)}`;
+  walk.setAttribute("d", "M" + pts.map(P).join("L"));
+  w0.setAttribute("cx", ox); w0.setAttribute("cy", oy);
+  const e = pts[pts.length - 1]; wend.setAttribute("cx", ox + s * e[0]); wend.setAttribute("cy", oy - s * e[1]);
+  chords.setAttribute("d", "M" + zk.slice(0, K + 1).map(z => `${PZ.X(z[0])},${PZ.Y(z[1])}`).join("L"));
+  const c = zk[Math.min(K, N)]; cur.setAttribute("cx", PZ.X(c[0])); cur.setAttribute("cy", PZ.Y(c[1]));
+  res.textContent = K === N ? (fn === "inv" ? "≈ 2πi" : "= 0") : "";
+  res.setAttribute("x", ox + s * e[0] + 30); res.setAttribute("y", oy - s * e[1] + (fn === "inv" ? 40 : -30));
+  wlab.textContent = fn === "inv" ? "Σ (1/z)·Δz" : "Σ z²·Δz";
+}
+const scenes = [["s1", 0, 5.5], ["s2", 5.5, 22.5], ["s3", 22.5, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.1 || (t > 22.5 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.2);
+  if (t < 14.2) {
+    frame("inv", ease((t - 6.2) / 6.5));
+    $("h2").innerHTML = "<span class='m'>f</span>(<span class='m'>z</span>) = 1/<span class='m'>z</span>: κάθε βήμα δείχνει προς τα πάνω.";
+  } else {
+    frame("sq", ease((t - 14.8) / 6));
+    $("h2").innerHTML = "<span class='m'>f</span>(<span class='m'>z</span>) = <span class='m'>z</span>²: τα βήματα κάνουν κύκλους και <b>επιστρέφουν</b>.";
+  }
+  $("r1").style.opacity = fadeIn(t, 23.3); $("r2").style.opacity = fadeIn(t, 24.6);
+};
+render(0);
+</script>
+</body></html>
