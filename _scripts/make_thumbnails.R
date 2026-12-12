@@ -252,6 +252,21 @@ thumbs[["contour-integrals"]] <- function() {
   circ(complex(real = x0 + s * Re(w[n + 1]), imaginary = y0 + s * Im(w[n + 1])), 0.16, col = col["red"], lwd = 5)
 }
 
+thumbs[["cauchy-theorem"]] <- function() {
+  # αριστερά: δύο καμπύλες γύρω από ανώμαλο σημείο (ίδιο ολοκλήρωμα, παραμόρφωση)· δεξιά: καμπύλη χωρίς ανώμαλο σημείο μέσα (0)
+  plot.new(); plot.window(c(-4.3, 4.3), c(-2.85, 2.85), asp = 1)
+  t <- seq(0, 2 * pi, length.out = 400)
+  arrow_on <- function(z, k, cl) arrows(Re(z[k]), Im(z[k]), Re(z[k + 6]), Im(z[k + 6]), col = cl, lwd = 6, length = 0.18)
+  b1 <- -1.9 + (1.9 + 0.35 * cos(3 * t) + 0.2 * sin(2 * t)) * exp(1i * t)
+  b2 <- -1.9 + 0.75 * exp(1i * t)
+  for (b in list(list(b1, col["orange"]), list(b2, a(col["orange"], 0.6)))) { lines(Re(b[[1]]), Im(b[[1]]), col = b[[2]], lwd = 6); arrow_on(b[[1]], 100, b[[2]]); arrow_on(b[[1]], 300, b[[2]]) }
+  x0 <- -1.9; segments(x0 - 0.22, -0.22, x0 + 0.22, 0.22, col = col["red"], lwd = 7); segments(x0 - 0.22, 0.22, x0 + 0.22, -0.22, col = col["red"], lwd = 7)
+  b3 <- 2.6 + 0.35i + (1.05 + 0.25 * cos(2 * t + 1)) * exp(1i * t)
+  polygon(Re(b3), Im(b3), col = a(col["green"], 0.15), border = NA)
+  lines(Re(b3), Im(b3), col = col["green"], lwd = 6); arrow_on(b3, 100, col["green"]); arrow_on(b3, 300, col["green"])
+  x1 <- 2.3; y1 <- -1.75; segments(x1 - 0.22, y1 - 0.22, x1 + 0.22, y1 + 0.22, col = col["red"], lwd = 7); segments(x1 - 0.22, y1 + 0.22, x1 + 0.22, y1 - 0.22, col = col["red"], lwd = 7)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))

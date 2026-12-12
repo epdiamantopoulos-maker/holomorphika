@@ -1,0 +1,351 @@
+---
+title: "Cauchy's integral theorem"
+description: "If f is holomorphic on a simply connected domain, its integral over every closed curve is 0. Simply connected domains, the proof with Green's theorem and the Cauchy–Riemann equations, path independence, deforming contours, and an interactive where you move a curve around singular points."
+date: 2027-02-23
+image: thumbnail.png
+categories: [Integration, R, Interactive]
+keywords: [Cauchy's theorem, Cauchy integral theorem, Cauchy–Goursat theorem, simply connected domain, connected set, Green's theorem, path independence, deformation of contours]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+```
+
+In the [previous post](../contour-integrals/index.qmd) we saw two things that seem to clash. If $f$ has an antiderivative, its integral over every closed curve is $0$. Yet $1/z$, which is holomorphic everywhere except at $0$, gives $\oint_{|z|=1} dz/z = 2\pi i$. So when does a closed integral vanish? The answer is the most important theorem of complex analysis, and it depends on a geometric feature of the domain: whether it has "holes".
+
+## Connected and simply connected domains
+
+A set $U \subseteq \mathbb{C}$ is **connected** if it cannot be split into two non-empty, separated pieces. For open sets this means that any two of its points can be joined by a curve inside $U$. Two disjoint discs together are not a connected set.
+
+A connected set is **simply connected** if every closed curve in it can be shrunk continuously to a point without leaving the set. Intuitively: it has no holes.
+
+| Set | Connected | Simply connected |
+|---|---|---|
+| a disc, a square, all of $\mathbb{C}$ | yes | yes |
+| $\mathbb{C} \setminus (-\infty, 0]$ | yes | yes |
+| the annulus $1 < \lvert z \rvert < 2$ | yes | no |
+| $\mathbb{C} \setminus \{0\}$ | yes | no |
+| two disjoint discs | no | no |
+
+In $\mathbb{C} \setminus \{0\}$ the unit circle cannot be shrunk to a point without passing through $0$, which is missing. By contrast, $\mathbb{C} \setminus (-\infty, 0]$ has no hole: the slit along the negative real axis prevents any curve from winding around $0$.
+
+## Green's theorem
+
+The proof we will give rests on a theorem from multivariable calculus. If $C$ is a simple closed smooth curve, positively (counterclockwise) oriented, $D$ the region it encloses, and $L, M$ have continuous partial derivatives on a set containing $D$, then
+
+$$
+\oint_C L\,dx + M\,dy = \iint_D \left( \frac{\partial M}{\partial x} - \frac{\partial L}{\partial y} \right) dx\,dy .
+$$
+
+The quantity $\partial M/\partial x - \partial L/\partial y$ is the **curl** of the field $(L, M)$: its "rotation" per unit area. Green's theorem says that the total circulation along the boundary equals the sum of the curls inside. It is something like the fundamental theorem of calculus for vector fields in the plane.
+
+## The theorem
+
+> **Cauchy's integral theorem.** Let $U \subseteq \mathbb{C}$ be a simply connected open set and $f : U \to \mathbb{C}$ holomorphic on $U$. Then for every simple, closed, piecewise smooth path $\gamma$ in $U$,
+> $$
+> \oint_\gamma f(z)\,dz = 0 .
+> $$
+
+*Proof* (with the extra assumption that $f'$ is continuous). Write $f = u + iv$ and $dz = dx + i\,dy$:
+
+$$
+\oint_\gamma f(z)\,dz = \oint_\gamma (u\,dx - v\,dy) + i \oint_\gamma (v\,dx + u\,dy) .
+$$
+
+Apply Green's theorem to each integral. For the first $L = u$, $M = -v$; for the second $L = v$, $M = u$:
+
+$$
+\begin{aligned}
+\oint_\gamma (u\,dx - v\,dy) &= \iint_D \left( -\frac{\partial v}{\partial x} - \frac{\partial u}{\partial y} \right) dx\,dy , \\
+\oint_\gamma (v\,dx + u\,dy) &= \iint_D \left( \frac{\partial u}{\partial x} - \frac{\partial v}{\partial y} \right) dx\,dy .
+\end{aligned}
+$$
+
+By the [Cauchy–Riemann equations](../cauchy-riemann/index.qmd), $u_x = v_y$ and $u_y = -v_x$, so both brackets vanish at every point. $\blacksquare$
+
+The assumption that $f'$ is continuous is needed to apply Green's theorem. Goursat showed in 1900 that the theorem holds without it, using a proof that repeatedly subdivides triangles. In fact, as we will see in the next post, $f'$ always turns out to be continuous.
+
+**Examples.**
+
+1. Every polynomial, $e^z$, $\sin z$ and $\cos z$ are holomorphic on all of $\mathbb{C}$, so their integral over every closed curve is $0$.
+2. If $\gamma$ is the circle $|z - 2| = 1$, then
+$$
+\oint_\gamma \frac{dz}{z} = 0, \qquad \oint_\gamma \operatorname{Log} z\,dz = 0, \qquad \oint_\gamma \sin z\,dz = 0 .
+$$
+The closed disc $|z - 2| \le 1$ does not contain $0$ and does not meet the negative real axis. So it lies inside a simply connected open set where all three functions are holomorphic, for example the half-plane $\operatorname{Re} z > 0$.
+
+**Why "simply connected" is needed.** The function $1/z$ is holomorphic on $\mathbb{C} \setminus \{0\}$, yet $\oint_{|z|=1} dz/z = 2\pi i$. There is no contradiction: $\mathbb{C} \setminus \{0\}$ is not simply connected, and every simply connected set containing the unit circle necessarily contains $0$ as well.
+
+## Path independence
+
+> **Corollary.** If $U$ is a simply connected domain and $f$ is holomorphic on $U$, then for any $z_1, z_2 \in U$ the integral $\displaystyle\int_{z_1}^{z_2} f(z)\,dz$ has the same value along every path from $z_1$ to $z_2$ in $U$.
+
+*Proof.* If $\gamma_1, \gamma_2$ both go from $z_1$ to $z_2$, then $\gamma_1 + (-\gamma_2)$ is closed, so
+
+$$
+0 = \oint_{\gamma_1 - \gamma_2} f(z)\,dz = \int_{\gamma_1} f(z)\,dz - \int_{\gamma_2} f(z)\,dz . \qquad \blacksquare
+$$
+
+This lets us define $F(z) = \int_{z_0}^{z} f(\zeta)\,d\zeta$, from a fixed $z_0$ and along any route. One can show that $F' = f$: **every holomorphic function on a simply connected domain has an antiderivative.** This gives Cauchy's theorem a natural interpretation. The integral $\int_\gamma f\,dz = F(\gamma(\beta)) - F(\gamma(\alpha))$ is the "displacement" of $F$ as $z$ runs along $\gamma$. When the curve goes round and returns to the same point, the displacement is $0$.
+
+## Deforming contours
+
+A very useful consequence concerns functions with "holes". Let $\gamma_1$ and $\gamma_2$ be two simple closed curves, positively oriented, $\gamma_2$ inside $\gamma_1$, and $f$ holomorphic on the region between them and on the curves. If we cut that region with two line segments, we split it into two simply connected pieces. The theorem gives $0$ on each, the integrals along the cuts cancel, and we are left with
+
+$$
+\oint_{\gamma_1} f(z)\,dz = \oint_{\gamma_2} f(z)\,dz .
+$$
+
+So a curve can be **deformed** freely without changing the integral, as long as it does not pass over a point where $f$ is not holomorphic. For example, for **every** simple closed positively oriented curve around $z_0$,
+
+$$
+\oint_\gamma \frac{dz}{z - z_0} = 2\pi i ,
+$$
+
+because we can shrink it to a small circle $z_0 + \varepsilon e^{it}$, where the computation is the same as for the unit circle.
+
+## Physical interpretation
+
+The identity
+
+$$
+\oint f\,dz = \oint (u\,dx - v\,dy) + i\oint (v\,dx + u\,dy)
+$$
+
+associates two vector fields with every complex function, $F_1 = (u, -v)$ and $F_2 = (v, u)$. Their circulations along $\gamma$ are the real and imaginary parts of the integral. The Cauchy–Riemann equations say precisely that $\operatorname{curl} F_1 = \operatorname{curl} F_2 = 0$: the fields are **irrotational**. This correspondence is used for ideal fluid flow, electromagnetism and heat transfer.
+
+## Try it: move the curve
+
+Choose a function and move a closed curve, a circle or a square, positively oriented. The points where $f$ is not holomorphic are marked with a red ×, and the branch cut of $\operatorname{Log}$ with a dashed red line. You can also move the centre by clicking on the plane. The integral is computed numerically.
+
+Try $1/z$: as long as $0$ stays outside, the integral is $0$; as soon as it is inside, it becomes $2\pi i$, whatever the size or shape. Then try $1/(z^2 + 1)$ with $i$ inside, with $-i$ inside, and with both.
+
+::: {.ix-panel}
+::: {.ix-title}
+Closed integrals and singular points
+:::
+
+```{ojs}
+//| echo: false
+viewof f19 = Inputs.select(Object.keys(funcs19), {label: "f(z)", value: "1/z"})
+viewof sh19 = Inputs.radio(["circle", "square"], {label: "Curve", value: "circle"})
+viewof x19 = Inputs.range([-2, 2], {step: 0.05, value: 1.5, label: "Re of centre"})
+viewof y19 = Inputs.range([-2, 2], {step: 0.05, value: 0, label: "Im of centre"})
+viewof r19 = Inputs.range([0.2, 2.5], {step: 0.05, value: 1, label: "size"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = funcs19[f19], c = C(x19, y19), r = r19, circ = sh19 === "circle";
+  // positively oriented parametrization: points z_k and derivatives
+  const N = f19 === "Log z" ? 200000 : 4000, pts = [], ders = [];
+  for (let k = 0; k < N; k++) {
+    const s = (k + 0.5) / N;
+    if (circ) { const e = cpolar(r, 2 * Math.PI * s); pts.push(cadd(c, e)); ders.push(cmul(C(0, 2 * Math.PI), e)); }
+    else {
+      // square with centre c and half-side r: 4 sides
+      const q = Math.floor(4 * s), u = 4 * s - q;
+      const V = [C(r, -r), C(r, r), C(-r, r), C(-r, -r)], a = V[q], b = V[(q + 1) % 4];
+      pts.push(cadd(c, cadd(a, cmul(csub(b, a), C(u, 0))))); ders.push(cmul(csub(b, a), C(4, 0)));
+    }
+  }
+  const inside = p => circ ? cabs(csub(p, c)) < r - 1e-9 : Math.abs(p.re - c.re) < r - 1e-9 && Math.abs(p.im - c.im) < r - 1e-9;
+  const onCurve = p => circ ? Math.abs(cabs(csub(p, c)) - r) < 1e-9 : Math.abs(Math.max(Math.abs(p.re - c.re), Math.abs(p.im - c.im)) - r) < 1e-9;
+  const sing = sing19[f19], bad = sing.some(onCurve);
+  // integral: trapezoidal rule on the circle (very accurate for periodic functions), midpoints on each side of the square;
+  // many more points for Log, which jumps across the cut
+  let I = C(0, 0);
+  if (!bad && circ) for (let k = 0; k < N; k++) I = cadd(I, cmul(C(1 / N, 0), cmul(F(pts[k]), ders[k])));
+  if (!bad && !circ) {
+    const V = [C(r, -r), C(r, r), C(-r, r), C(-r, -r)], m = f19 === "Log z" ? 50000 : 1000;
+    for (let q = 0; q < 4; q++) { const a = cadd(c, V[q]), b = cadd(c, V[(q + 1) % 4]), d = csub(b, a);
+      for (let j = 0; j < m; j++) I = cadd(I, cmul(F(cadd(a, cmul(d, C((j + 0.5) / m, 0)))), cmul(d, C(1 / m, 0)))); }
+  }
+  const ins = sing.filter(inside);
+  const cutHit = f19 === "Log z" && (circ ? (c.re <= 0 ? Math.abs(c.im) < r : cabs(c) < r) : (c.re - r <= 0 && Math.abs(c.im) < r));
+  // drawing
+  const S = 320, L = 3, k = S / (2 * L), X = z => S / 2 + k * z.re, Y = z => S / 2 - k * z.im;
+  const g = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px").style("cursor", "crosshair");
+  for (let j = -L; j <= L; j++) {
+    g.append("line").attr("x1", X(C(j, 0))).attr("x2", X(C(j, 0))).attr("y1", 0).attr("y2", S).attr("stroke", j === 0 ? "#999" : "#eee");
+    g.append("line").attr("y1", Y(C(0, j))).attr("y2", Y(C(0, j))).attr("x1", 0).attr("x2", S).attr("stroke", j === 0 ? "#999" : "#eee");
+  }
+  const holo = !bad && !cutHit && ins.length === 0 && f19 !== "z̄";
+  const col = holo ? "#59a14f" : "#f28e2b";
+  if (f19 === "Log z") g.append("line").attr("x1", 0).attr("x2", X(C(0, 0))).attr("y1", Y(C(0, 0))).attr("y2", Y(C(0, 0))).attr("stroke", "#c62828").attr("stroke-width", 3).attr("stroke-dasharray", "6 4");
+  g.append("path").attr("d", d3.line().x(X).y(Y)(pts.filter((_, j) => j % (N / 200) === 0)) + "Z").attr("fill", col).attr("fill-opacity", 0.12).attr("stroke", col).attr("stroke-width", 3);
+  [0.125, 0.375, 0.625, 0.875].forEach(s => { const j = Math.floor(s * N), p = pts[j], d = ders[j], ang = Math.atan2(-d.im, d.re) * 180 / Math.PI;
+    g.append("path").attr("d", "M-7,-6L7,0L-7,6Z").attr("fill", col).attr("transform", `translate(${X(p)},${Y(p)}) rotate(${ang})`); });
+  sing.forEach(p => g.append("path").attr("d", `M${X(p) - 6},${Y(p) - 6}L${X(p) + 6},${Y(p) + 6}M${X(p) - 6},${Y(p) + 6}L${X(p) + 6},${Y(p) - 6}`).attr("stroke", "#c62828").attr("stroke-width", 3));
+  g.append("circle").attr("cx", X(c)).attr("cy", Y(c)).attr("r", 3).attr("fill", "#333");
+  g.on("click", ev => { const [px, py] = d3.pointer(ev), sn = v => Math.max(-2, Math.min(2, Math.round(v * 20) / 20));
+    viewof x19.value = sn((px - S / 2) / k); viewof x19.dispatchEvent(new Event("input", {bubbles: true}));
+    viewof y19.value = sn((S / 2 - py) / k); viewof y19.dispatchEvent(new Event("input", {bubbles: true})); });
+  const names = ins.map(p => cfmt(p, 2)).join(" and ");
+  const why = bad ? "The curve passes through a point where f is undefined: the integral is undefined. Move it a little."
+    : f19 === "z̄" ? "z̄ is nowhere holomorphic, so the theorem does not apply: the integral is 2i times the enclosed area."
+    : f19 === "Log z" && cutHit ? "The region meets the cut (−∞, 0], where Log is not continuous. The theorem does not apply and the integral is in general not 0."
+    : ins.length ? `The curve encloses ${names}, where f is not holomorphic. The theorem does not apply, and the value stays the same as you deform the curve without crossing any ×.`
+    : "f is holomorphic inside and on the curve: by Cauchy's theorem, <b>∮ f(z) dz = 0</b>.";
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = why;
+  const cl = z => C(Math.abs(z.re) < 5e-6 ? 0 : z.re, Math.abs(z.im) < 5e-6 ? 0 : z.im);
+  const val = bad ? "—" : cfmt(cl(I), 4);
+  // the value as a multiple of π
+  const share = !bad && cabs(I) > 1e-5 ? ` = (${cfmt(cl(cdiv(I, C(Math.PI, 0))), 3)}) · π` : "";
+  return html`<div class="ix-row"><div style="flex:0 1 320px">${g.node()}</div></div>
+    <table class="ix-tbl"><tr><td>∮<sub>γ</sub> f(z) dz</td><td><b>${val}</b>${share}</td></tr>
+      <tr><td>singular points inside</td><td>${ins.length ? ins.map(p => cfmt(p, 2)).join(", ") : "none"}</td></tr></table>${note}`;
+}
+```
+:::
+
+## Checking in R
+
+With the `contour()` function of the previous post we check the examples and the deformation: for $1/z$, the unit circle, a large circle centred at $1$ and a square around $0$ all give $2\pi i$.
+
+```{r}
+#| label: cauchy
+contour <- function(f, g, dg, a, b) {
+  h <- function(t) f(g(t)) * dg(t)
+  complex(real = integrate(function(t) Re(h(t)), a, b, subdivisions = 1000)$value,
+          imaginary = integrate(function(t) Im(h(t)), a, b, subdivisions = 1000)$value)
+}
+# circle |z − c| = r, positively oriented
+circle <- function(f, c, r) contour(f, function(t) c + r * exp(1i * t), function(t) 1i * r * exp(1i * t), 0, 2 * pi)
+# square with centre c and half-side h: four sides
+square <- function(f, c, h) {
+  V <- c + h * c(1 - 1i, 1 + 1i, -1 + 1i, -1 - 1i, 1 - 1i)
+  sum(sapply(1:4, function(k) contour(f, function(t) V[k] + t * (V[k + 1] - V[k]),
+                                       function(t) rep(V[k + 1] - V[k], length(t)), 0, 1)))
+}
+Log <- function(z) complex(modulus = Mod(z), argument = Arg(z))
+
+# |z − 2| = 1: the three functions of the example give 0
+round(c(circle(function(z) 1 / z, 2, 1), circle(Log, 2, 1), circle(sin, 2, 1)), 10)
+
+# 1/z around 0: circle, large circle, square
+round(c(circle(function(z) 1 / z, 0, 1), circle(function(z) 1 / z, 1, 2.5), square(function(z) 1 / z, 0.3, 0.7)), 10)
+
+# 1/(z² + 1): around i, around −i, around both
+g <- function(z) 1 / (z^2 + 1)
+round(c(circle(g, 1i, 1), circle(g, -1i, 1), circle(g, 0, 2)), 10)
+```
+
+The last line gives $\pi$, $-\pi$ and $0$. In the next post, Cauchy's integral formula will explain where these values come from.
+
+## Summary
+
+- A domain is simply connected if every closed curve in it can be shrunk to a point inside it, that is, if it has no holes.
+- **Cauchy's theorem:** if $f$ is holomorphic on a simply connected domain, then $\oint_\gamma f\,dz = 0$ for every closed curve $\gamma$ in it. The proof combines Green's theorem with the Cauchy–Riemann equations.
+- Consequences: integrals do not depend on the route, and every holomorphic function on a simply connected domain has an antiderivative.
+- A curve can be deformed without changing the integral, as long as it does not pass over a singular point. In particular, $\oint dz/(z - z_0) = 2\pi i$ for every simple closed positively oriented curve around $z_0$.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz19 = [
+  {q: "Which of these sets is simply connected?",
+   opts: ["ℂ ∖ {0}", "The annulus 1 < |z| < 2", "ℂ ∖ (−∞, 0]", "Two disjoint discs"], ans: 2,
+   why: "The slit along the negative real axis prevents any curve from winding around 0. ℂ ∖ {0} and the annulus have a hole, and the two discs are not even connected."},
+  {q: "What is ∮ e<sup>z</sup> sin z dz over a circle?",
+   opts: ["0", "2πi", "It depends on the radius", "It depends on the centre"], ans: 0,
+   why: "e<sup>z</sup> sin z is holomorphic on all of ℂ, which is simply connected."},
+  {q: "1/z is holomorphic on ℂ ∖ {0}, yet ∮<sub>|z|=1</sub> dz/z = 2πi. Why does this not contradict the theorem?",
+   opts: ["Because the circle is not smooth", "Because ℂ ∖ {0} is not simply connected", "Because 1/z is not continuous on the circle", "Because the theorem only holds for polynomials"], ans: 1,
+   why: "The circle encloses 0, where 1/z is undefined. No simply connected set on which 1/z is holomorphic contains the circle."},
+  {q: "What is ∮ dz/(z − 1) over the square with vertices ±2 ± 2i, positively oriented?",
+   opts: ["0", "2πi", "−2πi", "4πi"], ans: 1,
+   why: "The square encloses 1. It can be deformed to a small circle around 1 without crossing a singular point, so the integral is 2πi."},
+  {q: "What does Cauchy's theorem imply for a holomorphic f on a simply connected domain?",
+   opts: ["f is bounded", "f is a polynomial", "f has an antiderivative", "f has no zeros"], ans: 2,
+   why: "Since integrals do not depend on the route, F(z) = ∫<sub>z₀</sub><sup>z</sup> f(ζ) dζ is well defined and F′ = f."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz19.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz19.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** If $\gamma$ is the unit circle, positively oriented, compute $\oint_\gamma z\,dz$, $\oint_\gamma \dfrac{dz}{z}$ and $\oint_\gamma \bar z\,dz$. To which of them does Cauchy's theorem apply?
+
+**3.** If $\gamma$ is the circle $|z - z_0| = r$, positively oriented, compute $\oint_\gamma (z - z_0)\,dz$ and $\oint_\gamma \dfrac{dz}{z - z_0}$.
+
+**4.** Using the decomposition $\dfrac{1}{z^2 + 1} = \dfrac{1}{2i}\left(\dfrac{1}{z - i} - \dfrac{1}{z + i}\right)$, explain why $\oint_{|z|=2} \dfrac{dz}{z^2 + 1} = 0$, while $\oint_{|z - i|=1} \dfrac{dz}{z^2 + 1} = \pi$.
+
+**5.** Check that the fields $F_1 = (u, -v)$ and $F_2 = (v, u)$ are irrotational for $f(z) = z^2$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. $\oint z\,dz = 0$, by the theorem, because $z$ is holomorphic on $\mathbb{C}$. $\oint dz/z = 2\pi i$: the theorem does not apply, because the circle encloses $0$. $\oint \bar z\,dz = \int_0^{2\pi} e^{-it}\,ie^{it}\,dt = 2\pi i$: the theorem does not apply, because $\bar z$ is not holomorphic.
+3. With $z = z_0 + re^{it}$:
+$$
+\oint_\gamma (z - z_0)\,dz = \int_0^{2\pi} re^{it}\,ire^{it}\,dt = ir^2\int_0^{2\pi} e^{2it}\,dt = 0 ,
+$$
+$$
+\oint_\gamma \frac{dz}{z - z_0} = \int_0^{2\pi} \frac{ire^{it}}{re^{it}}\,dt = 2\pi i ,
+$$
+for every $r > 0$.
+4. The circle $|z| = 2$ encloses both $i$ and $-i$, so the integral is $\frac{1}{2i}(2\pi i - 2\pi i) = 0$. The circle $|z - i| = 1$ encloses only $i$: the term $1/(z + i)$ is holomorphic inside it and gives $0$, leaving $\frac{1}{2i} \cdot 2\pi i = \pi$.
+5. $z^2 = (x^2 - y^2) + i\,2xy$, so $u = x^2 - y^2$, $v = 2xy$. For $F_1$: $\partial(-v)/\partial x - \partial u/\partial y = -2y + 2y = 0$. For $F_2$: $\partial u/\partial x - \partial v/\partial y = 2x - 2x = 0$.
+:::
+
+---
+
+**Next post:** *Cauchy's integral formula.*
+
+```{ojs}
+//| echo: false
+// functions of the interactive and the points where they are not holomorphic
+funcs19 = ({
+  "1/z": z => cdiv(C(1, 0), z),
+  "1/(z² + 1)": z => cdiv(C(1, 0), cadd(cmul(z, z), C(1, 0))),
+  "eᶻ": z => cpolar(Math.exp(z.re), z.im),
+  "Log z": z => C(Math.log(cabs(z)), Math.atan2(z.im, z.re)),
+  "z̄": z => C(z.re, -z.im)
+})
+sing19 = ({"1/z": [C(0, 0)], "1/(z² + 1)": [C(0, 1), C(0, -1)], "eᶻ": [], "Log z": [C(0, 0)], "z̄": []})
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

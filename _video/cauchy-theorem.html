@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:300px">Ολοκλήρωμα σε κλειστή καμπύλη.</div>
+  <div class="big hl" id="q1" style="top:620px">Πότε βγαίνει 0;</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" id="h2" style="top:230px">&nbsp;</div>
+  <svg id="pz" width="1080" height="640" style="position:absolute;left:0;top:475px;overflow:hidden"></svg>
+  <div class="big" id="val" style="top:1150px;font-size:96px;white-space:nowrap">&nbsp;</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:300px">Θεώρημα του Cauchy:</div>
+  <div class="mid" id="r1" style="top:420px">αν η <span class="m">f</span> είναι <b>ολόμορφη</b> μέσα στην καμπύλη, τότε ∮ <span class="m">f</span> d<span class="m">z</span> = <span class="hl">0</span>.</div>
+  <div class="mid" id="r2" style="top:760px">Το ολοκλήρωμα «βλέπει» μόνο τις <span class="hl">τρύπες</span> μέσα στην καμπύλη.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Το θεώρημα του Cauchy, με διαδραστικό:");
+// επίπεδο με ανώμαλο σημείο στο 0· η καμπύλη μετακινείται και παραμορφώνεται
+const P = plane($("pz"), 540, 320, 120, 4.4, 2.6, false);
+svgEl($("pz"), "text", {x: 60, y: 50, "font-size": 40, fill: "#8f8aa6", "font-weight": 600}).textContent = "f(z) = 1/z";
+const fillp = svgEl($("pz"), "path", {"fill-opacity": 0.14});
+const curve = svgEl($("pz"), "path", {fill: "none", "stroke-width": 9, "stroke-linejoin": "round"});
+const arrs = [0, 1, 2].map(() => svgEl($("pz"), "path", {d: "M-16,-13L16,0L-16,13Z"}));
+const X = svgEl($("pz"), "path", {d: `M${540 - 16},${320 - 16}L${540 + 16},${320 + 16}M${540 - 16},${320 + 16}L${540 + 16},${320 - 16}`, stroke: "#c62828", "stroke-width": 8});
+// κέντρο, ακτίνα και παραμόρφωση με τον χρόνο
+function shape(t) {
+  let cx, cy, r = 0.9, a = 0, ph = 0;
+  if (t < 9) { const s = ease((t - 6) / 3); cx = lerp(2.6, 1.6, s); cy = lerp(1.2, 0.9, s); }
+  else if (t < 12) { const s = ease((t - 9) / 3); cx = lerp(1.6, 0.2, s); cy = lerp(0.9, 0.1, s); }
+  else if (t < 18.5) { const s = ease((t - 12) / 6.5); cx = 0.2; cy = 0.1; r = lerp(0.9, 1.5, Math.sin(Math.PI * s)); a = 0.38 * Math.sin(Math.PI * s); ph = 4 * s; }
+  else { const s = ease((t - 18.5) / 3); cx = lerp(0.2, -2.4, s); cy = lerp(0.1, -1.1, s); }
+  return {cx, cy, R: th => r * (1 + a * Math.cos(3 * th + ph))};
+}
+// ο αριθμός περιελίξεων γύρω από το 0 (το σχήμα είναι αστεροειδές ως προς το κέντρο του)
+function encloses(S) { const d = Math.hypot(S.cx, S.cy); if (d < 1e-9) return true; const th = Math.atan2(-S.cy, -S.cx); return d < S.R(th); }
+function frame(t) {
+  const S = shape(t), pts = [];
+  for (let k = 0; k <= 240; k++) { const th = 2 * Math.PI * k / 240, rr = S.R(th); pts.push([P.X(S.cx + rr * Math.cos(th)), P.Y(S.cy + rr * Math.sin(th))]); }
+  const d = "M" + pts.map(p => p.map(v => v.toFixed(1)).join(",")).join("L") + "Z";
+  const inside = encloses(S), col = inside ? "#f28e2b" : "#59a14f";
+  curve.setAttribute("d", d); curve.setAttribute("stroke", col); fillp.setAttribute("d", d); fillp.setAttribute("fill", col);
+  [40, 120, 200].forEach((k, j) => { const p = pts[k], q = pts[k + 2], ang = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI;
+    arrs[j].setAttribute("transform", `translate(${p[0]},${p[1]}) rotate(${ang})`); arrs[j].setAttribute("fill", col); });
+  $("val").innerHTML = inside ? "∮ d<span class='m'>z</span>/<span class='m'>z</span> = <span class='hl'>2π<span class='m'>i</span></span>"
+                              : "∮ d<span class='m'>z</span>/<span class='m'>z</span> = <span style='color:#59a14f'>0</span>";
+  $("h2").innerHTML = t < 10.5 ? "Το 0 είναι έξω: η 1/<span class='m'>z</span> είναι ολόμορφη μέσα."
+    : t < 18.8 ? "Το 0 μπαίνει μέσα. Και όσο κι αν <b>παραμορφωθεί</b> η καμπύλη…"
+    : "Το 0 ξαναβγαίνει έξω: πάλι 0.";
+}
+const scenes = [["s1", 0, 5.5], ["s2", 5.5, 22.5], ["s3", 22.5, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.1 || (t > 22.5 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.2);
+  frame(Math.max(6, Math.min(22, t)));
+  $("r1").style.opacity = fadeIn(t, 23.3); $("r2").style.opacity = fadeIn(t, 24.8);
+};
+render(0);
+</script>
+</body></html>
