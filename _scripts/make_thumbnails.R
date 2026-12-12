@@ -345,6 +345,21 @@ thumbs[["real-integrals-residues-1"]] <- function() {
   for (k in c(5, 7)) xx(s * cos(k * pi / 4), oy + s * sin(k * pi / 4), a(ink, 0.4))
 }
 
+thumbs[["real-integrals-residues-2"]] <- function() {
+  # μονοπάτι με μικρή παράκαμψη στο 0· το μεγάλο τόξο ξεθωριάζει όσο μικραίνει το |e^{iz}| = e^{-y}
+  plot.new(); plot.window(c(-4.3, 4.3), c(-2.85, 2.85), asp = 1)
+  oy <- -1.6; R <- 3.4; e <- 0.55
+  segments(-4.2, oy, 4.2, oy, col = a(ink, 0.35), lwd = 2); segments(0, oy - 1.1, 0, oy + 4.2, col = a(ink, 0.35), lwd = 2)
+  t <- seq(0, pi, length.out = 300); te <- seq(pi, 0, length.out = 100)
+  polygon(c(R * cos(t), -R, -e, e * cos(te)), c(oy + R * sin(t), oy, oy, oy + e * sin(te)), col = a(col["orange"], 0.12), border = NA)
+  segments(-R, oy, -e, oy, col = col["orange"], lwd = 6); segments(e, oy, R, oy, col = col["orange"], lwd = 6)
+  lines(e * cos(te), oy + e * sin(te), col = col["orange"], lwd = 6)
+  for (j in 1:299) segments(R * cos(t[j]), oy + R * sin(t[j]), R * cos(t[j + 1]), oy + R * sin(t[j + 1]),
+                            col = a(col["orange"], 0.15 + 0.85 * exp(-1.6 * sin(t[j]))), lwd = 6)
+  arrows(1.6, oy, 2.1, oy, col = col["orange"], lwd = 6, length = 0.18)
+  segments(-0.2, oy - 0.2, 0.2, oy + 0.2, col = col["red"], lwd = 7); segments(-0.2, oy + 0.2, 0.2, oy - 0.2, col = col["red"], lwd = 7)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))
