@@ -1,0 +1,313 @@
+---
+title: "Real integrals, part 2: Jordan's lemma"
+description: "Integrals with cos x and sin x over (−∞, +∞) via e^(iz), Jordan's lemma that makes the arc vanish where the ML inequality fails, and poles on the real axis handled with a small detour. Including the computation of ∫ sin x / x = π/2 and an interactive."
+date: 2027-03-16
+image: thumbnail.png
+categories: [Residues, Applications, R, Interactive]
+keywords: [Jordan's lemma, Fourier integrals, cos x/(x² + 1), sin x / x, Dirichlet integral, pole on the real axis, indented contour, Cauchy principal value]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+```
+
+In the [previous article](../real-integrals-residues-1/index.qmd) we computed integrals of rational functions by closing $[-R, R]$ with a semicircle. But what about integrals such as
+
+$$
+\int_{-\infty}^{\infty} \frac{\cos x}{x^2 + 1}\,dx \qquad \text{or} \qquad \int_0^{\infty} \frac{\sin x}{x}\,dx ,
+$$
+
+which appear everywhere in physics and signal theory? Here we need two new ideas: replacing $\cos$ by $e^{iz}$, and Jordan's lemma.
+
+## Category 3: a trigonometric factor times a rational function
+
+### Why $e^{iz}$ and not $\cos z$
+
+The first idea would be to integrate $\frac{\cos z}{z^2 + 1}$ over the semicircle. But $\cos z$ is **not** bounded in the upper half-plane: $\cos(iy) = \cosh y$, which blows up. On the other hand, for $z = x + iy$ with $y \ge 0$,
+
+$$
+|e^{iz}| = |e^{ix - y}| = e^{-y} \le 1 .
+$$
+
+So $e^{iz}$ is bounded in the upper half-plane, and in fact it decays exponentially as we move up. That is why we integrate $\frac{e^{iz}}{z^2 + 1}$ and take the real or imaginary part at the end:
+
+$$
+\int_{-\infty}^{\infty} \frac{\cos x}{x^2 + 1}\,dx = \operatorname{Re} \int_{-\infty}^{\infty} \frac{e^{ix}}{x^2 + 1}\,dx .
+$$
+
+**Example.** The function $f(z) = \frac{e^{iz}}{z^2 + 1}$ has only the simple pole $i$ in the upper half-plane, with
+
+$$
+\operatorname{Res}(f, i) = \frac{e^{i \cdot i}}{2i} = \frac{e^{-1}}{2i} .
+$$
+
+On the arc $|f(z)| \le \frac{1}{R^2 - 1}$, and the ML inequality gives $\frac{\pi R}{R^2 - 1} \to 0$. Hence
+
+$$
+\int_{-\infty}^{\infty} \frac{e^{ix}}{x^2 + 1}\,dx = 2\pi i \cdot \frac{e^{-1}}{2i} = \frac{\pi}{e} ,
+$$
+
+and taking real parts, $\int_{-\infty}^{\infty} \frac{\cos x}{x^2 + 1}\,dx = \frac{\pi}{e}$. The imaginary part gives $\int \frac{\sin x}{x^2 + 1}\,dx = 0$, as expected for an odd function.
+
+### Jordan's lemma
+
+What happens when the difference in degrees is only $1$, as in $\int \frac{x \sin x}{x^2 + 1}\,dx$? The ML inequality bounds the arc by $\pi R \cdot \frac{R}{R^2 - 1} \to \pi$, which does **not** tend to $0$. But the bound is far too pessimistic: it uses $|e^{iz}| \le 1$ on the whole arc, while on most of the arc $e^{iz}$ is exponentially small.
+
+> **Jordan's lemma.** Let $\alpha > 0$ and let $g$ be continuous on the semicircle $C_R = \{Re^{i\theta} : 0 \le \theta \le \pi\}$. Then
+> $$
+> \left| \int_{C_R} e^{i\alpha z} g(z)\,dz \right| \le \frac{\pi}{\alpha} M_R, \qquad M_R = \max_{z \in C_R} |g(z)| .
+> $$
+
+Compared with the ML inequality, which gives $\pi R \cdot M_R$, the factor $R$ has become $1/\alpha$. So $M_R \to 0$ is enough, that is, $g = P/Q$ with $\deg Q \ge \deg P + 1$.
+
+*Idea of the proof.* On the arc, $|e^{i\alpha z}| = e^{-\alpha R \sin\theta}$ and $|dz| = R\,d\theta$, so the modulus of the integral is at most $M_R \int_0^\pi R e^{-\alpha R\sin\theta}\,d\theta$. Since $\sin\theta \ge 2\theta/\pi$ on $[0, \pi/2]$,
+
+$$
+\int_0^{\pi} R e^{-\alpha R\sin\theta}\,d\theta \le 2\int_0^{\pi/2} R e^{-2\alpha R\theta/\pi}\,d\theta < \frac{\pi}{\alpha} . \qquad \blacksquare
+$$
+
+**Example.** $\displaystyle\int_{-\infty}^{\infty} \frac{x \sin x}{x^2 + 1}\,dx$. We integrate $\frac{z e^{iz}}{z^2 + 1}$. Here $g(z) = \frac{z}{z^2 + 1}$ and $M_R \le \frac{R}{R^2 - 1} \to 0$, so by Jordan's lemma the arc vanishes. The residue at $i$ is $\frac{i e^{-1}}{2i} = \frac{1}{2e}$, so
+
+$$
+\int_{-\infty}^{\infty} \frac{x e^{ix}}{x^2 + 1}\,dx = 2\pi i \cdot \frac{1}{2e} = \frac{\pi i}{e} ,
+$$
+
+and taking imaginary parts, $\displaystyle\int_{-\infty}^{\infty} \frac{x \sin x}{x^2 + 1}\,dx = \frac{\pi}{e}$.
+
+**If $\alpha < 0$**, $e^{i\alpha z}$ decays in the **lower** half-plane. We then close with a semicircle downwards, traversed in the negative direction, and add up the residues in the lower half-plane with the sign $-2\pi i$.
+
+## Category 4: a pole on the real axis
+
+In $\int_0^\infty \frac{\sin x}{x}\,dx$ the function $\frac{e^{iz}}{z}$ has a pole at $0$, **on** the path of integration. The path must go around it. The simplest way is a small semicircle $c_\varepsilon$ of radius $\varepsilon$ above the pole.
+
+> **Lemma (small semicircle).** If $f$ has a **simple** pole at $x_0 \in \mathbb{R}$ and $c_\varepsilon$ is the upper semicircle $x_0 + \varepsilon e^{i\theta}$, traversed from $\theta = \pi$ to $\theta = 0$, that is, clockwise, then
+> $$
+> \lim_{\varepsilon \to 0} \int_{c_\varepsilon} f(z)\,dz = -\pi i \operatorname{Res}(f, x_0) .
+> $$
+
+Write $f(z) = \frac{a_{-1}}{z - x_0} + h(z)$, with $h$ holomorphic near $x_0$. The first term gives $\int_\pi^0 \frac{a_{-1}}{\varepsilon e^{i\theta}}\, i\varepsilon e^{i\theta}\,d\theta = -\pi i\,a_{-1}$, and the second tends to $0$, because $h$ is bounded and the length is $\pi\varepsilon$. It is "half" of $2\pi i \operatorname{Res}$, with a minus sign because of the orientation.
+
+**Example: $\displaystyle\int_0^\infty \frac{\sin x}{x}\,dx = \frac{\pi}{2}$.** The path consists of $[-R, -\varepsilon]$, $c_\varepsilon$, $[\varepsilon, R]$ and the large semicircle $C_R$. Inside it $\frac{e^{iz}}{z}$ has no poles, so the total integral is $0$:
+
+$$
+\left( \int_{-R}^{-\varepsilon} + \int_{\varepsilon}^{R} \right) \frac{e^{ix}}{x}\,dx + \int_{c_\varepsilon} \frac{e^{iz}}{z}\,dz + \int_{C_R} \frac{e^{iz}}{z}\,dz = 0 .
+$$
+
+As $R \to \infty$, $\int_{C_R}$ tends to $0$ by Jordan's lemma, with $M_R = 1/R$. As $\varepsilon \to 0$, $\int_{c_\varepsilon}$ tends to $-\pi i \cdot 1 = -\pi i$. Hence
+
+$$
+\operatorname{PV}\!\int_{-\infty}^{\infty} \frac{e^{ix}}{x}\,dx = \pi i .
+$$
+
+The real part, $\frac{\cos x}{x}$, is odd and its principal value is $0$. The imaginary part gives $\int_{-\infty}^{\infty} \frac{\sin x}{x}\,dx = \pi$, and since $\frac{\sin x}{x}$ is even,
+
+$$
+\int_0^\infty \frac{\sin x}{x}\,dx = \frac{\pi}{2} .
+$$
+
+This is the famous **Dirichlet integral**. In real analysis the antiderivative of $\frac{\sin x}{x}$ is not elementary, so the computation needs tricks such as differentiating with respect to a parameter.
+
+## Try it: Jordan versus ML
+
+Choose a function of the form $e^{i\alpha z} g(z)$ and increase $R$. The table shows the pieces of the path, computed numerically, the value $2\pi i \sum \operatorname{Res}$, and two upper bounds for the large arc: the ML bound $\pi R M_R$ and the Jordan bound $\pi M_R / \alpha$.
+
+For $\frac{z e^{iz}}{z^2 + 1}$ the ML bound never drops below $\pi$, while the Jordan bound tends to $0$, as does the arc itself. For $\frac{e^{iz}}{z}$ the small semicircle of radius $\varepsilon$ around $0$ also appears: as $\varepsilon$ shrinks, its integral approaches $-\pi i$.
+
+::: {.ix-panel}
+::: {.ix-title}
+The large arc fades away: Jordan's lemma and a small detour
+:::
+
+```{ojs}
+//| echo: false
+viewof f25 = Inputs.select(Object.keys(funcs25), {label: "f(z)", value: "z e^(iz)/(z² + 1)"})
+viewof R25 = Inputs.range([1.5, 40], {step: 0.5, value: 4, label: "R"})
+viewof e25 = Inputs.range([0.02, 1], {step: 0.02, value: 0.5, label: "ε (only for e^(iz)/z)"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = funcs25[f25], R = R25, eps = F.indent ? e25 : 0;
+  const simpson = (g, a, b, n) => { const h = (b - a) / n; let s = C(0, 0);
+    for (let j = 0; j <= n; j++) { const w = j === 0 || j === n ? 1 : j % 2 ? 4 : 2; s = cadd(s, cmul(C(w * h / 3, 0), g(a + j * h))); } return s; };
+  const fx = x => F.f(C(x, 0));
+  // straight pieces (with a detour at 0 if needed)
+  const n = Math.max(4000, Math.ceil(R * 200) * 2);
+  const seg = F.indent ? cadd(simpson(fx, -R, -eps, n), simpson(fx, eps, R, n)) : simpson(fx, -R, R, n);
+  const arcOn = (rad, t0, t1) => simpson(t => cmul(F.f(cpolar(rad, t)), cmul(C(0, rad), cpolar(1, t))), t0, t1, 3000);
+  const big = arcOn(R, 0, Math.PI), small = F.indent ? arcOn(eps, Math.PI, 0) : C(0, 0);
+  const Ttot = cmul(C(0, 2 * Math.PI), F.res);
+  // M_R = max |g| on the arc
+  const MR = d3.max(d3.range(0, 401).map(j => cabs(F.g(cpolar(R, Math.PI * j / 400)))));
+  const fm = x => x.toLocaleString("en-GB", {maximumFractionDigits: 4});
+  // drawing
+  const W = 340, H = 200, L = 1.1 * R, k = (W / 2 - 10) / L, X = x => W / 2 + k * x, Y = y => H - 24 - k * y;
+  const g = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).style("width", "100%").style("max-width", W + "px");
+  g.append("line").attr("x1", 0).attr("x2", W).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#999");
+  g.append("line").attr("x1", X(0)).attr("x2", X(0)).attr("y1", 0).attr("y2", H).attr("stroke", "#999");
+  const arcPts = (rad, t0, t1) => d3.range(0, 101).map(j => cpolar(rad, t0 + (t1 - t0) * j / 100));
+  const path = [C(-R, 0), ...(F.indent ? [C(-eps, 0), ...arcPts(eps, Math.PI, 0), C(eps, 0)] : []), C(R, 0), ...arcPts(R, 0, Math.PI)];
+  g.append("path").attr("d", "M" + path.map(p => `${X(p.re)},${Y(p.im)}`).join("L") + "Z").attr("fill", "#f28e2b").attr("fill-opacity", 0.1).attr("stroke", "#f28e2b").attr("stroke-width", 2.5);
+  F.poles.forEach(p => { if (Math.abs(p.re) < L && Y(p.im) < H) {
+    const c = p.im > 0 && cabs(p) < R ? "#c62828" : "#999";
+    g.append("path").attr("d", `M${X(p.re) - 5},${Y(p.im) - 5}L${X(p.re) + 5},${Y(p.im) + 5}M${X(p.re) - 5},${Y(p.im) + 5}L${X(p.re) + 5},${Y(p.im) - 5}`).attr("stroke", c).attr("stroke-width", 2.5); } });
+  const cl = z => C(Math.abs(z.re) < 5e-6 ? 0 : z.re, Math.abs(z.im) < 5e-6 ? 0 : z.im);
+  const td = s => { const t = html`<td></td>`; t.innerHTML = s; return t; };
+  const rows = [[F.indent ? "straight pieces" : "∫<sub>−R</sub><sup>R</sup> f(x) dx", `<b>${cfmt(cl(seg), 4)}</b>`]];
+  if (F.indent) rows.push(["small semicircle (radius ε)", cfmt(cl(small), 4)]);
+  rows.push(["large arc", cfmt(cl(big), 4)], ["sum", cfmt(cl(cadd(cadd(seg, small), big)), 4)], ["2πi Σ Res (poles inside)", cfmt(cl(Ttot), 4)],
+    ["|large arc|", fm(cabs(big))], ["ML bound: π R M<sub>R</sub>", fm(Math.PI * R * MR)], [`Jordan bound: π M<sub>R</sub>/α (α = ${F.alpha})`, fm(Math.PI * MR / F.alpha)]);
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = F.why;
+  return html`<div class="ix-row"><div style="flex:0 1 340px">${g.node()}</div></div>
+    <table class="ix-tbl">${rows.map(([a, b]) => html`<tr>${td(a)}${td(b)}</tr>`)}</table>${note}`;
+}
+```
+:::
+
+## Checking in R
+
+The integrals in category 3 oscillate and decay slowly, so `integrate` needs a finite interval and many subdivisions. The small discrepancies in the results come from truncating the interval.
+
+```{r}
+#| label: jordan
+num_int <- function(f, a, b) integrate(f, a, b, subdivisions = 200000, rel.tol = 1e-8)$value
+c(cos_x2p1 = num_int(function(x) cos(x) / (x^2 + 1), -400, 400), pi_e = pi / exp(1))
+c(xsin_x2p1 = num_int(function(x) x * sin(x) / (x^2 + 1), -400 * pi, 400 * pi), pi_e = pi / exp(1))
+c(dirichlet = num_int(function(x) sin(x) / x, 1e-12, 2000 * pi), pi_2 = pi / 2)
+```
+
+And the small-semicircle lemma: for $\frac{e^{iz}}{z}$, as $\varepsilon$ shrinks, the integral over $c_\varepsilon$ approaches $-\pi i$.
+
+```{r}
+#| label: indent
+small_arc <- function(eps, M = 2000) {
+  th <- pi * (1 - (seq_len(M) - 0.5) / M)            # from π to 0
+  z <- eps * exp(1i * th)
+  sum(exp(1i * z) / z * 1i * z) * (-pi / M)          # dz = iz dθ, dθ = −π/M
+}
+sapply(c(1, 0.1, 0.01), small_arc)
+```
+
+## Summary
+
+- **Category 3:** for $\int P(x)/Q(x) \cdot \cos(\alpha x)$ or $\sin(\alpha x)$, with $\alpha > 0$, integrate $e^{i\alpha z} P/Q$, which is bounded in the upper half-plane, and take the real or imaginary part.
+- **Jordan's lemma:** $\left|\int_{C_R} e^{i\alpha z} g\right| \le \frac{\pi}{\alpha} M_R$. It is enough that $\deg Q \ge \deg P + 1$, where the ML inequality would need $+2$.
+- **Category 4:** a simple pole on the real axis is bypassed with a small semicircle, which contributes $-\pi i \operatorname{Res}$, "half" a residue. This gives $\int_0^\infty \frac{\sin x}{x}\,dx = \frac{\pi}{2}$.
+
+This closes the section on residues. In the next section we move on to Fourier series and later to the Fourier transform, where integrals like $\int \frac{e^{i\alpha x}}{x^2 + 1}\,dx$ appear all the time.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz25 = [
+  {q: "Why do we integrate e<sup>iz</sup>/(z<sup>2</sup> + 1) instead of cos z/(z<sup>2</sup> + 1)?",
+   opts: ["Because cos z is not holomorphic", "Because cos z blows up in the upper half-plane, while |e<sup>iz</sup>| ≤ 1 there", "Because e<sup>iz</sup> has no poles", "It makes no difference"], ans: 1,
+   why: "cos(iy) = cosh y → ∞, while |e<sup>i(x+iy)</sup>| = e<sup>−y</sup> ≤ 1 for y ≥ 0."},
+  {q: "What is ∫<sub>−∞</sub><sup>∞</sup> cos x/(x<sup>2</sup> + 1) dx?",
+   opts: ["π", "π/e", "πe", "0"], ans: 1,
+   why: "2πi · Res(e<sup>iz</sup>/(z<sup>2</sup> + 1), i) = 2πi · e<sup>−1</sup>/(2i) = π/e."},
+  {q: "What does Jordan's lemma allow, compared with the ML inequality?",
+   opts: ["deg Q ≥ deg P instead of deg P + 1", "deg Q ≥ deg P + 1 instead of deg P + 2", "Poles on the arc", "Any α ∈ ℝ"], ans: 1,
+   why: "The bound π M<sub>R</sub>/α has no factor R, so M<sub>R</sub> → 0 is enough."},
+  {q: "In the limit ε → 0, what is the integral over a small upper semicircle (clockwise) around a simple pole on the real axis?",
+   opts: ["0", "2πi Res", "−πi Res", "πi Res"], ans: 2,
+   why: "Half a circle, in the negative direction: −πi Res."},
+  {q: "What is ∫<sub>0</sub><sup>∞</sup> sin x / x dx?",
+   opts: ["π", "π/2", "1", "It diverges"], ans: 1,
+   why: "PV ∫ e<sup>ix</sup>/x dx = πi, so ∫<sub>−∞</sub><sup>∞</sup> sin x/x dx = π, and the function is even."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz25.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz25.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Compute $\displaystyle\int_{-\infty}^{\infty} \frac{\cos 3x}{x^2 + 9}\,dx$.
+
+**3.** Compute $\displaystyle\int_{-\infty}^{\infty} \frac{e^{2ix}}{x^2 + 2x + 2}\,dx$.
+
+**4.** Compute $\displaystyle\int_{-\infty}^{\infty} \frac{e^{itx}}{(1 + ix)^2 (1 - ix)}\,dx$ for $t > 0$.
+
+**5.** Compute the principal value $\displaystyle\operatorname{PV}\!\int_0^{\infty} \frac{dx}{x^2 - a^2}$, for $a > 0$.
+
+**6.** Compute $\displaystyle\int_{-\infty}^{\infty} \frac{\cos x}{e^x + e^{-x}}\,dx$. *Hint:* use the rectangle with vertices $\pm R$ and $\pm R + i\pi$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. With $f(z) = \frac{e^{3iz}}{z^2 + 9}$, the pole in the upper half-plane is $3i$, with $\operatorname{Res} = \frac{e^{-9}}{6i}$. So $\int \frac{e^{3ix}}{x^2 + 9}\,dx = \frac{2\pi i\,e^{-9}}{6i} = \frac{\pi}{3e^9}$, and the answer is the real part, $\frac{\pi}{3e^9} \approx 0.000129$.
+3. The poles are $-1 \pm i$. In the upper half-plane lies $-1 + i$, with $\operatorname{Res} = \frac{e^{2i(-1 + i)}}{2i} = \frac{e^{-2}e^{-2i}}{2i}$. So the integral is $\pi e^{-2} e^{-2i} = \pi e^{-2}(\cos 2 - i\sin 2)$.
+4. We have $1 + ix = i(x - i)$ and $1 - ix = -i(x + i)$, so the denominator is $i(z - i)^2(z + i)$. The only pole in the upper half-plane is the double pole $i$:
+$$
+\operatorname{Res} = \frac1i \frac{d}{dz}\left[\frac{e^{itz}}{z + i}\right]_{z = i} = \frac{(2t + 1)e^{-t}}{4i} ,
+$$
+so the integral is $\frac{\pi(2t + 1)e^{-t}}{2}$.
+5. The function is even, so $\operatorname{PV}\!\int_0^\infty = \frac12 \operatorname{PV}\!\int_{-\infty}^{\infty}$. The function $\frac{1}{z^2 - a^2}$ has simple poles at $\pm a$, on the axis, with residues $\pm\frac{1}{2a}$. The two detours give $-\pi i\left(\frac{1}{2a} - \frac{1}{2a}\right) = 0$, the arc vanishes, and there are no poles inside. So the principal value is $0$.
+6. On the top side of the rectangle, $e^{z + i\pi} + e^{-z - i\pi} = -(e^z + e^{-z})$ and $e^{i(x + i\pi)} = e^{-\pi} e^{ix}$, so this side gives $e^{-\pi}$ times the required integral $J$ of $\frac{e^{ix}}{e^x + e^{-x}}$. The vertical sides vanish. Inside the rectangle lies the simple pole $\frac{i\pi}{2}$, with $\operatorname{Res} = \frac{e^{-\pi/2}}{2i}$. So $(1 + e^{-\pi})J = 2\pi i \cdot \frac{e^{-\pi/2}}{2i}$, that is, $J = \frac{\pi}{e^{\pi/2} + e^{-\pi/2}} \approx 0.626$. Since $J$ is real, this is also the required integral.
+:::
+
+---
+
+**Next article:** *Fourier series: the basic idea and the Dirichlet conditions.*
+
+```{ojs}
+//| echo: false
+// functions e^{iαz} g(z): f, g, α, the poles, the sum of the residues in the upper half-plane
+funcs25 = {
+  const one = C(1, 0), eiaz = (a, z) => cpolar(Math.exp(-a * z.im), a * z.re), e = Math.E;
+  const mk = (a, g, poles, res, why, indent = false) => ({f: z => cmul(eiaz(a, z), g(z)), g, alpha: a, poles, res, why, indent});
+  return {
+    "e^(iz)/(z² + 1)": mk(1, z => cdiv(one, cadd(one, cmul(z, z))), [C(0, 1), C(0, -1)], C(0, -0.5 / e),
+      "The real part gives ∫ cos x/(x<sup>2</sup> + 1) dx = π/e ≈ 1.1557. Here the ML bound also vanishes, because deg Q = deg P + 2."),
+    "z e^(iz)/(z² + 1)": mk(1, z => cdiv(z, cadd(one, cmul(z, z))), [C(0, 1), C(0, -1)], C(0.5 / e, 0),
+      "The ML bound stays near π, but the Jordan bound tends to 0. The imaginary part gives ∫ x sin x/(x<sup>2</sup> + 1) dx = π/e."),
+    "e^(2iz)/(z² + 2z + 2)": mk(2, z => cdiv(one, cadd(cadd(cmul(z, z), cmul(C(2, 0), z)), C(2, 0))), [C(-1, 1), C(-1, -1)], cdiv(cpolar(Math.exp(-2), -2), C(0, 2)),
+      "Pole at −1 + i; the result is π e<sup>−2</sup>(cos 2 − i sin 2)."),
+    "e^(iz)/z": mk(1, z => cdiv(one, z), [C(0, 0)], C(0, 0),
+      "The pole 0 lies on the axis and is bypassed. As ε → 0, the small semicircle tends to −πi and the straight pieces to πi: the imaginary part gives ∫ sin x/x dx = π.", true)
+  };
+}
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:300px">Πόσο κάνει <span style="white-space:nowrap">∫<sub>0</sub><sup>∞</sup> sin <span class="m">x</span> / <span class="m">x</span> d<span class="m">x</span></span>;</div>
+  <div class="big hl" id="q1" style="top:740px">Η αντιπαράγωγος δεν γράφεται. Το μιγαδικό επίπεδο όμως απαντά.</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" style="top:260px">Το εμβαδόν ταλαντώνεται: θετικό, αρνητικό, θετικό…</div>
+  <svg id="pr" width="1080" height="640" style="position:absolute;left:0;top:560px"></svg>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" id="h3" style="top:230px">&nbsp;</div>
+  <svg id="pc" width="1080" height="660" style="position:absolute;left:0;top:470px;overflow:hidden"></svg>
+  <div class="mid" id="tb" style="top:1150px;font-size:50px;line-height:1.45">&nbsp;</div>
+</div>
+<div class="scene" id="s5">
+  <div class="big" style="top:300px;font-size:80px;white-space:nowrap">∫<sub>−∞</sub><sup>∞</sup> sin <span class="m">x</span> / <span class="m">x</span> d<span class="m">x</span> = π</div>
+  <div class="big hl" style="top:470px;font-size:92px;white-space:nowrap">∫<sub>0</sub><sup>∞</sup> = π / 2 ≈ 1,571</div>
+  <div class="mid" id="r1" style="top:780px">Μισό ολοκληρωτικό υπόλοιπο, από μια μικρή παράκαμψη.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Το λήμμα του Jordan και το ∫ sin x / x, με διαδραστικό:");
+// σκηνή 2: η sin x / x με προσημασμένο εμβαδόν
+const sx = 30, ox = 540, oy = 330, sy = 260, sinc = x => x === 0 ? 1 : Math.sin(x) / x;
+const xs = Array.from({length: 1201}, (_, k) => -17 + 34 * k / 1200);
+let h2 = `<line x1="20" x2="1060" y1="${oy}" y2="${oy}" stroke="#a8a3bd" stroke-width="3"/><line x1="${ox}" x2="${ox}" y1="20" y2="620" stroke="#a8a3bd" stroke-width="3"/>`;
+for (let k = -5; k <= 4; k++) { const a = k * Math.PI, b = (k + 1) * Math.PI, pts = xs.filter(x => x >= a && x <= b);
+  if (!pts.length) continue; const pos = (k >= 0 ? k : -k - 1) % 2 === 0;
+  h2 += `<path d="M${ox + sx * pts[0]},${oy}L${pts.map(x => `${(ox + sx * x).toFixed(1)},${(oy - sy * sinc(x)).toFixed(1)}`).join("L")}L${ox + sx * pts[pts.length - 1]},${oy}Z" fill="${pos ? "#4e79a7" : "#e15759"}" fill-opacity="0.3"/>`; }
+h2 += `<path d="M${xs.map(x => `${(ox + sx * x).toFixed(1)},${(oy - sy * sinc(x)).toFixed(1)}`).join("L")}" fill="none" stroke="#4e79a7" stroke-width="8"/>`;
+$("pr").innerHTML = h2;
+// σκηνή 3: μονοπάτι με παράκαμψη στο 0 για την e^{iz}/z
+const f = (re, im) => { const m = Math.exp(-im), c = m * Math.cos(re), s = m * Math.sin(re), d = re * re + im * im; return [(c * re + s * im) / d, (s * re - c * im) / d]; };
+function simpson(g, a, b, n) { const h = (b - a) / n; let s = [0, 0];
+  for (let j = 0; j <= n; j++) { const w = j === 0 || j === n ? 1 : j % 2 ? 4 : 2, v = g(a + j * h); s[0] += w * v[0]; s[1] += w * v[1]; } return [s[0] * h / 3, s[1] * h / 3]; }
+const arcInt = (r, t0, t1) => simpson(t => { const re = r * Math.cos(t), im = r * Math.sin(t), v = f(re, im); return [-(v[0] * im + v[1] * re), v[0] * re - v[1] * im]; }, t0, t1, 2000);
+function draw(R, e) {
+  const L = 1.15 * R, k = 480 / L, X = x => 540 + k * x, Y = y => 600 - k * y;
+  let h = `<line x1="0" x2="1080" y1="${Y(0)}" y2="${Y(0)}" stroke="#a8a3bd" stroke-width="3"/><line x1="${X(0)}" x2="${X(0)}" y1="0" y2="660" stroke="#a8a3bd" stroke-width="3"/>`;
+  const pt = (r, t) => `${X(r * Math.cos(t)).toFixed(1)},${Y(r * Math.sin(t)).toFixed(1)}`;
+  const big = Array.from({length: 121}, (_, j) => pt(R, Math.PI * j / 120)), sm = Array.from({length: 61}, (_, j) => pt(e, Math.PI * (1 - j / 60)));
+  h += `<path d="M${X(-R)},${Y(0)}L${X(-e)},${Y(0)}L${sm.join("L")}L${X(R)},${Y(0)}L${big.join("L")}Z" fill="#f28e2b" fill-opacity="0.12" stroke="#f28e2b" stroke-width="8"/>`;
+  h += `<path d="M${X(0) - 16},${Y(0) - 16}L${X(0) + 16},${Y(0) + 16}M${X(0) - 16},${Y(0) + 16}L${X(0) + 16},${Y(0) - 16}" stroke="#c62828" stroke-width="8"/>`;
+  $("pc").innerHTML = h;
+  const seg = 2 * simpson(x => [sinc(x), 0], e, R, 4000)[0], small = arcInt(e, Math.PI, 0)[1], bg = arcInt(R, 0, Math.PI)[1];
+  const n = v => (Math.abs(v) < 5e-4 ? 0 : v).toLocaleString("el-GR", {minimumFractionDigits: 3, maximumFractionDigits: 3}).replace("-", "−");
+  $("tb").innerHTML = `ευθύγραμμα κομμάτια: <b>${n(seg)}<span class="m">i</span></b><br>μικρό ημικύκλιο: <b>${n(small)}<span class="m">i</span></b><br>μεγάλο τόξο: <b>${n(bg)}<span class="m">i</span></b><br>άθροισμα: <span class="hl"><b>0</b></span>`;
+}
+const scenes = [["s1", 0, 5.5], ["s2", 5.5, 10.5], ["s3", 10.5, 22.5], ["s5", 22.5, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.1 || (t > 22.5 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.2);
+  const e = Math.exp(lerp(Math.log(0.6), Math.log(0.01), ease((t - 13) / 3.5)));
+  const R = Math.exp(lerp(Math.log(3), Math.log(30), ease((t - 17.5) / 4)));
+  draw(R, e);
+  $("h3").innerHTML = t < 13 ? "Ολοκληρώνουμε την <span class='m'>e<sup>iz</sup></span>/<span class='m'>z</span>, παρακάμπτοντας τον πόλο στο 0."
+    : t < 17.5 ? "Το μικρό ημικύκλιο τείνει στο −π<span class='m'>i</span>, μισό ολοκληρωτικό υπόλοιπο."
+    : "Λήμμα του Jordan: το μεγάλο τόξο <span class='hl'>σβήνει</span>.";
+  $("r1").style.opacity = fadeIn(t, 23.6);
+};
+render(0);
+</script>
+</body></html>
