@@ -301,6 +301,21 @@ thumbs[["taylor-series"]] <- function() {
   for (y in c(-1, 1)) { segments(cx - 0.17, y * s2 - 0.17, cx + 0.17, y * s2 + 0.17, col = col["red"], lwd = 7); segments(cx - 0.17, y * s2 + 0.17, cx + 0.17, y * s2 - 0.17, col = col["red"], lwd = 7) }
 }
 
+thumbs[["laurent-singularities"]] <- function() {
+  # τα τρία είδη ανωμαλίας στο 0 με χρωματισμό πεδίου ορισμού: απαλείψιμη (sin z / z), πόλος τάξης 3 (cos z / z³), ουσιώδης (e^(1/z))
+  plot.new(); plot.window(c(-4.3, 4.3), c(-2.85, 2.85), asp = 1)
+  dc <- function(w) { m <- Mod(w); m[!is.finite(m)] <- 1e300; L <- 0.5 + 0.8 / pi * atan(0.7 * log(pmax(m, 1e-300)))
+    L <- L * (0.84 + 0.16 * (log2(pmax(m, 1e-300)) %% 1))
+    hsv((Arg(w) %% (2 * pi)) / (2 * pi), pmin(1, 2 * (1 - L)), pmin(1, 2 * L)) }
+  panel <- function(f, h, cx) {
+    x <- seq(-h, h, length.out = 260); z <- outer(rev(x), x, function(y, x) complex(real = x, imaginary = y))
+    rasterImage(as.raster(matrix(dc(f(z)), nrow(z))), cx - 1.3, -1.3, cx + 1.3, 1.3, interpolate = TRUE)
+  }
+  panel(function(z) sin(z) / z, 3, -2.85)
+  panel(function(z) cos(z) / z^3, 1.2, 0)
+  panel(function(z) exp(1 / z), 0.35, 2.85)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))

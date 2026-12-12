@@ -1,0 +1,380 @@
+---
+title: "Singularities and Laurent series"
+description: "Near a singularity the Taylor series is not enough: we also need negative powers. Isolated and non-isolated singularities, Laurent's theorem, how to find expansions, the classification into removable singularities, poles and essential singularities, and an interactive that zooms in on each kind."
+date: 2027-03-04
+image: thumbnail.png
+categories: [Series, Singularities, R, Interactive]
+keywords: [Laurent series, Laurent expansion, isolated singularity, removable singularity, pole, order of a pole, essential singularity, principal part, Picard's theorem, Casorati–Weierstrass, e^(1/z)]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+```
+
+The [Taylor series](../taylor-series/index.qmd) converges on every disc where $f$ is holomorphic, but it stops at the first singularity. What happens **around** the singularity? The function $1/z$ has no Taylor series with centre $0$, but it is already a "series" with a single term, $z^{-1}$. The idea of this post is to allow negative powers as well. The resulting series, Laurent series, tell us what kind of singularity we are dealing with, and in the next post they will give us the most powerful tool for evaluating integrals.
+
+## Isolated singularities
+
+> **Definition.** $f$ has an **isolated singularity** at $z_0$ if it is not defined at $z_0$, but there is an $r > 0$ such that $f$ is holomorphic on the "punctured" disc $\{z : 0 < |z - z_0| < r\}$.
+
+Examples:
+
+- $0$ for $1/z$,
+- $i$ and $-i$ for $1/(z^2 + 1)$,
+- the points $k\pi$, $k \in \mathbb{Z}$, for $1/\sin z$.
+
+$0$ is **not** an isolated singularity of $\operatorname{Log} z$: the logarithm is not holomorphic on any punctured disc around $0$, because every such disc meets the cut $(-\infty, 0]$.
+
+There are also wilder, **non-isolated** singularities:
+
+- $\tan(1/z)$ has poles at $\alpha_n = \dfrac{1}{\pi/2 + n\pi}$, which tend to $0$. Every disc around $0$ contains infinitely many singularities, so $0$ is not isolated.
+- The series $\sum_{n=0}^{\infty} z^{2^n} = z + z^2 + z^4 + z^8 + \cdots$ defines a holomorphic function for $|z| < 1$, but it cannot be continued beyond **any** point of the unit circle. The circle is a **natural boundary**. The reason is that the series blows up when approaching every root of unity of order $2^n$, and these are dense on the circle.
+
+From now on we deal only with isolated singularities.
+
+## Laurent's theorem
+
+> **Theorem (Laurent).** If $f$ is holomorphic on the annulus $U = \{z : R_1 < |z - z_0| < R_2\}$, with $0 \le R_1 < R_2 \le \infty$, then for every $z \in U$
+> $$
+> \begin{aligned}
+> f(z) &= \sum_{n=-\infty}^{\infty} a_n (z - z_0)^n \\
+> &= \cdots + \frac{a_{-2}}{(z - z_0)^2} + \frac{a_{-1}}{z - z_0} \\
+> &\quad + a_0 + a_1 (z - z_0) + \cdots ,
+> \end{aligned}
+> $$
+> where
+> $$
+> a_n = \frac{1}{2\pi i} \oint_\gamma \frac{f(z)}{(z - z_0)^{n+1}}\,dz, \qquad n \in \mathbb{Z},
+> $$
+> and $\gamma$ is a circle $|z - z_0| = r$, with $R_1 < r < R_2$, positively oriented.
+
+This series is called the **Laurent expansion** of $f$ with centre $z_0$. The part with negative powers,
+
+$$
+\sum_{n=1}^{\infty} \frac{a_{-n}}{(z - z_0)^n} ,
+$$
+
+is called the **principal part**. The part with non-negative powers is called the **analytic part**. For an isolated singularity we take $R_1 = 0$, that is, a punctured disc.
+
+Two remarks:
+
+1. **Uniqueness.** As with Taylor series, if $f(z) = \sum b_n (z - z_0)^n$ on the annulus, then necessarily $b_n = a_n$. So **however we find such a series, it is the Laurent expansion**, and we almost never compute the coefficients from the integral.
+2. If $f$ is also holomorphic at $z_0$, the negative coefficients are $0$ by Cauchy's theorem, and the Laurent expansion coincides with the Taylor expansion.
+
+## Finding Laurent expansions
+
+**Example 1: $e^{1/z}$ around $0$.** In the series $e^w = \sum w^n/n!$, which holds for every $w$, put $w = 1/z$:
+
+$$
+\begin{aligned}
+e^{1/z} &= \sum_{n=0}^{\infty} \frac{1}{n!\,z^n} \\
+&= 1 + \frac1z + \frac{1}{2z^2} + \frac{1}{6z^3} + \cdots, \qquad |z| > 0 .
+\end{aligned}
+$$
+
+The principal part has **infinitely many** terms.
+
+**Example 2: $\dfrac{\sin z}{z}$ around $0$.** Divide the series of the sine by $z$:
+
+$$
+\frac{\sin z}{z} = 1 - \frac{z^2}{3!} + \frac{z^4}{5!} - \cdots, \qquad |z| > 0 .
+$$
+
+The principal part has **no** terms.
+
+**Example 3: $\dfrac{1}{z(z - 1)}$**, with singularities at $0$ and $1$. We use partial fractions, $\frac{1}{z(z - 1)} = \frac{1}{z - 1} - \frac1z$, and the geometric series.
+
+- Around $0$, for $0 < |z| < 1$:
+$$
+\begin{aligned}
+\frac{1}{z(z - 1)} &= -\frac1z - \frac{1}{1 - z} \\
+&= -\frac1z - \sum_{n=0}^{\infty} z^n .
+\end{aligned}
+$$
+- Around $1$, for $0 < |z - 1| < 1$, we write $\frac1z = \frac{1}{1 + (z - 1)} = \sum (-1)^n (z - 1)^n$:
+$$
+\frac{1}{z(z - 1)} = \frac{1}{z - 1} - \sum_{n=0}^{\infty} (-1)^n (z - 1)^n .
+$$
+- On the annulus $|z| > 1$, again with centre $0$, the same function has a **different** expansion:
+$$
+\frac{1}{z(z - 1)} = \frac{1}{z^2} \cdot \frac{1}{1 - 1/z} = \sum_{n=2}^{\infty} \frac{1}{z^n} .
+$$
+
+The last one shows something important: the Laurent expansion depends on the centre **and** on the annulus. For singularities we are interested in the punctured disc around $z_0$.
+
+## Three kinds of singularity
+
+Let $f(z) = \sum_{n=-\infty}^{\infty} a_n (z - z_0)^n$ for $0 < |z - z_0| < r$. Depending on the principal part:
+
+> 1. **Removable** singularity: the principal part has no terms, that is, $a_{-n} = 0$ for every $n \ge 1$.
+> 2. **Pole of order $m$**: the principal part has finitely many terms, and $m$ is the **largest** power in the denominator, that is, $a_{-m} \neq 0$ and $a_{-n} = 0$ for $n > m$. A pole of order $1$ is called **simple**.
+> 3. **Essential** singularity: the principal part has infinitely many non-zero terms.
+
+From the examples: $\frac{\sin z}{z}$ has a removable singularity at $0$, $\frac{1}{z(z - 1)}$ has simple poles at $0$ and $1$, and $e^{1/z}$ has an essential singularity at $0$.
+
+**Mind the order.** The order of a pole is **not** the number of terms in the principal part. For example,
+
+$$
+\frac{\cos z}{z^3} = \frac{1}{z^3} - \frac{1}{2z} + \frac{z}{24} - \cdots
+$$
+
+has two terms in its principal part, because the $1/z^2$ term is missing, but the pole has **order $3$**.
+
+## Recognising singularities from limits
+
+Often the kind of singularity can be seen without writing out the whole expansion.
+
+> **Theorem.** Let $f$ be holomorphic on $0 < |z - z_0| < r$.
+>
+> 1. $z_0$ is a removable singularity if and only if $\lim_{z \to z_0} f(z)$ exists and is a complex number.
+> 2. $z_0$ is a pole if and only if $\lim_{z \to z_0} f(z) = \infty$, that is, $|f(z)| \to \infty$. The order is the smallest $m$ for which $\lim_{z \to z_0} (z - z_0)^m f(z)$ is finite and non-zero.
+> 3. $z_0$ is an essential singularity if and only if the limit does not exist, neither finite nor infinite.
+
+In the removable case the singularity is "removed" by setting $f(z_0) = a_0$: for example, $\frac{\sin z}{z}$ becomes holomorphic on all of $\mathbb{C}$ if we define its value at $0$ to be $1$.
+
+A practical rule for quotients: if $f = g/h$, with $g(z_0) \neq 0$ and $z_0$ a zero of order $m$ of $h$, then $z_0$ is a pole of order $m$. If it is also a zero of $g$, the orders subtract. For example, $\frac{\sin z}{z^3}$ has at $0$ a numerator with a simple zero and a denominator with a triple zero, hence a pole of order $3 - 1 = 2$.
+
+**An essential singularity is truly wild.** Approaching $0$ along the positive reals, $e^{1/z}$ blows up; along the negative reals it tends to $0$; and on the imaginary axis it has modulus $1$. **Picard's great theorem** says even more: on every punctured disc around an essential singularity, $f$ takes **every** complex value infinitely often, with at most one exception. For $e^{1/z}$ the exception is $0$. For example, the solutions of $e^{1/z} = i$ are
+
+$$
+z_k = \frac{1}{\operatorname{Log} i + 2k\pi i} = \frac{1}{i\left(\frac{\pi}{2} + 2k\pi\right)}, \quad k \in \mathbb{Z},
+$$
+
+and they tend to $0$. The same holds for every $w \neq 0$ in place of $i$.
+
+## Try it: zoom in on a singularity
+
+Choose a function and zoom in on its singularity with domain colouring. The table shows the Laurent coefficients $a_{-5}, \dots, a_2$, computed numerically from the integral in the theorem.
+
+What to look for in each kind:
+
+- **Removable singularity:** with enough zoom, the picture becomes a single uniform colour, the value $a_0$.
+- **Pole of order $m$:** the colours go round the point $m$ full times, in the opposite order to a zero, and the centre is white.
+- **Essential singularity:** however far you zoom in, all the colours keep coming back.
+
+::: {.ix-panel}
+::: {.ix-title}
+Laurent coefficients and kinds of singularity
+:::
+
+```{ojs}
+//| echo: false
+viewof f22 = Inputs.select(Object.keys(funcs22), {label: "f(z)", value: "cos z / z³"})
+viewof s22 = Inputs.range([-2, 0.5], {step: 0.05, value: 0.3, label: "zoom: log₁₀ (half-width)"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = funcs22[f22], z0 = F.c, h = 10 ** s22;
+  // Laurent coefficients a_n = (1/M) Σ f(z0 + ρe^{iθ_k}) ρ^{−n} e^{−inθ_k}
+  const M = 256, rho = F.rho, vals = d3.range(M).map(k => F.f(cadd(z0, cpolar(rho, 2 * Math.PI * k / M))));
+  const coef = n => { let s = C(0, 0); for (let k = 0; k < M; k++) s = cadd(s, cmul(vals[k], cpolar(1, -2 * Math.PI * n * k / M))); return cmul(s, C(1 / (M * rho ** n), 0)); };
+  const ns = d3.range(-5, 3), as = ns.map(coef);
+  // domain colouring on [z0 − h, z0 + h]²
+  const P = 200, cv = html`<canvas width="${P}" height="${P}" style="width:100%;max-width:300px;display:block;margin:0 auto"></canvas>`;
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(P, P);
+  for (let j = 0; j < P; j++) for (let i = 0; i < P; i++) {
+    const z = C(z0.re - h + (i + 0.5) * 2 * h / P, z0.im + h - (j + 0.5) * 2 * h / P), c = domcol(F.f(z)), k = 4 * (j * P + i);
+    img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  ctx.strokeStyle = "black"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(P / 2, P / 2, 3, 0, 2 * Math.PI); ctx.stroke();
+  const hf = h.toLocaleString("en-GB", {maximumSignificantDigits: 2});
+  const cap = html`<div style="text-align:center;font-size:0.85em;color:#555"></div>`;
+  cap.innerHTML = `centre ${cfmt(z0, 1)}, half-width ${hf}`;
+  const row = ns.map((n, j) => { const td = html`<td style="text-align:center"></td>`; td.innerHTML = cfmt(as[j], 4); return td; });
+  const head = ns.map(n => { const th = html`<th style="text-align:center"></th>`; th.innerHTML = `a<sub>${n}</sub>`; return th; });
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = F.why;
+  return html`${cv}${cap}<div style="overflow-x:auto"><table class="ix-tbl" style="width:100%"><tr>${head}</tr><tr>${row}</tr></table></div>
+    <table class="ix-tbl"><tr><td>kind of singularity at ${cfmt(z0, 1)}</td><td><b>${F.type}</b></td></tr></table>${note}`;
+}
+```
+:::
+
+## Checking in R
+
+As in the [previous post](../taylor-series/index.qmd#checking-in-r), the coefficients come out of a single `fft` of values on a circle. The only difference is that the indices from $M/2$ to $M - 1$ correspond to the negative coefficients $a_{-M/2}, \dots, a_{-1}$:
+
+```{r}
+#| label: laurent
+# Laurent coefficients with centre z0, from M values on the circle of radius ρ
+laurent <- function(f, z0 = 0, rho = 1, M = 256) {
+  k <- 0:(M - 1)
+  n <- ifelse(k < M / 2, k, k - M)
+  a <- fft(f(z0 + rho * exp(2i * pi * k / M))) / M / rho^n
+  setNames(Re(a), n)
+}
+# cos z / z³: a pole of order 3, although the 1/z² term is missing
+round(laurent(function(z) cos(z) / z^3)[as.character(-4:2)], 8)
+# 1/(z(z − 1)) around 0, on the punctured disc 0 < |z| < 1
+round(laurent(function(z) 1 / (z * (z - 1)), rho = 0.5)[as.character(-2:3)], 8)
+# and on the annulus |z| > 1: a different expansion
+round(laurent(function(z) 1 / (z * (z - 1)), rho = 2)[as.character(-4:1)], 8)
+# e^{1/z}: 1/n! for every negative power
+round(laurent(function(z) exp(1 / z))[as.character(-5:1)], 8)
+```
+
+And Picard's theorem in practice: the solutions of $e^{1/z} = i$ approach $0$.
+
+```{r}
+#| label: picard
+k <- c(1, 10, 100, 1000)
+z <- 1 / (log(1i) + 2i * pi * k)
+data.frame(k, "|z_k|" = signif(Mod(z), 4), "e^(1/z_k)" = format(round(exp(1 / z), 10)), check.names = FALSE)
+```
+
+## Summary
+
+- An **isolated singularity** is a point where $f$ is not defined, while it is holomorphic on a punctured disc around it.
+- **Laurent's theorem:** on every annulus where $f$ is holomorphic, $f(z) = \sum_{n \in \mathbb{Z}} a_n (z - z_0)^n$, with coefficients given by the integral $\frac{1}{2\pi i}\oint f(z)(z - z_0)^{-n-1}\,dz$. The coefficients are unique, so expansions are found from known series and partial fractions.
+- **Classification** by the principal part: no terms means a removable singularity, finitely many terms a pole whose order is the largest negative power, and infinitely many terms an essential singularity.
+- **From limits:** a finite limit means removable, a limit of $\infty$ a pole, and no limit an essential singularity. Near an essential singularity $f$ takes almost every value infinitely often (Picard).
+
+The coefficient $a_{-1}$ is the most important of all: as we will see in the next post, $\oint_\gamma f(z)\,dz = 2\pi i\,a_{-1}$. It is called the **residue**.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz22 = [
+  {q: "What kind of singularity does (1 − cos z)/z<sup>2</sup> have at 0?",
+   opts: ["Removable", "A simple pole", "A pole of order 2", "Essential"], ans: 0,
+   why: "1 − cos z = z<sup>2</sup>/2 − z<sup>4</sup>/24 + …, so (1 − cos z)/z<sup>2</sup> = 1/2 − z<sup>2</sup>/24 + …, with no negative powers."},
+  {q: "What is the order of the pole of 1/(z<sup>2</sup>(z − 1)) at 0?",
+   opts: ["1", "2", "3", "It is not a pole"], ans: 1,
+   why: "The denominator has a double zero at 0 and the numerator does not vanish."},
+  {q: "What kind of singularity does e<sup>1/z</sup> have at 0?",
+   opts: ["Removable", "A simple pole", "A pole of infinite order", "Essential"], ans: 3,
+   why: "The principal part Σ 1/(n! z<sup>n</sup>) has infinitely many non-zero terms."},
+  {q: "Why is 0 not an isolated singularity of Log z?",
+   opts: ["Because Log 0 = −∞", "Because every punctured disc around 0 meets the cut (−∞, 0]", "Because Log z is an essential singularity", "Because the logarithm is nowhere holomorphic"], ans: 1,
+   why: "An isolated singularity requires f to be holomorphic on a punctured disc, and the principal logarithm is not continuous on the cut."},
+  {q: "What is the Laurent expansion of 1/(z − 1) on the annulus |z| > 1?",
+   opts: ["−Σ<sub>n≥0</sub> z<sup>n</sup>", "Σ<sub>n≥1</sub> z<sup>−n</sup>", "Σ<sub>n≥0</sub> (−1)<sup>n</sup> z<sup>n</sup>", "1/z − 1"], ans: 1,
+   why: "1/(z − 1) = (1/z) · 1/(1 − 1/z) = Σ<sub>n≥0</sub> z<sup>−n−1</sup>, which converges for |1/z| < 1."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz22.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz22.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Identify the kind of singularity at $0$ for the functions
+$$
+f(z) = \frac{\sin(z^2)}{z^2}, \qquad g(z) = \frac{\sin z}{z^3},
+$$
+$$
+h(z) = \sin\frac1z .
+$$
+
+**3.** Identify the kind of the singularities of the functions
+$$
+\omega(z) = \frac{e^z - 1}{z}, \qquad p(z) = \frac{e^z - 1}{(z - 1)^2},
+$$
+$$
+q(z) = \frac{e^z - 1}{z^2} .
+$$
+
+**4.** Identify the kind of the singularities of
+$$
+s(z) = \frac{e^z - 1}{(z - 2)(z - 1)^2 z^2} .
+$$
+
+**5.** Find the Laurent expansion of $\dfrac{1}{z(z - 1)}$ on the annulus $0 < |z - 1| < 1$ and check that $1$ is a simple pole.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. $f$: $\sin(z^2) = z^2 - \frac{z^6}{6} + \cdots$, so $f(z) = 1 - \frac{z^4}{6} + \cdots$: **removable**. $g$: $\frac{\sin z}{z^3} = \frac{1}{z^2} - \frac16 + \frac{z^2}{120} - \cdots$: **pole of order 2**. $h$: $\sin\frac1z = \frac1z - \frac{1}{3!\,z^3} + \frac{1}{5!\,z^5} - \cdots$, with infinitely many terms: **essential**.
+3. $\omega$: $\frac{e^z - 1}{z} = 1 + \frac{z}{2} + \frac{z^2}{6} + \cdots$: removable at $0$. $p$: the numerator does not vanish at $1$, since $e - 1 \neq 0$, and the denominator has a double zero: a pole of order $2$ at $1$. $q$: the numerator has a simple zero at $0$ and the denominator a double one: a simple pole at $0$, since $\frac{e^z - 1}{z^2} = \frac1z + \frac12 + \cdots$.
+4. At $2$: a simple pole, since $e^2 - 1 \neq 0$. At $1$: a pole of order $2$, since $e - 1 \neq 0$. At $0$: the numerator has a simple zero and the denominator a double one, so a simple pole.
+5. From Example 3,
+$$
+\frac{1}{z(z - 1)} = \frac{1}{z - 1} - 1 + (z - 1) - (z - 1)^2 + \cdots .
+$$
+The principal part is the single term $\frac{1}{z - 1}$, so it is a simple pole with $a_{-1} = 1$.
+:::
+
+---
+
+**Next post:** *The residue theorem.*
+
+```{ojs}
+//| echo: false
+// functions of the interactive: centre, radius of the circle for the coefficients, kind of singularity
+funcs22 = {
+  const sin = z => C(Math.sin(z.re) * Math.cosh(z.im), Math.cos(z.re) * Math.sinh(z.im));
+  const cos = z => C(Math.cos(z.re) * Math.cosh(z.im), -Math.sin(z.re) * Math.sinh(z.im));
+  const exp = z => cpolar(Math.exp(z.re), z.im), inv = z => cdiv(C(1, 0), z);
+  const pw = (z, k) => { let p = C(1, 0); for (let j = 0; j < k; j++) p = cmul(p, z); return p; };
+  return {
+    "sin z / z": {f: z => cdiv(sin(z), z), c: C(0, 0), rho: 1, type: "removable",
+      why: "No negative coefficients. With zoom the picture becomes a single colour, the value a<sub>0</sub> = 1: the singularity is \"removed\" by setting f(0) = 1."},
+    "1/(z(z − 1)), at 0": {f: z => inv(cmul(z, csub(z, C(1, 0)))), c: C(0, 0), rho: 0.5, type: "simple pole",
+      why: "Only a<sub>−1</sub> = −1 is non-zero in the principal part: the colours go round 0 once. With less zoom you also see the second pole, at 1."},
+    "1/(z(z − 1)), at 1": {f: z => inv(cmul(z, csub(z, C(1, 0)))), c: C(1, 0), rho: 0.5, type: "simple pole",
+      why: "Around 1 the expansion is different, but again only a<sub>−1</sub> = 1 is non-zero in the principal part."},
+    "sin z / z³": {f: z => cdiv(sin(z), pw(z, 3)), c: C(0, 0), rho: 1, type: "pole of order 2",
+      why: "The numerator has a simple zero and the denominator a triple one: a pole of order 3 − 1 = 2. The colours go round twice."},
+    "cos z / z³": {f: z => cdiv(cos(z), pw(z, 3)), c: C(0, 0), rho: 1, type: "pole of order 3",
+      why: "a<sub>−2</sub> is 0, but a<sub>−3</sub> = 1 is not: the order is 3, although the principal part has only two terms. The colours go round three times."},
+    "e^(1/z)": {f: z => exp(inv(z)), c: C(0, 0), rho: 1, type: "essential",
+      why: "All negative coefficients are 1/n! ≠ 0. Zoom in: all the colours keep coming back, on an ever smaller scale (Picard's theorem)."},
+    "sin(1/z)": {f: z => sin(inv(z)), c: C(0, 0), rho: 1, type: "essential",
+      why: "The principal part 1/z − 1/(3! z<sup>3</sup>) + 1/(5! z<sup>5</sup>) − … is infinite. The zeros 1/(kπ) accumulate at 0."}
+  };
+}
+// colour for the value w: hue = Arg w, lightness from |w|, contours at |w| = 2^k
+domcol = w => {
+  const m = cabs(w);
+  if (!isFinite(m)) return [255, 255, 255];
+  const h = ((Math.atan2(w.im, w.re) / (2 * Math.PI)) % 1 + 1) % 1;
+  let L = 0.5 + 0.8 / Math.PI * Math.atan(0.7 * Math.log(Math.max(m, 1e-300)));
+  L *= 0.84 + 0.16 * (((Math.log2(Math.max(m, 1e-300)) % 1) + 1) % 1);
+  const s = Math.min(1, 2 * (1 - L)), v = Math.min(1, 2 * L);
+  const f = n => { const k = (n + h * 6) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+  return [f(5), f(3), f(1)].map(x => Math.round(255 * x));
+}
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
