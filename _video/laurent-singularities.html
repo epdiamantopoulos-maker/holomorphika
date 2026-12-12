@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:300px">Τρία είδη ανωμαλίας.</div>
+  <div class="big hl" id="q1" style="top:560px">Τα ξεχωρίζουμε κάνοντας ζουμ.</div>
+</div>
+<div class="scene" id="s2">
+  <div class="mid" id="h2" style="top:230px">&nbsp;</div>
+  <canvas id="cv" width="380" height="380" style="position:absolute;left:150px;top:500px;width:780px;height:780px"></canvas>
+  <div class="mid" id="zl" style="top:1310px;font-size:44px;color:#8f8aa6">&nbsp;</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" style="top:300px">Η διαφορά είναι στο <b>κύριο μέρος</b> της σειράς Laurent:</div>
+  <div class="mid" id="r1" style="top:560px;white-space:nowrap">κανένας όρος → <span class="hl">απαλείψιμη</span></div>
+  <div class="mid" id="r2" style="top:700px;white-space:nowrap">πεπερασμένοι όροι → <span class="hl">πόλος</span></div>
+  <div class="mid" id="r3" style="top:840px;white-space:nowrap">άπειροι όροι → <span class="hl">ουσιώδης</span></div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Ανωμαλίες και σειρές Laurent, με διαδραστικό:");
+// χρωματισμός πεδίου ορισμού γύρω από το 0, με μισό πλάτος h
+const N = 380, ctx = $("cv").getContext("2d"), img = ctx.createImageData(N, N);
+function domcol(re, im) {
+  const m = Math.hypot(re, im);
+  if (!isFinite(m)) return [255, 255, 255];
+  const h = ((Math.atan2(im, re) / (2 * Math.PI)) % 1 + 1) % 1;
+  let L = 0.5 + 0.8 / Math.PI * Math.atan(0.7 * Math.log(Math.max(m, 1e-300)));
+  L *= 0.84 + 0.16 * (((Math.log2(Math.max(m, 1e-300)) % 1) + 1) % 1);
+  const s = Math.min(1, 2 * (1 - L)), v = Math.min(1, 2 * L), f = n => { const k = (n + h * 6) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+  return [f(5), f(3), f(1)].map(x => Math.round(255 * x));
+}
+const sin = (x, y) => [Math.sin(x) * Math.cosh(y), Math.cos(x) * Math.sinh(y)];
+const cos = (x, y) => [Math.cos(x) * Math.cosh(y), -Math.sin(x) * Math.sinh(y)];
+const div = (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
+const fs = {
+  rem: (x, y) => div(sin(x, y), [x, y]),
+  pole: (x, y) => div(cos(x, y), [x * x * x - 3 * x * y * y, 3 * x * x * y - y * y * y]),
+  ess: (x, y) => { const d = x * x + y * y, u = x / d, v = -y / d, e = Math.exp(u); return [e * Math.cos(v), e * Math.sin(v)]; }
+};
+function draw(fn, h) {
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = -h + (i + 0.5) * 2 * h / N, y = h - (j + 0.5) * 2 * h / N, w = fs[fn](x, y), c = domcol(w[0], w[1]), k = 4 * (j * N + i);
+    img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  ctx.strokeStyle = "#241f35"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(N / 2, N / 2, 5, 0, 2 * Math.PI); ctx.stroke();
+}
+// τρεις φάσεις: [συνάρτηση, αρχή, τέλος, h από, h έως, τίτλος]
+const phases = [
+  ["rem", 5.5, 11, 3, 0.05, "sin <span class='m'>z</span> / <span class='m'>z</span>: <span class='hl'>απαλείψιμη</span>. Με ζουμ μένει ένα χρώμα."],
+  ["pole", 11, 16.5, 2, 0.1, "cos <span class='m'>z</span> / <span class='m'>z</span>³: <span class='hl'>πόλος τάξης 3</span>. Τα χρώματα κάνουν 3 κύκλους."],
+  ["ess", 16.5, 22.5, 1.2, 0.1, "<span class='m'>e</span><sup>1/<span class='m'>z</span></sup>: <span class='hl'>ουσιώδης</span>. Όλα τα χρώματα, ξανά και ξανά."]
+];
+const scenes = [["s1", 0, 5.5], ["s2", 5.5, 22.5], ["s3", 22.5, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.1 || (t > 22.5 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.2);
+  const P = phases.find(p => t < p[2]) || phases[2], tt = Math.max(P[1], Math.min(P[2], t));
+  const s = ease((tt - P[1] - 0.6) / (P[2] - P[1] - 1.4)), h = Math.exp(lerp(Math.log(P[3]), Math.log(P[4]), s));
+  draw(P[0], h);
+  $("h2").innerHTML = P[5];
+  $("zl").textContent = "ζουμ ×" + Math.round(P[3] / h).toLocaleString("el-GR");
+  $("r1").style.opacity = fadeIn(t, 23.4); $("r2").style.opacity = fadeIn(t, 24.3); $("r3").style.opacity = fadeIn(t, 25.2);
+};
+render(0);
+</script>
+</body></html>
