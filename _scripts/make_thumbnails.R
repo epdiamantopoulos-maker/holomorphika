@@ -360,6 +360,16 @@ thumbs[["real-integrals-residues-2"]] <- function() {
   segments(-0.2, oy - 0.2, 0.2, oy + 0.2, col = col["red"], lwd = 7); segments(-0.2, oy + 0.2, 0.2, oy - 0.2, col = col["red"], lwd = 7)
 }
 
+thumbs[["fourier-series"]] <- function() {
+  # τετραγωνικός παλμός (μπλε) και μερικό άθροισμα Fourier με το φαινόμενο Gibbs (πορτοκαλί)
+  plot.new(); plot.window(c(-2.2 * pi, 2.2 * pi), c(-1.6, 1.6))
+  x <- seq(-2.1 * pi, 2.1 * pi, length.out = 2000)
+  segments(-2.15 * pi, 0, 2.15 * pi, 0, col = a(ink, 0.35), lwd = 2)
+  for (k in -2:1) segments(k * pi, ifelse(k %% 2 == 0, 1, -1), (k + 1) * pi, ifelse(k %% 2 == 0, 1, -1), col = col["blue"], lwd = 7)
+  S <- 4 / pi * colSums(sin(outer(2 * (0:11) + 1, x)) / (2 * (0:11) + 1))
+  lines(x, S, col = col["orange"], lwd = 5)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))
