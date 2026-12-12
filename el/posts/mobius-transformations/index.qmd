@@ -1,0 +1,340 @@
+---
+title: "Μετασχηματισμοί Möbius: ευθείες και κύκλοι"
+description: "Οι μετασχηματισμοί Möbius (az + b)/(cz + d) στέλνουν ευθείες και κύκλους σε ευθείες και κύκλους, όχι όμως απαραίτητα ευθεία σε ευθεία. Η ενιαία εξίσωση ευθειών και κύκλων, η αντιστροφή 1/z, ο πόλος −d/c που κρίνει αν η εικόνα είναι ευθεία, και ένα διαδραστικό όπου απεικονίζετε τα δικά σας σχήματα."
+date: 2027-02-16
+image: thumbnail.png
+categories: [Μιγαδικές συναρτήσεις, Γεωμετρία, R, Διαδραστικό]
+keywords: [μετασχηματισμός Möbius, διγραμμικός μετασχηματισμός, Möbius transformation, bilinear transformation, 1/z, αντιστροφή, ευθείες και κύκλοι, σφαίρα του Riemann, επεκταμένο μιγαδικό επίπεδο]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+```
+
+Στο [προηγούμενο άρθρο](../conformal-maps/index.qmd) είδαμε ότι μια ολόμορφη συνάρτηση με $f' \neq 0$ διατηρεί τις γωνίες. Τα σχήματα όμως γενικά παραμορφώνονται: η $z^2$ στέλνει ευθείες σε παραβολές. Υπάρχει μια οικογένεια συναρτήσεων που κάνει κάτι πολύ πιο αυστηρό: στέλνει κάθε ευθεία και κάθε κύκλο σε ευθεία ή κύκλο. Είναι οι μετασχηματισμοί Möbius.
+
+## Ευθείες και κύκλοι με μία εξίσωση
+
+Μια ευθεία έχει εξίσωση $\alpha x + \beta y + \gamma = 0$ και ένας κύκλος $x^2 + y^2 + \alpha x + \beta y + \gamma = 0$. Και τα δύο σχήματα περιγράφονται από την εξίσωση
+
+$$
+A(x^2 + y^2) + \alpha x + \beta y + \gamma = 0 ,
+$$
+
+όπου $A = 0$ δίνει ευθεία και $A \neq 0$ κύκλο. Για να τη γράψουμε με το $z$, θέτουμε $B = (\alpha - i\beta)/2$. Τότε $\alpha x + \beta y = Bz + \bar B \bar z = 2\operatorname{Re}(Bz)$, και με $C = \gamma$:
+
+$$
+A|z|^2 + Bz + \bar B \bar z + C = 0, \qquad A, C \in \mathbb{R},\ B \in \mathbb{C} .
+$$
+
+Η ευθεία ή ο κύκλος **περνά από το $0$** ακριβώς όταν $C = 0$. Αυτή η παρατήρηση θα μας χρειαστεί αμέσως.
+
+Δύο απλές περιπτώσεις: η **μετάθεση** $f(z) = z + b$ μετατοπίζει κάθε σχήμα κατά το διάνυσμα $b$, και η **στροφή** $f(z) = az$, με $a = re^{i\theta}$, το στρέφει κατά $\theta$ και το μεγεθύνει κατά $r$. Και οι δύο στέλνουν ευθείες σε ευθείες και κύκλους σε κύκλους. Αλγεβρικά, αν αντικαταστήσουμε $z = w - b$ ή $z = a^{-1}w$ στην παραπάνω εξίσωση, παίρνουμε μια εξίσωση της ίδιας μορφής.
+
+## Η αντιστροφή 1/z
+
+> **Πρόταση.** Η $f(z) = 1/z$ απεικονίζει μια ευθεία ή έναν κύκλο σε ευθεία ή κύκλο.
+
+Θέτουμε $w = 1/z$, δηλαδή $z = 1/w$, στην εξίσωση:
+
+$$
+\frac{A}{|w|^2} + \frac{B}{w} + \frac{\bar B}{\bar w} + C = 0
+\quad\Longrightarrow\quad
+C|w|^2 + \bar B w + B \bar w + A = 0 ,
+$$
+
+όπου πολλαπλασιάσαμε με $|w|^2 = w \bar w$. Είναι πάλι εξίσωση ευθείας ή κύκλου, με τους ρόλους των $A$ και $C$ ανεστραμμένους. Η εικόνα είναι **ευθεία** όταν $C = 0$, δηλαδή όταν το αρχικό σχήμα περνά από το $0$, και **περνά από το $0$** όταν $A = 0$, δηλαδή όταν το αρχικό σχήμα είναι ευθεία. Έτσι:
+
+| Σχήμα | Εικόνα μέσω $1/z$ |
+|---|---|
+| ευθεία από το $0$ | ευθεία από το $0$ |
+| ευθεία που δεν περνά από το $0$ | κύκλος από το $0$ |
+| κύκλος από το $0$ | ευθεία που δεν περνά από το $0$ |
+| κύκλος που δεν περνά από το $0$ | κύκλος που δεν περνά από το $0$ |
+
+## Ο ορισμός
+
+> Κάθε συνάρτηση της μορφής
+> $$
+> f(z) = \frac{az + b}{cz + d}, \qquad a, b, c, d \in \mathbb{C},\ ad - bc \neq 0,
+> $$
+> λέγεται **μετασχηματισμός Möbius** ή **διγραμμικός μετασχηματισμός**.
+
+Η συνθήκη $ad - bc \neq 0$ είναι απαραίτητη. Η παράγωγος είναι
+
+$$
+f'(z) = \frac{ad - bc}{(cz + d)^2} ,
+$$
+
+άρα αν $ad - bc = 0$ η $f$ είναι σταθερή. Αν $ad - bc \neq 0$, η παράγωγος δεν μηδενίζεται πουθενά και η $f$ είναι σύμμορφη.
+
+Όταν $c \neq 0$, το πεδίο ορισμού είναι το $\mathbb{C} \setminus \{-d/c\}$. Αν ορίσουμε
+
+$$
+f(-d/c) = \infty, \qquad f(\infty) = \lim_{z \to \infty} \frac{az + b}{cz + d} = \frac{a}{c} ,
+$$
+
+η $f$ γίνεται μια αμφιμονοσήμαντη απεικόνιση του **επεκταμένου μιγαδικού επιπέδου** $\mathbb{C} \cup \{\infty\}$, που αναπαριστάται γεωμετρικά με τη σφαίρα του Riemann. Όταν $c = 0$, η $f(z) = (a/d)z + b/d$ είναι στροφή και μετάθεση, και $f(\infty) = \infty$.
+
+## Γιατί ευθείες και κύκλοι
+
+Για $c \neq 0$, με λίγη άλγεβρα:
+
+$$
+f(z) = \frac{a}{c} - \frac{ad - bc}{c} \cdot \frac{1}{cz + d} .
+$$
+
+Άρα η $f$ είναι σύνθεση απλών βημάτων: $z \mapsto cz$ (στροφή), $\mapsto cz + d$ (μετάθεση), $\mapsto 1/(cz + d)$ (αντιστροφή), πολλαπλασιασμός με $-(ad - bc)/c$ (στροφή) και πρόσθεση του $a/c$ (μετάθεση). Κάθε βήμα στέλνει ευθείες και κύκλους σε ευθείες και κύκλους, άρα και η σύνθεσή τους.
+
+> **Θεώρημα.** Η εικόνα μιας ευθείας ή ενός κύκλου μέσω ενός μετασχηματισμού Möbius είναι πάντα ευθεία ή κύκλος.
+
+**Προσοχή:** όχι απαραίτητα ευθεία σε ευθεία και κύκλος σε κύκλο. Ποιο από τα δύο κρίνεται από ένα σημείο. Στη σφαίρα του Riemann οι ευθείες είναι οι «κύκλοι που περνούν από το $\infty$». Επειδή $f(-d/c) = \infty$:
+
+- η εικόνα είναι **ευθεία** ακριβώς όταν το σχήμα περνά από τον πόλο $-d/c$,
+- κάθε **ευθεία** απεικονίζεται σε σχήμα που περνά από το $f(\infty) = a/c$.
+
+## Πώς βρίσκουμε την εικόνα
+
+Ένας κύκλος καθορίζεται από τρία σημεία του. Αρκεί λοιπόν να απεικονίσουμε τρία σημεία του σχήματος.
+
+**Παράδειγμα.** Η εικόνα της ευθείας $y = 1$ μέσω της $f(z) = \dfrac{z - i}{-iz + 1}$.
+
+Ο πόλος είναι $-d/c = -1/(-i) = -i$, που δεν βρίσκεται πάνω στην ευθεία, άρα η εικόνα είναι κύκλος. Τρία σημεία: $f(i) = 0$, $f(2 + i) = \tfrac12 + \tfrac12 i$ και $f(\infty) = a/c = 1/(-i) = i$. Τα $0$ και $i$ είναι αντιδιαμετρικά, και ο κύκλος με κέντρο $i/2$ και ακτίνα $1/2$ περνά και από το $\tfrac12 + \tfrac12 i$. Η εικόνα είναι ο κύκλος $|w - \tfrac{i}{2}| = \tfrac12$.
+
+Επαλήθευση: για $z = x + i$,
+
+$$
+f(x + i) = \frac{x}{2 - ix} = \frac{2x}{4 + x^2} + i\,\frac{x^2}{4 + x^2} ,
+$$
+
+και πράγματι $u^2 + v^2 = \dfrac{x^2(4 + x^2)}{(4 + x^2)^2} = v$, δηλαδή $u^2 + (v - \tfrac12)^2 = \tfrac14$. Το σημείο $i$ δεν προκύπτει για κανένα πραγματικό $x$: είναι η εικόνα του $\infty$.
+
+**Πραγματικοί συντελεστές.** Αν $a, b, c, d \in \mathbb{R}$, τότε $f(\bar z) = \overline{f(z)}$: η $f$ σέβεται τη συμμετρία ως προς τον πραγματικό άξονα. Ένας κύκλος με κέντρο στον πραγματικό άξονα απεικονίζεται τότε σε **κύκλο με κέντρο στον πραγματικό άξονα** ή σε **ευθεία κάθετη σε αυτόν**. Για να βρούμε την εικόνα, αρκούν τα δύο αντιδιαμετρικά σημεία του κύκλου πάνω στον πραγματικό άξονα. Για παράδειγμα, ο μοναδιαίος κύκλος μέσω της $(z + 1)/(z - 1)$: το $-1$ πηγαίνει στο $0$ και το $1$ στο $\infty$, άρα η εικόνα είναι η κάθετη ευθεία από το $0$, ο φανταστικός άξονας.
+
+## Δοκιμάστε το: απεικονίστε μια ευθεία ή έναν κύκλο
+
+Διαλέξτε έναν μετασχηματισμό και ένα σχήμα. Το σημείο $z_0$ είναι ένα σημείο της ευθείας ή το κέντρο του κύκλου. Μπορείτε να το ορίσετε και με κλικ στο αριστερό επίπεδο. Οι χρωματιστές κουκκίδες δείχνουν ποιο σημείο πηγαίνει πού. Ο πόλος $-d/c$ σημειώνεται με κόκκινο ×.
+
+Ξεκινήστε από το παράδειγμα του κειμένου. Μετά μετακινήστε την ευθεία ώστε να περάσει από τον πόλο $-i$ (Im z₀ = −1): η εικόνα γίνεται ευθεία.
+
+::: {.ix-panel}
+::: {.ix-title}
+Εικόνες ευθειών και κύκλων μέσω μετασχηματισμών Möbius
+:::
+
+```{ojs}
+//| echo: false
+viewof m17 = Inputs.select(Object.keys(mob17), {label: "f(z)", value: "(z − i)/(−iz + 1)"})
+viewof s17 = Inputs.radio(["ευθεία", "κύκλος"], {label: "Σχήμα", value: "ευθεία"})
+viewof x17 = Inputs.range([-2, 2], {step: 0.05, value: 0, label: "Re z₀"})
+viewof y17 = Inputs.range([-2, 2], {step: 0.05, value: 1, label: "Im z₀"})
+viewof t17 = Inputs.range([0, 175], {step: 5, value: 0, label: "γωνία ευθείας (°)"})
+viewof r17 = Inputs.range([0.1, 2.5], {step: 0.05, value: 1, label: "ακτίνα κύκλου"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const [a, b, c, d] = mob17[m17], F = z => cdiv(cadd(cmul(a, z), b), cadd(cmul(c, z), d));
+  const line = s17 === "ευθεία", z0 = C(x17, y17), th = t17 * Math.PI / 180, R = r17;
+  const hasPole = cabs(c) > 0, pole = hasPole ? cdiv(C(-d.re, -d.im), c) : null, finf = hasPole ? cdiv(a, c) : null;
+  // περνά το σχήμα από τον πόλο;
+  const viaPole = hasPole && (line ? Math.abs(cmul(csub(pole, z0), cpolar(1, -th)).im) < 1e-9 : Math.abs(cabs(csub(pole, z0)) - R) < 1e-9);
+  const pt = s => line ? cadd(z0, cpolar(s, th)) : cadd(z0, cpolar(R, s));
+  const imgLine = hasPole ? viaPole : line;
+  // τρία σημεία του σχήματος, μακριά από τον πόλο
+  const ws = (line ? [-1.37, 0.41, 2.23] : [0.3, 2.4, 4.4]).map(s => F(pt(s)));
+  let desc;
+  if (imgLine) {
+    // ευθεία από τα δύο σημεία· σημείο πλησιέστερο στο 0 και γωνία κλίσης
+    const u = csub(ws[1], ws[0]), e = cdiv(u, C(cabs(u), 0)), q = csub(ws[0], cmul(e, C(ws[0].re * e.re + ws[0].im * e.im, 0)));
+    let ang = Math.round(Math.atan2(e.im, e.re) * 180 / Math.PI); if (ang < 0) ang += 180; if (ang >= 180) ang -= 180;
+    desc = {type: "line", q, e, txt: `ευθεία που περνά από το ${cfmt(q, 3)}, με γωνία κλίσης ${ang}°`};
+  } else {
+    const [p, q, r] = ws, D = 2 * (p.re * (q.im - r.im) + q.re * (r.im - p.im) + r.re * (p.im - q.im));
+    const n = v => v.re * v.re + v.im * v.im;
+    const cen = C((n(p) * (q.im - r.im) + n(q) * (r.im - p.im) + n(r) * (p.im - q.im)) / D, (n(p) * (r.re - q.re) + n(q) * (p.re - r.re) + n(r) * (q.re - p.re)) / D);
+    desc = {type: "circle", cen, rad: cabs(csub(p, cen)), txt: `κύκλος με κέντρο ${cfmt(cen, 3)} και ακτίνα ${cfmt(C(cabs(csub(p, cen)), 0), 3)}`};
+  }
+  // σχέδιο: δύο επίπεδα [-3, 3]², ίσες κλίμακες
+  const S = 300, L = 3, k = S / (2 * L), X = z => S / 2 + k * z.re, Y = z => S / 2 - k * z.im;
+  const plane = (title, id) => {
+    const g = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", S + "px");
+    g.append("clipPath").attr("id", id).append("rect").attr("width", S).attr("height", S);
+    for (let j = -L; j <= L; j++) {
+      g.append("line").attr("x1", X(C(j, 0))).attr("x2", X(C(j, 0))).attr("y1", 0).attr("y2", S).attr("stroke", j === 0 ? "#999" : "#eee");
+      g.append("line").attr("y1", Y(C(0, j))).attr("y2", Y(C(0, j))).attr("x1", 0).attr("x2", S).attr("stroke", j === 0 ? "#999" : "#eee");
+    }
+    g.append("text").attr("x", 6).attr("y", 14).attr("font-size", 12).attr("fill", "#777").text(title);
+    return [g, g.append("g").attr("clip-path", `url(#${id})`)];
+  };
+  const drawLine = (g, p, e, col) => g.append("line").attr("x1", X(csub(p, cmul(e, C(50, 0))))).attr("y1", Y(csub(p, cmul(e, C(50, 0)))))
+      .attr("x2", X(cadd(p, cmul(e, C(50, 0))))).attr("y2", Y(cadd(p, cmul(e, C(50, 0))))).attr("stroke", col).attr("stroke-width", 3);
+  const drawCirc = (g, cen, rad, col) => g.append("circle").attr("cx", X(cen)).attr("cy", Y(cen)).attr("r", k * rad).attr("fill", "none").attr("stroke", col).attr("stroke-width", 3);
+  const cross = (g, z, txt) => { g.append("path").attr("d", `M${X(z) - 6},${Y(z) - 6}L${X(z) + 6},${Y(z) + 6}M${X(z) - 6},${Y(z) + 6}L${X(z) + 6},${Y(z) - 6}`).attr("stroke", "#c62828").attr("stroke-width", 2.5);
+    g.append("text").attr("x", X(z) + 8).attr("y", Y(z) - 8).attr("font-size", 12).attr("fill", "#c62828").text(txt); };
+  const [g1, c1] = plane("επίπεδο z", "clip17z"), [g2, c2] = plane("επίπεδο w", "clip17w");
+  if (line) drawLine(c1, z0, cpolar(1, th), "#4e79a7"); else drawCirc(c1, z0, R, "#4e79a7");
+  if (desc.type === "line") drawLine(c2, desc.q, desc.e, "#f28e2b"); else drawCirc(c2, desc.cen, desc.rad, "#f28e2b");
+  // αντιστοιχία σημείων
+  const N = 14, ss = d3.range(N).map(j => line ? -3 + 6 * (j + 0.5) / N : 2 * Math.PI * j / N), col = d3.scaleSequential(d3.interpolateViridis).domain([0, N - 1]);
+  ss.forEach((s, j) => { const z = pt(s), w = F(z);
+    c1.append("circle").attr("cx", X(z)).attr("cy", Y(z)).attr("r", 4.5).attr("fill", col(j)).attr("stroke", "white");
+    if (isFinite(w.re) && isFinite(w.im)) c2.append("circle").attr("cx", X(w)).attr("cy", Y(w)).attr("r", 4.5).attr("fill", col(j)).attr("stroke", "white"); });
+  c1.append("circle").attr("cx", X(z0)).attr("cy", Y(z0)).attr("r", 4).attr("fill", "#333");
+  if (hasPole) { cross(c1, pole, "−d/c"); cross(c2, finf, "f(∞)"); }
+  // κλικ στο επίπεδο z: νέο z0
+  g1.style("cursor", "crosshair").on("click", ev => { const [px, py] = d3.pointer(ev), snap = v => Math.max(-2, Math.min(2, Math.round(v * 20) / 20));
+    viewof x17.value = snap((px - S / 2) / k); viewof x17.dispatchEvent(new Event("input", {bubbles: true}));
+    viewof y17.value = snap((S / 2 - py) / k); viewof y17.dispatchEvent(new Event("input", {bubbles: true})); });
+  const why = !hasPole ? "Εδώ c = 0: η f είναι στροφή και μετάθεση, και στέλνει ευθείες σε ευθείες και κύκλους σε κύκλους."
+    : viaPole ? `Το σχήμα περνά από τον πόλο −d/c = ${cfmt(pole, 3)}, που πηγαίνει στο ∞. Γι' αυτό η εικόνα είναι <b>ευθεία</b>.`
+    : `Το σχήμα δεν περνά από τον πόλο −d/c = ${cfmt(pole, 3)}, άρα η εικόνα είναι <b>κύκλος</b>.` + (line ? ` Ως ευθεία, «περνά» από το ∞, οπότε ο κύκλος περνά από το f(∞) = a/c = ${cfmt(finf, 3)}.` : "");
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = why;
+  return html`<div class="ix-row"><div style="flex:0 1 300px">${g1.node()}</div><div style="flex:0 1 300px">${g2.node()}</div></div>
+    <table class="ix-tbl"><tr><td>σχήμα</td><td>${line ? `ευθεία από το ${cfmt(z0, 2)}, με γωνία ${t17}°` : `κύκλος |z − (${cfmt(z0, 2)})| = ${cfmt(C(R, 0), 2)}`}</td></tr>
+      <tr><td>εικόνα</td><td><b>${desc.txt}</b></td></tr></table>${note}`;
+}
+```
+:::
+
+## Επαλήθευση σε R
+
+Ελέγχουμε το παράδειγμα: όλα τα σημεία της εικόνας της $y = 1$ απέχουν $1/2$ από το $i/2$. Μετά βρίσκουμε τον κύκλο από τρία σημεία και ελέγχουμε το θεώρημα σε έναν τυχαίο κύκλο και έναν τυχαίο μετασχηματισμό.
+
+```{r}
+#| label: example
+f <- function(z) (z - 1i) / (-1i * z + 1)
+w <- f(seq(-50, 50, by = 0.5) + 1i)
+range(Mod(w - 0.5i))
+```
+
+```{r}
+#| label: circle3
+# κέντρο και ακτίνα του κύκλου από τρία σημεία
+circle3 <- function(p) {
+  A <- cbind(2 * Re(p[2:3] - p[1]), 2 * Im(p[2:3] - p[1]))
+  b <- Mod(p[2:3])^2 - Mod(p[1])^2
+  m <- solve(A, b)
+  cen <- complex(real = m[1], imaginary = m[2])
+  list(center = cen, radius = Mod(p[1] - cen))
+}
+circle3(f(c(0, 2, -2) + 1i))
+
+# τυχαίος μετασχηματισμός και τυχαίος κύκλος
+set.seed(17)
+cf <- complex(real = rnorm(4), imaginary = rnorm(4))
+g <- function(z) (cf[1] * z + cf[2]) / (cf[3] * z + cf[4])
+z <- 0.3 + 0.2i + 0.8 * exp(1i * seq(0, 2 * pi, length.out = 200))
+im <- g(z)
+k <- circle3(im[c(1, 70, 140)])
+# απόσταση όλων των 200 εικόνων από το κέντρο
+range(Mod(im - k$center)) / k$radius
+```
+
+Οι 200 εικόνες απέχουν όλες την ίδια απόσταση από το κέντρο του κύκλου που ορίζουν τρεις από αυτές: ο κύκλος απεικονίστηκε σε κύκλο.
+
+## Σύνοψη
+
+- Ευθείες και κύκλοι έχουν κοινή εξίσωση $A|z|^2 + Bz + \bar B \bar z + C = 0$, με ευθεία όταν $A = 0$ και διέλευση από το $0$ όταν $C = 0$.
+- Ο μετασχηματισμός Möbius $f(z) = (az + b)/(cz + d)$, με $ad - bc \neq 0$, είναι σύνθεση στροφών, μεταθέσεων και της $1/z$, άρα στέλνει ευθείες και κύκλους σε ευθείες και κύκλους.
+- Με $f(-d/c) = \infty$ και $f(\infty) = a/c$, η εικόνα είναι ευθεία ακριβώς όταν το σχήμα περνά από τον πόλο $-d/c$.
+- Για να βρείτε την εικόνα, απεικονίστε τρία σημεία. Με πραγματικούς συντελεστές, αρκούν τα δύο σημεία πάνω στον πραγματικό άξονα.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz17 = [
+  {q: "Ποια είναι η εικόνα μιας ευθείας που δεν περνά από το 0, μέσω της 1/z;",
+   opts: ["Ευθεία που δεν περνά από το 0", "Κύκλος που περνά από το 0", "Κύκλος που δεν περνά από το 0", "Παραβολή"], ans: 1,
+   why: "Στην εξίσωση A|z|<sup>2</sup> + Bz + B̄z̄ + C = 0 η 1/z ανταλλάσσει τα A και C. Ευθεία (A = 0) που δεν περνά από το 0 (C ≠ 0) γίνεται κύκλος (C ≠ 0) από το 0 (A = 0)."},
+  {q: "Πού πηγαίνει το ∞ μέσω της f(z) = (az + b)/(cz + d), με c ≠ 0;",
+   opts: ["Στο b/d", "Στο −d/c", "Στο a/c", "Στο ∞"], ans: 2,
+   why: "Για μεγάλο |z|, (az + b)/(cz + d) → a/c. Το −d/c είναι το σημείο που πηγαίνει στο ∞."},
+  {q: "Ένας κύκλος περνά από το −d/c. Τι είναι η εικόνα του;",
+   opts: ["Κύκλος", "Ευθεία", "Ένα σημείο", "Εξαρτάται από την ακτίνα"], ans: 1,
+   why: "Το −d/c πηγαίνει στο ∞, άρα η εικόνα περνά από το ∞: είναι ευθεία."},
+  {q: "Γιατί απαιτούμε ad − bc ≠ 0;",
+   opts: ["Για να ορίζεται η f στο 0", "Αλλιώς η f είναι σταθερή", "Για να είναι οι συντελεστές πραγματικοί", "Για να είναι c ≠ 0"], ans: 1,
+   why: "f′(z) = (ad − bc)/(cz + d)<sup>2</sup>. Αν ad − bc = 0, η παράγωγος είναι παντού 0 και η f σταθερή."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup>, <sub> στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz17.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz17.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Δείξτε ότι η εικόνα του πραγματικού άξονα μέσω της $f(z) = \dfrac{z - i}{z + i}$ είναι ο μοναδιαίος κύκλος. *Υπόδειξη:* ποια σχέση ικανοποιούν οι αποστάσεις του $x$ από τα $i$ και $-i$;
+
+**3.** Βρείτε την εικόνα της ευθείας $x = 1$ μέσω της $f(z) = \dfrac{z + 1}{z - 1}$. *Υπόδειξη:* η $f$ έχει πραγματικούς συντελεστές.
+
+**4.** Βρείτε την εικόνα της ευθείας $y = 0$ μέσω της $f(z) = \dfrac{z - i}{z + 2i}$.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. Για πραγματικό $x$, τα $x - i$ και $x + i$ είναι συζυγείς, άρα $|x - i| = |x + i|$ και $|f(x)| = 1$. Η εικόνα περιέχεται στον μοναδιαίο κύκλο. Ο πόλος $-i$ δεν είναι στον άξονα, άρα η εικόνα είναι ολόκληρος κύκλος: ο μοναδιαίος. Το σημείο $1 = f(\infty)$ είναι η εικόνα του $\infty$.
+3. Ο πόλος $1$ βρίσκεται πάνω στην ευθεία, άρα η εικόνα είναι ευθεία. Για $z = 1 + iy$: $f(z) = \dfrac{2 + iy}{iy} = 1 - \dfrac{2i}{y}$. Η εικόνα είναι η κάθετη ευθεία $\operatorname{Re} w = 1$, που περνά από το $f(\infty) = 1$ και είναι συμμετρική ως προς τον πραγματικό άξονα.
+4. Ο πόλος $-2i$ δεν βρίσκεται στον πραγματικό άξονα, άρα η εικόνα είναι κύκλος. Τρία σημεία: $f(0) = -\tfrac12$, $f(\infty) = 1$, $f(1) = \dfrac{1 - i}{1 + 2i} = -\tfrac15 - \tfrac35 i$. Επίσης $f(-1) = -\tfrac15 + \tfrac35 i$, το συζυγές του $f(1)$, άρα το κέντρο είναι στον πραγματικό άξονα, στο μέσο των $-\tfrac12$ και $1$. Η εικόνα είναι ο κύκλος $|w - \tfrac14| = \tfrac34$.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Επικαμπύλιο ολοκλήρωμα και ανισότητα ML.*
+
+```{ojs}
+//| echo: false
+// μετασχηματισμοί του διαδραστικού: συντελεστές [a, b, c, d]
+mob17 = ({
+  "1/z": [C(0, 0), C(1, 0), C(1, 0), C(0, 0)],
+  "(z − i)/(−iz + 1)": [C(1, 0), C(0, -1), C(0, -1), C(1, 0)],
+  "(z − i)/(z + i)": [C(1, 0), C(0, -1), C(1, 0), C(0, 1)],
+  "(z + 1)/(z − 1)": [C(1, 0), C(1, 0), C(1, 0), C(-1, 0)],
+  "(z − i)/(z + 2i)": [C(1, 0), C(0, -1), C(1, 0), C(0, 2)],
+  "(2z + 1)/(z + 2)": [C(2, 0), C(1, 0), C(1, 0), C(2, 0)],
+  "iz + 1": [C(0, 1), C(1, 0), C(0, 0), C(1, 0)]
+})
+// πράξεις με μιγαδικούς ως αντικείμενα {re, im}
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cabs = a => Math.hypot(a.re, a.im)
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+cfmt = (z, d = 3) => {
+  const r = x => { const y = Math.round(x * 10 ** d) / 10 ** d; return y === 0 ? 0 : y; };
+  const n = x => x.toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const re = r(z.re), im = r(z.im);
+  if (im === 0) return n(re);
+  const ip = (Math.abs(im) === 1 ? "" : n(Math.abs(im))) + "i";
+  if (re === 0) return (im < 0 ? "−" : "") + ip;
+  return `${n(re)} ${im < 0 ? "−" : "+"} ${ip}`;
+}
+```
