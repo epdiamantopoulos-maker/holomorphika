@@ -416,6 +416,18 @@ thumbs[["laplace-transform"]] <- function() {
   points(2.3, 0, pch = 21, bg = col["orange"], col = "white", cex = 4.5, lwd = 3)
 }
 
+thumbs[["inverse-laplace"]] <- function() {
+  # ευθεία του Bromwich κλεισμένη με ημικύκλιο προς τα αριστερά, που περικλείει τους πόλους
+  plot.new(); plot.window(c(-4.3, 4.3), c(-2.85, 2.85), asp = 1)
+  g <- 1.4; R <- 2.6; t <- seq(pi / 2, 3 * pi / 2, length.out = 300)
+  polygon(c(g + R * cos(t), g), c(R * sin(t), -R), col = a(col["orange"], 0.12), border = NA)
+  segments(-4.2, 0, 4.2, 0, col = a(ink, 0.35), lwd = 2); segments(0, -2.8, 0, 2.8, col = a(ink, 0.35), lwd = 2)
+  lines(g + R * cos(t), R * sin(t), col = col["orange"], lwd = 6); segments(g, -R, g, R, col = col["orange"], lwd = 6)
+  arrows(g, -0.3, g, 0.5, col = col["orange"], lwd = 6, length = 0.18)
+  xx <- function(x, y) { segments(x - 0.2, y - 0.2, x + 0.2, y + 0.2, col = col["red"], lwd = 7); segments(x - 0.2, y + 0.2, x + 0.2, y - 0.2, col = col["red"], lwd = 7) }
+  xx(-0.3, 1.2); xx(-0.3, -1.2); xx(-0.8, 0); xx(0.6, 0)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))
