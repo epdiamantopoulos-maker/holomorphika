@@ -370,6 +370,75 @@ thumbs[["fourier-series"]] <- function() {
   lines(x, S, col = col["orange"], lwd = 5)
 }
 
+thumbs[["parseval"]] <- function() {
+  # ορθογώνιο τρίγωνο με τα τετράγωνα των πλευρών· το τετράγωνο της υποτείνουσας χωρισμένο σε λωρίδες ∝ 1/n² (Parseval)
+  plot.new(); plot.window(c(-3.4, 3.4), c(-2.3, 2.55), asp = 1)
+  A <- c(-1, -0.5); B <- c(0.7, -0.5); C <- c(-1, 0.75)
+  sq <- function(P, Q, cl) { d <- Q - P; n <- c(-d[2], d[1]); polygon(rbind(P, Q, Q + n, P + n), col = a(cl, 0.85), border = "white", lwd = 3) }
+  sq(B, A, col["orange"]); sq(A, C, col["green"])
+  # υποτείνουσα C→B, τετράγωνο προς τα έξω, σε λωρίδες
+  d <- B - C; nrm <- c(d[2], -d[1]); w <- 1 / (1:30)^2; w <- cumsum(c(0, w / sum(w)))
+  cls <- c(col["blue"], col["teal"])
+  for (k in 1:30) { P1 <- C + w[k] * d; P2 <- C + w[k + 1] * d
+    polygon(rbind(P1, P2, P2 - nrm, P1 - nrm), col = a(cls[(k - 1) %% 2 + 1], 0.9), border = "white", lwd = 1.5) }
+  polygon(rbind(A, B, C), col = "white", border = ink, lwd = 4)
+}
+
+thumbs[["fourier-transform"]] <- function() {
+  # γραμμές 2L|c_n| που γεμίζουν την καμπύλη |2 sin ω / ω| (από τη σειρά στο ολοκλήρωμα)
+  plot.new(); plot.window(c(-16, 16), c(-0.25, 2.25))
+  w <- seq(-15.5, 15.5, length.out = 1500); sinc <- function(w) ifelse(w == 0, 2, 2 * sin(w) / w)
+  L <- 6; wn <- pi * (-29:29) / L
+  segments(wn, 0, wn, abs(sinc(wn)), col = col["blue"], lwd = 5, lend = 1)
+  lines(w, abs(sinc(w)), col = col["orange"], lwd = 6)
+  segments(-16, 0, 16, 0, col = a(ink, 0.35), lwd = 2)
+}
+
+thumbs[["fourier-convolution-ode"]] <- function() {
+  # εξίσωση θερμότητας: δύο παλμοί που λειαίνονται και ενώνονται (G_t * u0 για διάφορα t)
+  plot.new(); plot.window(c(-4, 4), c(-0.08, 1.1))
+  x <- seq(-4, 4, length.out = 1200)
+  u <- function(x, t) 0.5 * (pnorm((x + 1.25) / sqrt(2 * t)) - pnorm((x + 0.75) / sqrt(2 * t)) + pnorm((x - 0.75) / sqrt(2 * t)) - pnorm((x - 1.25) / sqrt(2 * t))) * 2
+  segments(-4, 0, 4, 0, col = a(ink, 0.35), lwd = 2)
+  lines(c(-4, -1.25, -1.25, -0.75, -0.75, 0.75, 0.75, 1.25, 1.25, 4), c(0, 0, 1, 1, 0, 0, 1, 1, 0, 0), col = a(ink, 0.3), lwd = 4)
+  ts <- c(0.01, 0.05, 0.15, 0.5); cl <- c(col["blue"], col["teal"], col["green"], col["orange"])
+  for (k in seq_along(ts)) lines(x, u(x, ts[k]), col = cl[k], lwd = 6)
+}
+
+thumbs[["laplace-transform"]] <- function() {
+  # επίπεδο του s: ημιεπίπεδο σύγκλισης δεξιά από τον πιο δεξιό πόλο, και πόλοι του F(s)
+  plot.new(); plot.window(c(-4.3, 4.3), c(-2.85, 2.85), asp = 1)
+  rect(0.6, -2.85, 4.3, 2.85, col = a(col["green"], 0.18), border = NA)
+  segments(0.6, -2.85, 0.6, 2.85, col = col["green"], lwd = 4, lty = 2)
+  segments(-4.2, 0, 4.2, 0, col = a(ink, 0.35), lwd = 2); segments(0, -2.8, 0, 2.8, col = a(ink, 0.35), lwd = 2)
+  xx <- function(x, y) { segments(x - 0.22, y - 0.22, x + 0.22, y + 0.22, col = col["red"], lwd = 8); segments(x - 0.22, y + 0.22, x + 0.22, y - 0.22, col = col["red"], lwd = 8) }
+  xx(0.6, 0); xx(-1.2, 1.8); xx(-1.2, -1.8); xx(-2.6, 0)
+  points(2.3, 0, pch = 21, bg = col["orange"], col = "white", cex = 4.5, lwd = 3)
+}
+
+thumbs[["inverse-laplace"]] <- function() {
+  # ευθεία του Bromwich κλεισμένη με ημικύκλιο προς τα αριστερά, που περικλείει τους πόλους
+  plot.new(); plot.window(c(-4.3, 4.3), c(-2.85, 2.85), asp = 1)
+  g <- 1.4; R <- 2.6; t <- seq(pi / 2, 3 * pi / 2, length.out = 300)
+  polygon(c(g + R * cos(t), g), c(R * sin(t), -R), col = a(col["orange"], 0.12), border = NA)
+  segments(-4.2, 0, 4.2, 0, col = a(ink, 0.35), lwd = 2); segments(0, -2.8, 0, 2.8, col = a(ink, 0.35), lwd = 2)
+  lines(g + R * cos(t), R * sin(t), col = col["orange"], lwd = 6); segments(g, -R, g, R, col = col["orange"], lwd = 6)
+  arrows(g, -0.3, g, 0.5, col = col["orange"], lwd = 6, length = 0.18)
+  xx <- function(x, y) { segments(x - 0.2, y - 0.2, x + 0.2, y + 0.2, col = col["red"], lwd = 7); segments(x - 0.2, y + 0.2, x + 0.2, y - 0.2, col = col["red"], lwd = 7) }
+  xx(-0.3, 1.2); xx(-0.3, -1.2); xx(-0.8, 0); xx(0.6, 0)
+}
+
+thumbs[["laplace-applications"]] <- function() {
+  # φορτίο Q(t) σε κύκλωμα RLC: υποκρίσιμη, κρίσιμη και υπερκρίσιμη απόσβεση
+  plot.new(); plot.window(c(0, 6), c(-0.1, 1.55))
+  t <- seq(0, 6, length.out = 800)
+  segments(0, 0, 6, 0, col = a(ink, 0.35), lwd = 2); segments(0, 1, 6, 1, col = a(col["green"], 0.6), lwd = 3, lty = 2)
+  under <- 1 - exp(-0.6 * t) * (cos(3 * t) + 0.2 * sin(3 * t))
+  crit <- 1 - (1 + 2 * t) * exp(-2 * t)
+  over <- 1 + (-6 * exp(-0.6 * t) + 0.6 * exp(-6 * t)) / 5.4
+  lines(t, over, col = col["blue"], lwd = 6); lines(t, crit, col = col["teal"], lwd = 6); lines(t, under, col = col["orange"], lwd = 6)
+}
+
 slugs <- basename(list.dirs("el/posts", recursive = FALSE))
 missing <- setdiff(slugs, names(thumbs))
 if (length(missing)) message("Χωρίς μικρογραφία: ", paste(missing, collapse = ", "))

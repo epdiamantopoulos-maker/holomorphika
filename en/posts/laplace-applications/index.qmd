@@ -1,0 +1,299 @@
+---
+title: "Applications: the RLC circuit and radioactive decay"
+description: "Two practical applications of the Laplace transform: charge and current in an RLC circuit, where the position of the poles in the complex plane separates overdamped, critically damped and underdamped behaviour, and a chain of radioactive decays. With two interactives."
+date: 2027-04-08
+image: thumbnail.png
+categories: [Laplace, Applications, R, Interactive]
+keywords: [RLC circuit, Laplace transform applications, Kirchhoff, damping, underdamped, critically damped, poles, radioactive decay, decay chain, Bateman equations, half-life]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+```
+
+The Laplace transform became popular thanks to the electrical engineer Oliver Heaviside, who used it, at first without rigorous justification, to analyse electrical circuits. In the last two articles we met the [transform](../laplace-transform/index.qmd) and [its inverse](../inverse-laplace/index.qmd). Here we apply them to two classic problems: an RLC circuit and a chain of radioactive decays. In both, the answer can be "read off" from the position of the poles in the complex plane.
+
+## The RLC circuit
+
+A series circuit has a resistor $R$ (in ohms), an inductor with inductance $L$ (in henrys), a capacitor with capacitance $C$ (in farads) and a voltage source $V(t)$ (in volts). We want the charge $Q(t)$ on the capacitor (in coulombs) and the current $I(t) = Q'(t)$.
+
+By Kirchhoff's voltage law, the source voltage equals the sum of the voltage drops: $V = V_R + V_C + V_L$, with $V_R = RI = RQ'$, $V_C = \frac QC$ and $V_L = LI' = LQ''$. Hence
+
+$$
+LQ''(t) + RQ'(t) + \frac1C Q(t) = V(t), \qquad Q(0) = 0,\ Q'(0) = 0 .
+$$
+
+For a constant voltage $V$, the Laplace transform gives, since the initial conditions are zero,
+
+$$
+\left( Ls^2 + Rs + \frac1C \right)\hat Q(s) = \frac{V}{s} \quad\Longrightarrow\quad \hat Q(s) = \frac{V}{s\left( Ls^2 + Rs + \frac1C \right)} .
+$$
+
+The pole $s = 0$ gives the final state: its residue is $CV$, the charge of the fully charged capacitor. The other two poles are the roots of $Ls^2 + Rs + \frac1C$,
+
+$$
+s_{1,2} = \frac{-R \pm \sqrt{R^2 - 4L/C}}{2L},
+$$
+
+and they determine how the circuit gets there:
+
+- $R^2 > 4L/C$: two negative real poles, **overdamped**. The charge rises slowly, without oscillation.
+- $R^2 = 4L/C$: a double pole $-\frac{R}{2L}$, **critically damped**. The fastest rise without oscillation.
+- $R^2 < 4L/C$: conjugate complex poles $-\frac{R}{2L} \pm i\omega_d$, **underdamped**. The charge oscillates with frequency $\omega_d = \frac{\sqrt{4L/C - R^2}}{2L}$ around $CV$, and the oscillation dies out like $e^{-Rt/(2L)}$.
+
+**The example from the slides.** With $L = 4$, $R = 20$, $C = 0.02$ and $V = 200$, the equation becomes $Q'' + 5Q' + \frac{25}{2}Q = 50$, and
+
+$$
+\hat Q(s) = \frac{50}{s\left( s^2 + 5s + \frac{25}{2} \right)}, \qquad s^2 + 5s + \tfrac{25}{2} = \left( s + \tfrac52 \right)^2 + \left( \tfrac52 \right)^2 .
+$$
+
+The poles are $0$ and $-\frac52 \pm \frac52 i$: underdamped. With partial fractions, $\hat Q(s) = \frac4s - \frac{4(s + \frac52) + 10}{(s + \frac52)^2 + (\frac52)^2}$, so
+
+$$
+Q(t) = 4 - 4e^{-5t/2}\cos\!\left( \tfrac52 t \right) - 4e^{-5t/2}\sin\!\left( \tfrac52 t \right), \qquad I(t) = Q'(t) = 20e^{-5t/2}\sin\!\left( \tfrac52 t \right).
+$$
+
+The charge tends to $CV = 0.02 \cdot 200 = 4$, while the current dies out.
+
+## Try it: the RLC circuit and its poles
+
+Change $R$, $L$, $C$ and $V$. On the left you see the poles of $\hat Q(s)$ in the complex plane, on the right the charge $Q(t)$ (blue) and the current $I(t)$ (orange). The values are computed from the sum of the residues.
+
+Start from the example and increase $R$: the two complex poles approach the real axis, meet at $R = 2\sqrt{L/C}$ (critical damping) and then separate along the axis. To see critical damping exactly, set $L = 1$, $C = 0.01$ and $R = 20$. Decrease $R$ towards $0$: the poles approach the imaginary axis and the oscillation dies out more and more slowly.
+
+::: {.ix-panel}
+::: {.ix-title}
+The RLC circuit: poles, charge and current
+:::
+
+```{ojs}
+//| echo: false
+viewof R32 = Inputs.range([0, 60], {step: 0.5, value: 20, label: "R (Ω)"})
+viewof L32 = Inputs.range([0.5, 10], {step: 0.5, value: 4, label: "L (H)"})
+viewof C32 = Inputs.range([0.005, 0.1], {step: 0.005, value: 0.02, label: "C (F)"})
+viewof V32 = Inputs.range([10, 300], {step: 10, value: 200, label: "V (V)"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const R = R32, L = L32, C = C32, V = V32, a = R / (2 * L), D = R * R - 4 * L / C;
+  // Q(t) = Σ Res(V e^{st} / (s (L s² + R s + 1/C))) and I = Q'
+  let Q, I, poles, kind;
+  if (Math.abs(D) < 1e-6 * (R * R + 4 * L / C)) {
+    kind = "critically damped (double pole)"; poles = [[0, 0], [-a, 0]];
+    Q = t => C * V * (1 - (1 + a * t) * Math.exp(-a * t)); I = t => C * V * a * a * t * Math.exp(-a * t);
+  } else if (D > 0) {
+    const r = Math.sqrt(D) / (2 * L), s1 = -a + r, s2 = -a - r; kind = "overdamped (two real poles)"; poles = [[0, 0], [s1, 0], [s2, 0]];
+    Q = t => C * V * (1 + (s2 * Math.exp(s1 * t) - s1 * Math.exp(s2 * t)) / (s1 - s2));
+    I = t => C * V * s1 * s2 * (Math.exp(s1 * t) - Math.exp(s2 * t)) / (s1 - s2);
+  } else {
+    const w = Math.sqrt(-D) / (2 * L); kind = R === 0 ? `undamped (oscillation with ω = ${w.toLocaleString("en-GB", {maximumFractionDigits: 3})})` : `underdamped (oscillation with ω<sub>d</sub> = ${w.toLocaleString("en-GB", {maximumFractionDigits: 3})})`; poles = [[0, 0], [-a, w], [-a, -w]];
+    Q = t => C * V * (1 - Math.exp(-a * t) * (Math.cos(w * t) + (a / w) * Math.sin(w * t)));
+    I = t => C * V * (a * a + w * w) / w * Math.exp(-a * t) * Math.sin(w * t);
+  }
+  // the s-plane
+  const S = 200, ext = Math.max(4, 1.15 * d3.max(poles, p => Math.max(Math.abs(p[0]), Math.abs(p[1])))), k = (S - 10) / (2 * ext), X = x => S / 2 + k * x, Y = y => S / 2 - k * y;
+  const s1v = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", "230px");
+  s1v.append("rect").attr("x", 0.5).attr("y", 0.5).attr("width", S - 1).attr("height", S - 1).attr("fill", "white").attr("stroke", "#ccc");
+  s1v.append("line").attr("x1", 0).attr("x2", S).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#999");
+  s1v.append("line").attr("x1", X(0)).attr("x2", X(0)).attr("y1", 0).attr("y2", S).attr("stroke", "#999");
+  poles.forEach(([x, y], j) => { const u = X(x), v = Y(y), c = j === 0 ? "#59a14f" : "#c62828";
+    s1v.append("path").attr("d", `M${u - 5},${v - 5}L${u + 5},${v + 5}M${u - 5},${v + 5}L${u + 5},${v - 5}`).attr("stroke", c).attr("stroke-width", 2.5); });
+  s1v.append("text").attr("x", S - 4).attr("y", Y(0) - 4).attr("text-anchor", "end").attr("font-size", 10).text("Re s");
+  // Q(t), I(t)
+  const T = Math.min(60, Math.max(2, 6 / Math.max(0.05, Math.min(a, D > 0 ? a - Math.sqrt(D) / (2 * L) : a)))), Wd = 340, H = 200;
+  const ts = d3.range(0, 501).map(j => T * j / 500), qv = ts.map(Q), iv = ts.map(I);
+  const lo = Math.min(0, d3.min(qv), d3.min(iv)), hi = Math.max(d3.max(qv), d3.max(iv)), pad = 0.08 * (hi - lo + 1e-9);
+  const Xt = d3.scaleLinear([0, T], [24, Wd - 8]), Yt = d3.scaleLinear([lo - pad, hi + pad], [H - 18, 6]);
+  const s2v = d3.create("svg").attr("viewBox", `0 0 ${Wd} ${H}`).style("width", "100%").style("max-width", "420px");
+  s2v.append("line").attr("x1", 24).attr("x2", Wd).attr("y1", Yt(0)).attr("y2", Yt(0)).attr("stroke", "#999");
+  s2v.append("line").attr("x1", 24).attr("x2", Wd).attr("y1", Yt(C * V)).attr("y2", Yt(C * V)).attr("stroke", "#59a14f").attr("stroke-dasharray", "4 3");
+  s2v.append("path").attr("d", d3.line()(ts.map((u, j) => [Xt(u), Yt(iv[j])]))).attr("fill", "none").attr("stroke", "#f28e2b").attr("stroke-width", 2);
+  s2v.append("path").attr("d", d3.line()(ts.map((u, j) => [Xt(u), Yt(qv[j])]))).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 2.5);
+  [0, T].forEach(v => s2v.append("text").attr("x", Xt(v)).attr("y", H - 4).attr("text-anchor", v ? "end" : "start").attr("font-size", 10).text(`t = ${(+v.toFixed(2)).toLocaleString("en-GB")}`));
+  const fm = (v, d = 4) => (Math.abs(v) < 5e-5 ? 0 : v).toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const td = q => { const c = html`<td></td>`; c.innerHTML = q; return c; };
+  const rows = [["type", `<b>${kind}</b>`], ["R<sup>2</sup> − 4L/C", fm(D, 2)], ["critical resistance 2√(L/C)", fm(2 * Math.sqrt(L / C), 3)],
+    ["poles other than 0", poles.slice(1).map(([x, y]) => y ? `${fm(x, 3)} ${y < 0 ? "−" : "+"} ${fm(Math.abs(y), 3)}i` : fm(x, 3)).join(", ")],
+    ["final charge CV (green line)", fm(C * V, 3)], ["maximum current", fm(d3.max(iv), 3)]];
+  return html`<div class="ix-row"><div style="flex:0 1 230px">${s1v.node()}</div><div style="flex:1 1 300px">${s2v.node()}</div></div>
+    <table class="ix-tbl">${rows.map(([p, q]) => html`<tr>${td(p)}${td(q)}</tr>`)}</table>`;
+}
+```
+:::
+
+## A chain of radioactive decays
+
+When a nucleus decays, the daughter nucleus may itself be radioactive. For example, radium-226 (half-life about $1{,}600$ years) decays into radon-222 (half-life $3.82$ days), which decays in turn. Consider a three-stage chain: parent $\to$ daughter $\to$ stable. If $N_1, N_2, N_3$ are the numbers of nuclei and $\lambda_1, \lambda_2$ the decay constants ($\lambda = \ln 2 / T_{1/2}$), then
+
+$$
+N_1' = -\lambda_1 N_1, \qquad N_2' = \lambda_1 N_1 - \lambda_2 N_2, \qquad N_3' = \lambda_2 N_2,
+$$
+
+with $N_1(0) = N_0$ and $N_2(0) = N_3(0) = 0$. Every nucleus that leaves one stage enters the next, so $N_1 + N_2 + N_3 = N_0$ stays constant.
+
+With the Laplace transform the equations are solved one after the other, like an algebraic system:
+
+$$
+\hat N_1 = \frac{N_0}{s + \lambda_1}, \qquad \hat N_2 = \frac{\lambda_1 N_0}{(s + \lambda_1)(s + \lambda_2)}, \qquad \hat N_3 = \frac{\lambda_1\lambda_2 N_0}{s(s + \lambda_1)(s + \lambda_2)} .
+$$
+
+All poles are simple (for $\lambda_1 \neq \lambda_2$), and the residues give
+
+$$
+\begin{aligned}
+N_1(t) &= N_0e^{-\lambda_1 t}, \\
+N_2(t) &= \frac{\lambda_1 N_0}{\lambda_2 - \lambda_1}\left( e^{-\lambda_1 t} - e^{-\lambda_2 t} \right), \\
+N_3(t) &= N_0\left( 1 - \frac{\lambda_2}{\lambda_2 - \lambda_1}e^{-\lambda_1 t} + \frac{\lambda_1}{\lambda_2 - \lambda_1}e^{-\lambda_2 t} \right).
+\end{aligned}
+$$
+
+The daughter $N_2$ first grows, reaches a maximum at $t^* = \frac{\ln(\lambda_2/\lambda_1)}{\lambda_2 - \lambda_1}$, and then declines. The generalization to longer chains is the [Bateman equations](https://en.wikipedia.org/wiki/Bateman_equation).
+
+::: {.ix-panel}
+::: {.ix-title}
+A decay chain: parent, daughter, stable
+:::
+
+```{ojs}
+//| echo: false
+viewof T132 = Inputs.range([0.5, 20], {step: 0.5, value: 5, label: "T½ of parent"})
+viewof T232 = Inputs.range([0.5, 20], {step: 0.5, value: 2, label: "T½ of daughter"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const l1 = Math.LN2 / T132, l2 = Math.LN2 / (T232 === T132 ? T232 * 1.0001 : T232), N0 = 1;
+  const N1 = t => N0 * Math.exp(-l1 * t), N2 = t => l1 * N0 / (l2 - l1) * (Math.exp(-l1 * t) - Math.exp(-l2 * t)), N3 = t => N0 - N1(t) - N2(t);
+  const tstar = Math.log(l2 / l1) / (l2 - l1), T = 6 * Math.max(T132, T232);
+  const Wd = 340, H = 190, ts = d3.range(0, 501).map(j => T * j / 500), X = d3.scaleLinear([0, T], [24, Wd - 8]), Y = d3.scaleLinear([0, 1.05], [H - 18, 6]);
+  const sv = d3.create("svg").attr("viewBox", `0 0 ${Wd} ${H}`).style("width", "100%").style("max-width", "560px");
+  sv.append("line").attr("x1", 24).attr("x2", Wd).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#999");
+  sv.append("line").attr("x1", X(tstar)).attr("x2", X(tstar)).attr("y1", Y(0)).attr("y2", Y(N2(tstar))).attr("stroke", "#f28e2b").attr("stroke-dasharray", "4 3");
+  [[N1, "#4e79a7", "N₁"], [N2, "#f28e2b", "N₂"], [N3, "#59a14f", "N₃"]].forEach(([f, c, lab], j) => {
+    sv.append("path").attr("d", d3.line()(ts.map(u => [X(u), Y(f(u))]))).attr("fill", "none").attr("stroke", c).attr("stroke-width", 2.5);
+    sv.append("text").attr("x", Wd - 40).attr("y", 30 + 15 * j).attr("font-size", 12).attr("font-weight", "bold").attr("fill", c).text(lab); });
+  [0, T].forEach(v => sv.append("text").attr("x", X(v)).attr("y", H - 4).attr("text-anchor", v ? "end" : "start").attr("font-size", 10).text(`t = ${(+v.toFixed(1)).toLocaleString("en-GB")}`));
+  const fm = (v, d = 3) => v.toLocaleString("en-GB", {maximumFractionDigits: d});
+  const td = q => { const c = html`<td></td>`; c.innerHTML = q; return c; };
+  const rows = [["λ<sub>1</sub> = ln 2 / T<sub>½</sub>, λ<sub>2</sub>", `${fm(l1)}, ${fm(l2)}`], ["maximum of N<sub>2</sub> at time t*", `${fm(tstar)} (N<sub>2</sub> = ${fm(N2(tstar))} N<sub>0</sub>)`],
+    ["N<sub>1</sub> + N<sub>2</sub> + N<sub>3</sub> at t*", fm(N1(tstar) + N2(tstar) + N3(tstar))]];
+  return html`<div>${sv.node()}</div><table class="ix-tbl">${rows.map(([p, q]) => html`<tr>${td(p)}${td(q)}</tr>`)}</table>
+    <div class="ix-note">Times in arbitrary units. When the daughter decays much faster than the parent, N<sub>2</sub> stays small and the ratio N<sub>2</sub>/N<sub>1</sub> settles near λ<sub>1</sub>/(λ<sub>2</sub> − λ<sub>1</sub>).</div>`;
+}
+```
+:::
+
+## Checking in R
+
+The charge in the example, from the residues of $\hat Q(s) = \frac{50}{s^3 + 5s^2 + 12.5s}$, next to the closed form and a numerical solution of the differential equation by the Runge–Kutta method:
+
+```{r}
+#| label: rlc
+peval <- function(cf, z) sum(cf * z^(seq_along(cf) - 1))
+pderiv <- function(cf) cf[-1] * seq_len(length(cf) - 1)
+inv_laplace <- function(P, Q, t) {
+  p <- polyroot(Q)
+  Re(sapply(t, function(u) sum(sapply(p, function(z) peval(P, z) / peval(pderiv(Q), z) * exp(z * u)))))
+}
+# 4th-order Runge–Kutta for the system y' = f(t, y)
+rk4 <- function(f, y0, T, n = 4000) {
+  h <- T / n; y <- y0; t <- 0
+  for (i in seq_len(n)) {
+    k1 <- f(t, y); k2 <- f(t + h / 2, y + h / 2 * k1)
+    k3 <- f(t + h / 2, y + h / 2 * k2); k4 <- f(t + h, y + h * k3)
+    y <- y + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4); t <- t + h
+  }
+  y
+}
+t <- c(0.5, 1, 2)
+closed <- 4 - 4 * exp(-2.5 * t) * (cos(2.5 * t) + sin(2.5 * t))
+rk <- sapply(t, function(T) rk4(function(t, y) c(y[2], 50 - 5 * y[2] - 12.5 * y[1]), c(0, 0), T)[1])
+rbind(residues = inv_laplace(50, c(0, 12.5, 5, 1), t), closed = closed, runge_kutta = rk)
+```
+
+## Summary
+
+- RLC circuit: $LQ'' + RQ' + \frac QC = V$. With Laplace, $\hat Q(s) = \frac{V}{s(Ls^2 + Rs + 1/C)}$.
+- The poles $\frac{-R \pm \sqrt{R^2 - 4L/C}}{2L}$ determine the behaviour: real for overdamped, double for critically damped, complex for underdamped with oscillation.
+- Decay chain: the system of differential equations becomes algebraic, and the residues give the Bateman equations.
+- In both applications, the pole at $s = 0$ gives the final state and the poles with $\operatorname{Re} s < 0$ the transients that die out.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz32 = [
+  {q: "In an RLC circuit with L = 1, C = 1, which R gives critical damping?",
+   opts: ["R = 1", "R = 2", "R = 4", "R = 0"], ans: 1,
+   why: "R<sup>2</sup> = 4L/C = 4, so R = 2."},
+  {q: "What happens if R = 0?",
+   opts: ["Overdamping", "The charge oscillates without damping", "The charge blows up", "The current is constant"], ans: 1,
+   why: "The poles become ±i/√(LC), on the imaginary axis: pure oscillation."},
+  {q: "What value does the charge Q(t) tend to for a constant voltage V?",
+   opts: ["0", "V/R", "CV", "LV"], ans: 2,
+   why: "It is the residue of Q̂(s) at the pole s = 0: V/(1/C) = CV."},
+  {q: "In the decay chain, what stays constant?",
+   opts: ["N<sub>1</sub>", "N<sub>2</sub>", "N<sub>1</sub> + N<sub>2</sub> + N<sub>3</sub>", "The ratio N<sub>2</sub>/N<sub>3</sub>"], ans: 2,
+   why: "Adding the three equations, (N<sub>1</sub> + N<sub>2</sub> + N<sub>3</sub>)' = 0."},
+  {q: "What are the poles of N̂<sub>2</sub>(s)?",
+   opts: ["−λ<sub>1</sub> and −λ<sub>2</sub>", "λ<sub>1</sub> and λ<sub>2</sub>", "0 and −λ<sub>1</sub>", "0, −λ<sub>1</sub> and −λ<sub>2</sub>"], ans: 0,
+   why: "N̂<sub>2</sub> = λ<sub>1</sub>N<sub>0</sub> / ((s + λ<sub>1</sub>)(s + λ<sub>2</sub>)). The pole at 0 appears only in N̂<sub>3</sub>."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz32.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz32.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+Solve with the Laplace transform:
+
+**2.** $y' - 2y = 1$, $y(0) = 1$.
+
+**3.** $y'' + y = \sin(2t)$, $y(0) = 1$, $y'(0) = 1$.
+
+**4.** The system $y' = 2y + z$, $z' = -y + 2z$, with $y(0) = 1$, $z(0) = -1$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. $sY - 1 - 2Y = \frac1s$, so $Y = \frac{s + 1}{s(s - 2)}$. Residues: at $0$, $\frac{1}{-2}$, and at $2$, $\frac{3}{2}e^{2t}$. So $y(t) = \frac32e^{2t} - \frac12$.
+3. $s^2Y - s - 1 + Y = \frac{2}{s^2 + 4}$, so $Y = \frac{s + 1}{s^2 + 1} + \frac{2}{(s^2 + 1)(s^2 + 4)}$. Since $\frac{2}{(s^2 + 1)(s^2 + 4)} = \frac23\left( \frac{1}{s^2 + 1} - \frac{1}{s^2 + 4} \right)$,
+$$
+y(t) = \cos t + \frac53\sin t - \frac13\sin(2t) .
+$$
+4. The equations become $(s - 2)Y - Z = 1$ and $Y + (s - 2)Z = -1$. Solving: $Y = \frac{s - 3}{(s - 2)^2 + 1}$ and $Z = -\frac{s - 1}{(s - 2)^2 + 1}$. The poles are $2 \pm i$, and
+$$
+y(t) = e^{2t}(\cos t - \sin t), \qquad z(t) = -e^{2t}(\cos t + \sin t) .
+$$
+:::
+
+---
+
+This article completes the Holomorphika series, from the [birth of $i$](../cardano-bombelli/index.qmd) to the Fourier and Laplace transforms.

@@ -1,0 +1,298 @@
+---
+title: "Ο μετασχηματισμός Fourier: από τη σειρά στο ολοκλήρωμα"
+description: "Τι γίνεται με τη σειρά Fourier όταν η περίοδος τείνει στο άπειρο: ο μετασχηματισμός Fourier f̂(ω) = ∫ f(x) e^(−iωx) dx, ο αντίστροφος, οι βασικές ιδιότητες, και ο υπολογισμός του μετασχηματισμού της 1/(1 + x²) με ολοκληρωτικά υπόλοιπα. Με διαδραστικό όπου οι συντελεστές της σειράς γεμίζουν την καμπύλη του μετασχηματισμού."
+date: 2027-03-25
+image: thumbnail.png
+categories: [Fourier, Ολοκληρωτικά υπόλοιπα, R, Διαδραστικό]
+keywords: [μετασχηματισμός Fourier, Fourier transform, αντίστροφος μετασχηματισμός Fourier, ολοκλήρωμα Fourier, φάσμα συχνοτήτων, ορθογώνιος παλμός, sinc, απόλυτα ολοκληρώσιμη συνάρτηση, L1, μετασχηματισμός Fourier της 1/(1 + x²)]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+fmt <- function(x, d = 2) sub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ","), fixed = TRUE)
+```
+
+Η σειρά Fourier αναλύει μια **περιοδική** συνάρτηση σε συχνότητες $n\pi/L$. Τα περισσότερα σήματα όμως δεν επαναλαμβάνονται: ένας ήχος που αρχίζει και τελειώνει, ένας παλμός, μια καμπάνα του Gauss. Η ιδέα είναι απλή: θεωρούμε μια τέτοια συνάρτηση ως περιοδική με τεράστια περίοδο, και αφήνουμε την περίοδο να τείνει στο άπειρο. Οι διακριτές συχνότητες πυκνώνουν, το άθροισμα γίνεται ολοκλήρωμα, και προκύπτει ο **μετασχηματισμός Fourier**.
+
+## Από τη σειρά στο ολοκλήρωμα
+
+Από το [άρθρο για τις σειρές Fourier](../fourier-series/index.qmd), μια $2L$-περιοδική συνεχής $f$ γράφεται
+
+$$
+f(x) = \sum_{n=-\infty}^{\infty} c_n e^{in\pi x/L}, \qquad c_n = \frac{1}{2L}\int_{-L}^{L} f(x)e^{-in\pi x/L}\,dx .
+$$
+
+Θέτουμε $\omega_n = \frac{\pi n}{L}$, οπότε η απόσταση διαδοχικών συχνοτήτων είναι $\Delta\omega = \frac{\pi}{L}$, και $C(\omega_n) = \frac{c_n}{\Delta\omega} = \frac{1}{2\pi}\int_{-L}^{L} f(x)e^{-i\omega_n x}\,dx$. Τότε
+
+$$
+f(x) = \sum_{n=-\infty}^{\infty} C(\omega_n)e^{i\omega_n x}\,\Delta\omega \;\xrightarrow{\;L \to \infty\;}\; \int_{-\infty}^{\infty} C(\omega)e^{i\omega x}\,d\omega ,
+$$
+
+γιατί το άθροισμα είναι άθροισμα Riemann. Ο μετασχηματισμός Fourier είναι λοιπόν η οριακή περίπτωση της σειράς Fourier όταν η περίοδος τείνει στο άπειρο. Στο διαδραστικό παρακάτω το βλέπετε να συμβαίνει.
+
+## Ο ορισμός
+
+Μια $f: \mathbb{R} \to \mathbb{R}$ λέγεται **απόλυτα ολοκληρώσιμη**, $f \in L^1(\mathbb{R})$, όταν $\int_{-\infty}^{\infty} |f(x)|\,dx < \infty$. Για παράδειγμα, οι $e^{-|x|}$ και $\frac{1}{1 + x^2}$ ανήκουν στο $L^1(\mathbb{R})$, ενώ οι $1$, $\frac1x$, $\sin x$ και $e^x$ όχι.
+
+> **Ορισμός.** Ο **μετασχηματισμός Fourier** της $f$ είναι η συνάρτηση
+> $$
+> \hat f(\omega) = \int_{-\infty}^{\infty} f(x)e^{-i\omega x}\,dx, \qquad \omega \in \mathbb{R} .
+> $$
+> Γράφουμε και $\mathcal F(f)(\omega)$.
+
+Αν $f \in L^1(\mathbb{R})$, ο ορισμός έχει νόημα, γιατί $|e^{-i\omega x}| = 1$ και άρα $|\hat f(\omega)| \le \int |f(x)|\,dx < \infty$. Γενικά το $\hat f(\omega)$ είναι μιγαδικός αριθμός:
+
+$$
+\hat f(\omega) = \int_{-\infty}^{\infty} f(x)\cos(\omega x)\,dx - i\int_{-\infty}^{\infty} f(x)\sin(\omega x)\,dx .
+$$
+
+Αν η $f$ είναι άρτια, μένει μόνο το πρώτο ολοκλήρωμα και το $\hat f$ είναι πραγματικό και άρτιο. Αν είναι περιττή, μένει μόνο το δεύτερο. Το μέτρο $|\hat f(\omega)|$ είναι το **φάσμα πλάτους**: παίρνει μεγάλες τιμές στις συχνότητες $\omega$ που «περιέχει» περισσότερο η $f$.
+
+> **Αντίστροφος μετασχηματισμός.** Αν επιπλέον $\hat f \in L^1(\mathbb{R})$, σε κάθε σημείο συνέχειας της $f$ είναι
+> $$
+> f(x) = \frac{1}{2\pi}\int_{-\infty}^{\infty} \hat f(\omega)e^{i\omega x}\,d\omega .
+> $$
+
+Συγκρίνετε με το $C(\omega)$ της προηγούμενης ενότητας: είναι $C(\omega) = \frac{\hat f(\omega)}{2\pi}$.
+
+## Παραδείγματα
+
+**Η εκθετική ουρά.** Για $f(x) = e^{-x}$ όταν $x \ge 0$ και $0$ αλλιώς,
+
+$$
+\hat f(\omega) = \int_0^{\infty} e^{-(1 + i\omega)x}\,dx = \frac{1}{1 + i\omega} = \frac{1}{1 + \omega^2} - i\,\frac{\omega}{1 + \omega^2} .
+$$
+
+**Ο ορθογώνιος παλμός και το ολοκλήρωμα Dirichlet.** Για $f(x) = 1$ όταν $|x| \le 1$ και $0$ αλλιώς, η $f$ είναι άρτια και
+
+$$
+\hat f(\omega) = \int_{-1}^{1} \cos(\omega x)\,dx = \frac{2\sin\omega}{\omega} .
+$$
+
+Η $f$ είναι συνεχής στο $0$ με $f(0) = 1$, οπότε ο αντίστροφος μετασχηματισμός στο $x = 0$ δίνει
+
+$$
+1 = \frac{1}{2\pi}\int_{-\infty}^{\infty} \frac{2\sin\omega}{\omega}\,d\omega, \qquad\text{δηλαδή}\qquad \int_0^{\infty} \frac{\sin\omega}{\omega}\,d\omega = \frac\pi2 ,
+$$
+
+το ίδιο αποτέλεσμα που βρήκαμε με [μικρή παράκαμψη γύρω από πόλο](../real-integrals-residues-2/index.qmd). Ένας στενός παλμός έχει πλατύ φάσμα και αντίστροφα: αν ο παλμός έχει πλάτος $2a$, το $\hat f(\omega) = \frac{2\sin(a\omega)}{\omega}$ μηδενίζεται πρώτη φορά στο $\omega = \pi/a$.
+
+**Η $\frac{1}{1 + x^2}$ με ολοκληρωτικά υπόλοιπα.** Εδώ η μιγαδική ανάλυση κάνει τη δουλειά. Για $\omega > 0$ η $e^{-i\omega z}$ φθίνει στο **κάτω** ημιεπίπεδο, όπου $\operatorname{Im} z < 0$. Κλείνουμε λοιπόν με ημικύκλιο προς τα κάτω, που διατρέχεται αρνητικά και, από το λήμμα του Jordan, σβήνει. Μέσα του υπάρχει ο πόλος $-i$:
+
+$$
+\hat f(\omega) = -2\pi i\operatorname{Res}\!\left( \frac{e^{-i\omega z}}{z^2 + 1}, -i \right) = -2\pi i\,\frac{e^{-\omega}}{-2i} = \pi e^{-\omega} .
+$$
+
+Η $f$ είναι άρτια, άρα και το $\hat f$: συνολικά $\hat f(\omega) = \pi e^{-|\omega|}$.
+
+## Ιδιότητες
+
+Με αλλαγή μεταβλητής στον ορισμό προκύπτουν, για σταθερές $c_1, c_2$, $\alpha, \lambda \in \mathbb{R}$ και $c \neq 0$:
+
+$$
+\begin{aligned}
+\mathcal F(c_1 f + c_2 g) &= c_1\hat f + c_2\hat g, \\
+\mathcal F\big(f(x - \alpha)\big)(\omega) &= e^{-i\omega\alpha}\hat f(\omega), \\
+\mathcal F\big(e^{i\lambda x}f(x)\big)(\omega) &= \hat f(\omega - \lambda), \\
+\mathcal F\big(f(cx)\big)(\omega) &= \frac{1}{|c|}\hat f\!\left(\frac\omega c\right).
+\end{aligned}
+$$
+
+Μια μετατόπιση στον χρόνο αλλάζει μόνο τη φάση, όχι το $|\hat f|$. Ο πολλαπλασιασμός με $e^{i\lambda x}$ (διαμόρφωση) μετατοπίζει το φάσμα κατά $\lambda$. Και η συμπίεση της $f$ ($|c| > 1$) απλώνει το φάσμα της.
+
+## Δοκιμάστε το: η σειρά γεμίζει το ολοκλήρωμα
+
+Διαλέξτε μια συνάρτηση και αυξήστε τη μισή περίοδο $L$. Το πάνω γράφημα δείχνει την $f$ (μπλε) και την $2L$-περιοδική επέκταση του κομματιού της στο $(-L, L)$ (γκρι). Το κάτω δείχνει το $|\hat f(\omega)|$ (πορτοκαλί καμπύλη) και, ως κατακόρυφες γραμμές στις συχνότητες $\omega_n = \pi n/L$, τις ποσότητες $2L\,|c_n|$ της σειράς Fourier της επέκτασης.
+
+Για μικρό $L$ οι γραμμές είναι αραιές. Καθώς το $L$ μεγαλώνει πυκνώνουν και ακουμπούν όλο και καλύτερα την καμπύλη: είναι η μετάβαση $\sum \to \int$. Στη διαμορφωμένη ταλάντωση $\frac{1 - \cos 8\pi x}{2}$ στο $(0, 1)$, δείτε την κορυφή του φάσματος κοντά στο $\omega = 8\pi \approx 25$.
+
+::: {.ix-panel}
+::: {.ix-title}
+Από τους συντελεστές c<sub>n</sub> στον μετασχηματισμό f̂(ω)
+:::
+
+```{ojs}
+//| echo: false
+viewof f28 = Inputs.select(Object.keys(presets28), {label: "f", value: "Ορθογώνιος παλμός, |x| ≤ 1"})
+viewof L28 = Inputs.range([1.5, 40], {step: 0.5, value: 3, label: "μισή περίοδος L"})
+```
+
+```{ojs}
+//| echo: false
+// μετασχηματισμός με κανόνα του μέσου σημείου στο [−A, A]· υπολογίζεται μόνο όταν αλλάζει η f
+spec28 = {
+  const P = presets28[f28], A = P.A, M = 8000, h = 2 * A / M, xs = Array.from({length: M}, (_, j) => -A + (j + 0.5) * h), fs = xs.map(P.f);
+  const FT = w => { let re = 0, im = 0; for (let j = 0; j < M; j++) { re += fs[j] * Math.cos(w * xs[j]); im -= fs[j] * Math.sin(w * xs[j]); } return [re * h, im * h]; };
+  const ws = d3.range(0, 801).map(j => -P.W + 2 * P.W * j / 800);
+  return {P, FT, ws, mag: ws.map(w => Math.hypot(...FT(w)))};
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const {P, FT, ws, mag} = spec28, L = Math.max(L28, P.minL || 0);
+  // συντελεστές της επέκτασης: 2L c_n = ∫_{−L}^{L} f(x) e^{−iω_n x} dx
+  const ML = 6000, hl = 2 * L / ML, xl = Array.from({length: ML}, (_, j) => -L + (j + 0.5) * hl), fl = xl.map(P.f);
+  const W0 = P.W, nmax = Math.floor(W0 * L / Math.PI);
+  const stems = d3.range(-nmax, nmax + 1).map(n => { const w = Math.PI * n / L; let re = 0, im = 0;
+    for (let j = 0; j < ML; j++) { re += fl[j] * Math.cos(w * xl[j]); im -= fl[j] * Math.sin(w * xl[j]); } return [w, Math.hypot(re, im) * hl]; });
+  // πάνω: f και περιοδική επέκταση
+  const Wd = 340, H1 = 120, R = Math.max(L, P.show) * 1.15, X1 = d3.scaleLinear([-R, R], [8, Wd - 8]);
+  const xx = d3.range(0, 1201).map(j => -R + 2 * R * j / 1200), per = x => P.f(((x + L) % (2 * L) + 2 * L) % (2 * L) - L);
+  const fmax = d3.max(xx, P.f), fmin = Math.min(0, d3.min(xx, P.f)), Y1 = d3.scaleLinear([fmin - 0.1, fmax + 0.15], [H1 - 6, 6]);
+  const s1 = d3.create("svg").attr("viewBox", `0 0 ${Wd} ${H1}`).style("width", "100%").style("max-width", "560px");
+  s1.append("line").attr("x1", 0).attr("x2", Wd).attr("y1", Y1(0)).attr("y2", Y1(0)).attr("stroke", "#999");
+  [-L, L].forEach(v => s1.append("line").attr("x1", X1(v)).attr("x2", X1(v)).attr("y1", 0).attr("y2", H1).attr("stroke", "#f28e2b").attr("stroke-dasharray", "4 3"));
+  s1.append("path").attr("d", d3.line()(xx.map(x => [X1(x), Y1(per(x))]))).attr("fill", "none").attr("stroke", "#bbb").attr("stroke-width", 2);
+  s1.append("path").attr("d", d3.line()(xx.map(x => [X1(x), Y1(P.f(x))]))).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 2.5);
+  // κάτω: |f̂| και 2L|c_n|
+  const H2 = 170, X2 = d3.scaleLinear([-W0, W0], [8, Wd - 8]), top = Math.max(d3.max(mag), d3.max(stems, s => s[1])) * 1.08, Y2 = d3.scaleLinear([0, top], [H2 - 18, 6]);
+  const s2 = d3.create("svg").attr("viewBox", `0 0 ${Wd} ${H2}`).style("width", "100%").style("max-width", "560px");
+  s2.append("line").attr("x1", 0).attr("x2", Wd).attr("y1", Y2(0)).attr("y2", Y2(0)).attr("stroke", "#999");
+  stems.forEach(([w, v]) => s2.append("line").attr("x1", X2(w)).attr("x2", X2(w)).attr("y1", Y2(0)).attr("y2", Y2(v)).attr("stroke", "#4e79a7").attr("stroke-width", stems.length > 120 ? 1 : 2));
+  s2.append("path").attr("d", d3.line()(ws.map((w, j) => [X2(w), Y2(mag[j])]))).attr("fill", "none").attr("stroke", "#f28e2b").attr("stroke-width", 2.5);
+  [-W0, 0, W0].forEach(v => s2.append("text").attr("x", X2(v)).attr("y", H2 - 4).attr("text-anchor", v < 0 ? "start" : v > 0 ? "end" : "middle").attr("font-size", 10).text(`ω = ${v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("el-GR")}`));
+  const fm = (v, d = 4) => (Math.abs(v) < 5e-5 ? 0 : v).toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const td = s => { const t = html`<td></td>`; t.innerHTML = s; return t; };
+  const [r0, i0] = FT(P.w0);
+  const rows = [["απόσταση συχνοτήτων Δω = π/L", fm(Math.PI / L)], ["πλήθος γραμμών στο παράθυρο", stems.length],
+    [`f̂(${fm(P.w0, 2)}) αριθμητικά`, Math.abs(i0) < 5e-5 ? fm(r0) : `${fm(r0)} ${i0 < 0 ? "−" : "+"} ${fm(Math.abs(i0))}i`], [`ακριβής τιμή`, P.exact]];
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = P.why;
+  return html`<div>${s1.node()}</div><div style="font-size:0.85em;color:#666">|f̂(ω)| (καμπύλη) και 2L|c<sub>n</sub>| στο ω<sub>n</sub> = πn/L (γραμμές)</div><div>${s2.node()}</div>
+    <table class="ix-tbl">${rows.map(([p, q]) => html`<tr>${td(p)}${td(q)}</tr>`)}</table>${note}`;
+}
+```
+:::
+
+## Επαλήθευση σε R
+
+Ο μετασχηματισμός του ορθογώνιου παλμού, αριθμητικά, δίπλα στο $\frac{2\sin\omega}{\omega}$:
+
+```{r}
+#| label: rect
+ft <- function(f, w, a, b) {
+  re <- integrate(function(x) f(x) * cos(w * x), a, b, subdivisions = 10000)$value
+  im <- -integrate(function(x) f(x) * sin(w * x), a, b, subdivisions = 10000)$value
+  complex(real = re, imaginary = im)
+}
+w <- c(0.5, 1, 2, 5)
+rbind(numeric = Re(sapply(w, function(v) ft(function(x) rep(1, length(x)), v, -1, 1))),
+      formula = 2 * sin(w) / w)
+```
+
+Και ο μετασχηματισμός της $\frac{1}{1 + x^2}$, δίπλα στο $\pi e^{-|\omega|}$ που δίνουν τα ολοκληρωτικά υπόλοιπα:
+
+```{r}
+#| label: lorentz
+rbind(numeric = Re(sapply(w, function(v) ft(function(x) 1 / (1 + x^2), v, -200, 200))),
+      residues = pi * exp(-abs(w)))
+```
+
+Η μικρή απόκλιση οφείλεται στην αποκοπή του ολοκληρώματος στο $[-200, 200]$.
+
+## Σύνοψη
+
+- Ο μετασχηματισμός Fourier $\hat f(\omega) = \int f(x)e^{-i\omega x}\,dx$ ορίζεται για $f \in L^1(\mathbb{R})$ και είναι το όριο της σειράς Fourier όταν η περίοδος τείνει στο άπειρο.
+- Αντίστροφος: $f(x) = \frac{1}{2\pi}\int \hat f(\omega)e^{i\omega x}\,d\omega$ στα σημεία συνέχειας.
+- Μετατόπιση $\leftrightarrow$ φάση, διαμόρφωση $\leftrightarrow$ μετατόπιση του φάσματος, συμπίεση $\leftrightarrow$ άπλωμα του φάσματος.
+- Για ρητές συναρτήσεις, το $\hat f$ υπολογίζεται με ολοκληρωτικά υπόλοιπα, π.χ. $\mathcal F\!\left(\frac{1}{1 + x^2}\right) = \pi e^{-|\omega|}$.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz28 = [
+  {q: "Ποια από τις παρακάτω συναρτήσεις ανήκει στο L<sup>1</sup>(ℝ);",
+   opts: ["sin x", "1/x", "e<sup>−|x|</sup>", "1"], ans: 2,
+   why: "∫ e<sup>−|x|</sup> dx = 2 < ∞. Οι άλλες δεν έχουν πεπερασμένο ∫ |f|."},
+  {q: "Αν η f είναι άρτια και πραγματική, το f̂ είναι…",
+   opts: ["πραγματικό και άρτιο", "φανταστικό και περιττό", "πάντα μηδέν", "μιγαδικό χωρίς συμμετρία"], ans: 0,
+   why: "Το ολοκλήρωμα με το sin μηδενίζεται: f̂(ω) = 2 ∫<sub>0</sub><sup>∞</sup> f(x) cos(ωx) dx."},
+  {q: "Τι κάνει στο |f̂| μια μετατόπιση f(x − α);",
+   opts: ["Το μετατοπίζει κατά α", "Το πολλαπλασιάζει με α", "Τίποτα: αλλάζει μόνο η φάση", "Το συμπιέζει"], ans: 2,
+   why: "𝓕(f(x − α)) = e<sup>−iωα</sup> f̂(ω), και |e<sup>−iωα</sup>| = 1."},
+  {q: "Ο ορθογώνιος παλμός πλάτους 2a έχει f̂(ω) = 2 sin(aω)/ω. Τι συμβαίνει στο φάσμα αν μικρύνει το a;",
+   opts: ["Στενεύει", "Απλώνει: η πρώτη ρίζα π/a απομακρύνεται", "Μένει ίδιο", "Μηδενίζεται"], ans: 1,
+   why: "Στενός παλμός ↔ πλατύ φάσμα."},
+  {q: "Για ω > 0, πού κλείνουμε το μονοπάτι για το ∫ e<sup>−iωx</sup>/(1 + x<sup>2</sup>) dx;",
+   opts: ["Στο άνω ημιεπίπεδο", "Στο κάτω ημιεπίπεδο", "Δεν χρειάζεται μονοπάτι", "Σε κύκλο γύρω από το 0"], ans: 1,
+   why: "|e<sup>−iωz</sup>| = e<sup>ω Im z</sup>, που φθίνει όταν Im z < 0."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup>, <sub> στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz28.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz28.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Βρείτε τον μετασχηματισμό Fourier της $f(x) = -1$ για $-\frac12 \le x < 0$, $f(x) = 1$ για $0 < x < \frac12$, και $0$ αλλού.
+
+**3.** Βρείτε τον μετασχηματισμό Fourier του τριγωνικού παλμού $f(x) = 1 - |x|$ για $|x| \le 1$, και $0$ αλλού.
+
+**4.** Έστω $f(x) = e^{-x}$ για $x \ge 0$ και $0$ για $x < 0$, με $\hat f(\omega) = \frac{1}{1 + \omega^2} - i\,\frac{\omega}{1 + \omega^2}$. Με τον αντίστροφο μετασχηματισμό, υπολογίστε το $\displaystyle\int_0^{\infty} \frac{\cos(\alpha x) + x\sin(\alpha x)}{x^2 + 1}\,dx$ για $\alpha \neq 0$.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. Η $f$ είναι περιττή, άρα
+$$
+\hat f(\omega) = -2i\int_0^{1/2} \sin(\omega x)\,dx = -2i\,\frac{1 - \cos(\omega/2)}{\omega} .
+$$
+3. Η $f$ είναι άρτια, άρα
+$$
+\hat f(\omega) = 2\int_0^1 (1 - x)\cos(\omega x)\,dx = \frac{2(1 - \cos\omega)}{\omega^2} = \left( \frac{\sin(\omega/2)}{\omega/2} \right)^2 .
+$$
+Το φάσμα πέφτει σαν $1/\omega^2$, γρηγορότερα από το $1/\omega$ του ορθογώνιου παλμού, γιατί ο τριγωνικός παλμός είναι συνεχής.
+4. Από τον αντίστροφο μετασχηματισμό, κρατώντας το πραγματικό μέρος (το φανταστικό είναι ολοκλήρωμα περιττής συνάρτησης):
+$$
+f(x) = \frac{1}{2\pi}\int_{-\infty}^{\infty} \frac{\cos(\omega x) + \omega\sin(\omega x)}{\omega^2 + 1}\,d\omega = \frac1\pi\int_0^{\infty} \frac{\cos(\omega x) + \omega\sin(\omega x)}{\omega^2 + 1}\,d\omega
+$$
+σε κάθε σημείο συνέχειας, δηλαδή για $x \neq 0$. Μετονομάζοντας $x \to \alpha$ και $\omega \to x$: το ζητούμενο ολοκλήρωμα είναι $\pi e^{-\alpha}$ για $\alpha > 0$ και $0$ για $\alpha < 0$.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Συνέλιξη και διαφορικές εξισώσεις με Fourier.*
+
+```{ojs}
+//| echo: false
+// έτοιμες συναρτήσεις: f, διάστημα ολοκλήρωσης [−A, A], παράθυρο συχνοτήτων W, σημείο ελέγχου ω0
+presets28 = ({
+  "Ορθογώνιος παλμός, |x| ≤ 1": {f: x => Math.abs(x) <= 1 ? 1 : 0, A: 1, W: 20, show: 3, w0: 1, exact: "2 sin 1 ≈ 1,6829",
+    why: "f̂(ω) = 2 sin ω / ω. Οι ρίζες του φάσματος είναι στα ω = kπ."},
+  "Τριγωνικός παλμός 1 − |x|": {f: x => Math.max(0, 1 - Math.abs(x)), A: 1, W: 20, show: 3, w0: 1, exact: "2(1 − cos 1) ≈ 0,9194",
+    why: "f̂(ω) = 2(1 − cos ω)/ω<sup>2</sup>: πέφτει σαν 1/ω<sup>2</sup>, γιατί η f είναι συνεχής (άσκηση 3)."},
+  "Εκθετική ουρά e⁻ˣ, x ≥ 0": {f: x => x >= 0 ? Math.exp(-x) : 0, A: 30, W: 12, show: 3, minL: 1.5, w0: 1, exact: "1/(1 + i) = 0,5 − 0,5i",
+    why: "f̂(ω) = 1/(1 + iω). Μιγαδικό, γιατί η f δεν είναι ούτε άρτια ούτε περιττή."},
+  "Lorentz 1/(1 + x²)": {f: x => 1 / (1 + x * x), A: 400, W: 6, show: 5, w0: 1, exact: "π/e ≈ 1,1557",
+    why: "f̂(ω) = π e<sup>−|ω|</sup>, από ολοκληρωτικά υπόλοιπα. Η f φθίνει αργά, γι' αυτό χρειάζεται μεγάλο L για να ταιριάξουν οι γραμμές."},
+  "Καμπάνα Gauss e^(−x²/2)": {f: x => Math.exp(-x * x / 2), A: 10, W: 6, show: 4, w0: 1, exact: "√(2π) e<sup>−1/2</sup> ≈ 1,5203",
+    why: "Ο μετασχηματισμός μιας καμπάνας του Gauss είναι πάλι καμπάνα του Gauss: f̂(ω) = √(2π) e<sup>−ω²/2</sup>."},
+  "Ταλάντωση (1 − cos 8πx)/2 στο (0, 1)": {f: x => x > 0 && x < 1 ? (1 - Math.cos(8 * Math.PI * x)) / 2 : 0, A: 1, W: 40, show: 2, w0: 8 * Math.PI, exact: "−1/4 ≈ −0,25",
+    why: "Κορυφές στο ω = 0 (μέση τιμή 1/2) και στο ω = ±8π ≈ ±25,1: η συχνότητα της ταλάντωσης."}
+})
+```

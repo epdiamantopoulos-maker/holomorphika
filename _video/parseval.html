@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:300px;white-space:nowrap">1 + ¼ + ⅑ + <sup>1</sup>⁄<sub>16</sub> + … = ;</div>
+  <div class="big hl" id="q1" style="top:560px">Το Πυθαγόρειο θεώρημα σε άπειρες διαστάσεις απαντά.</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" id="h3" style="top:230px">&nbsp;</div>
+  <svg id="pc" width="1080" height="520" style="position:absolute;left:0;top:520px"></svg>
+  <svg id="bar" width="1080" height="160" style="position:absolute;left:0;top:1080px"></svg>
+  <div class="mid" id="tb" style="top:1270px;font-size:52px;line-height:1.45">&nbsp;</div>
+</div>
+<div class="scene" id="s5">
+  <div class="mid" style="top:260px">Η ενέργεια της <span class="m">x</span> είναι 2π²/3, και η αρμονική <span class="m">n</span> φέρνει 4/<span class="m">n</span>². Άρα:</div>
+  <div class="big hl" style="top:600px;font-size:96px;white-space:nowrap">Σ 1/<span class="m">n</span>² = π²/6</div>
+  <div class="mid" id="r1" style="top:860px">≈ 1,6449. Η ταυτότητα του Parseval.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Η ταυτότητα του Parseval, με διαδραστικό:");
+const sx = 900 / (2 * Math.PI), ox = 540, oy = 260, sy = 62, X = x => ox + sx * x, Y = y => oy - sy * y;
+const xs = Array.from({length: 801}, (_, k) => -Math.PI + 2 * Math.PI * k / 800);
+const S = (x, K) => { let s = 0; for (let n = 1; n <= Math.floor(K); n++) s += 2 * (n % 2 ? 1 : -1) * Math.sin(n * x) / n;
+  const n = Math.floor(K) + 1, fr = K - Math.floor(K); s += fr * 2 * (n % 2 ? 1 : -1) * Math.sin(n * x) / n; return s; };
+const E = 2 * Math.PI * Math.PI / 3, cols = ["#4e79a7", "#9ecae1"];
+function draw(K) {
+  let h = `<line x1="40" x2="1040" y1="${oy}" y2="${oy}" stroke="#a8a3bd" stroke-width="3"/>`;
+  h += `<line x1="${X(-Math.PI)}" x2="${X(Math.PI)}" y1="${Y(-Math.PI)}" y2="${Y(Math.PI)}" stroke="#4e79a7" stroke-width="9" stroke-linecap="round"/>`;
+  h += `<path d="M${xs.map(x => `${X(x).toFixed(1)},${Y(S(x, K)).toFixed(1)}`).join("L")}" fill="none" stroke="#f28e2b" stroke-width="7"/>`;
+  $("pc").innerHTML = h;
+  const W = 960, x0 = 60, sc = W / E; let acc = 0, b = "";
+  for (let n = 1; n <= Math.ceil(K); n++) { const p = 4 / (n * n) * Math.min(1, K - n + 1); b += `<rect x="${x0 + acc * sc}" y="20" width="${p * sc}" height="90" fill="${cols[(n - 1) % 2]}" stroke="white" stroke-width="2"/>`; acc += p; }
+  b += `<rect x="${x0 + acc * sc}" y="20" width="${(E - acc) * sc}" height="90" fill="#ddd"/><rect x="${x0}" y="20" width="${W}" height="90" fill="none" stroke="#33415c" stroke-width="3"/>`;
+  $("bar").innerHTML = b;
+  return acc;
+}
+const scenes = [["s1", 0, 5.5], ["s3", 5.5, 22.5], ["s5", 22.5, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.1 || (t > 22.5 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.2);
+  const K = t < 8 ? 1 : t < 14 ? lerp(1, 4, ease((t - 8) / 6)) : Math.exp(lerp(0, Math.log(30), ease((t - 14) / 6))) + 3;
+  const acc = draw(Math.min(K, 33));
+  $("h3").innerHTML = t < 14 ? "Η <span class='m'>x</span> ως άθροισμα ημιτόνων. Κάθε αρμονική φέρνει ένα κομμάτι <span class='hl'>ενέργειας</span>."
+    : "Όλα τα κομμάτια μαζί δίνουν ακριβώς την ενέργεια της <span class='m'>x</span>.";
+  $("tb").innerHTML = `αρμονικές: <b>${Math.max(1, Math.round(Math.min(K, 33)))}</b> &nbsp;·&nbsp; ${(100 * acc / E).toFixed(1).replace(".", ",")}% της ενέργειας`;
+  $("r1").style.opacity = fadeIn(t, 23.8);
+};
+render(0);
+</script>
+</body></html>

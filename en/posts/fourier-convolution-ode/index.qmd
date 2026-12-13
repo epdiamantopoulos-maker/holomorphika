@@ -1,0 +1,272 @@
+---
+title: "Convolution and differential equations with Fourier"
+description: "The Fourier transform turns convolution into a product and differentiation into multiplication by iω. With this we compute the transform of the Gaussian, solve differential equations and find the solution of the heat equation. With an interactive where heat wipes out the high frequencies."
+date: 2027-03-30
+image: thumbnail.png
+categories: [Fourier, R, Interactive]
+keywords: [convolution, convolution theorem, Fourier transform of a derivative, Gaussian, Dirac delta function, heat equation, heat kernel, differential equations with Fourier, integral equations]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+```
+
+In the [previous article](../fourier-transform/index.qmd) we defined the Fourier transform. Its real power lies in two properties: it turns **convolution** into a plain product, and **differentiation** into multiplication by $i\omega$. A differential equation thus becomes algebraic. We solve it in "frequency space" and come back with the inverse transform.
+
+## Convolution
+
+> **Definition.** The **convolution** of two functions $f, g$ is
+> $$
+> (f * g)(x) = \int_{-\infty}^{\infty} f(x - y)g(y)\,dy .
+> $$
+
+The convolution does not always exist; it does, for example, when $f, g \in L^2(\mathbb{R})$. When it exists, it is commutative ($f * g = g * f$), associative and distributive over addition. Intuitively, $f * g$ is a "moving average": at each $x$, $g$ weighs the values of $f$ around $x$.
+
+> **Convolution theorem.** If $f, g$ have Fourier transforms, then
+> $$
+> \widehat{f * g}(\omega) = \hat f(\omega)\,\hat g(\omega) .
+> $$
+
+*Proof.* Write $e^{-i\omega x} = e^{-i\omega(x - y)}e^{-i\omega y}$ and swap the order of integration:
+
+$$
+\widehat{f * g}(\omega) = \int\!\!\int e^{-i\omega(x - y)}f(x - y)\,e^{-i\omega y}g(y)\,dy\,dx = \int e^{-i\omega u}f(u)\,du \int e^{-i\omega y}g(y)\,dy . \qquad \blacksquare
+$$
+
+Similarly, $\widehat{f \cdot g} = \frac{1}{2\pi}\,\hat f * \hat g$.
+
+**Example.** Let $g(x) = 1$ for $|x| < 1$ and $0$ otherwise. Then $g * g$ is the triangular pulse $f(x) = 2 - |x|$ for $|x| < 2$ (and $0$ otherwise), because $(g * g)(x)$ is the length of the overlap of the intervals $(-1, 1)$ and $(x - 1, x + 1)$. Without computing a single integral, the theorem gives
+
+$$
+\hat f(\omega) = \hat g(\omega)^2 = \frac{4\sin^2\omega}{\omega^2} .
+$$
+
+## Derivatives
+
+If $f$ is differentiable and $f' \in L^1(\mathbb{R})$, integration by parts gives, since $f(x) \to 0$ at $\pm\infty$,
+
+$$
+\widehat{f'}(\omega) = \Big[ e^{-i\omega x}f(x) \Big]_{-\infty}^{\infty} + i\omega\int e^{-i\omega x}f(x)\,dx = i\omega\,\hat f(\omega) .
+$$
+
+By induction $\widehat{f''} = (i\omega)^2\hat f = -\omega^2\hat f$. Conversely, if $xf(x)$ is integrable, differentiating under the integral sign gives $\widehat{xf}(\omega) = i\,\frac{d}{d\omega}\hat f(\omega)$.
+
+**The Gaussian.** For $f(x) = \frac{1}{\sqrt{2\pi}}e^{-x^2/2}$ we have $f'(x) = -xf(x)$. Transforming both sides:
+
+$$
+i\omega\,\hat f(\omega) = -i\,\frac{d}{d\omega}\hat f(\omega) \quad\Longrightarrow\quad \frac{\hat f'(\omega)}{\hat f(\omega)} = -\omega \quad\Longrightarrow\quad \hat f(\omega) = Ce^{-\omega^2/2} .
+$$
+
+The constant is $C = \hat f(0) = \int f(x)\,dx = 1$. So $\hat f(\omega) = e^{-\omega^2/2}$: up to a constant, the Gaussian is its own transform. More generally, the normal density with standard deviation $\sigma$ has $\hat f(\omega) = e^{-\sigma^2\omega^2/2}$: a narrow bell has a wide spectrum.
+
+## The delta function
+
+The Dirac delta "function" $\delta(x)$ vanishes for $x \neq 0$ and has $\int \delta(x)\,dx = 1$. It is not a function in the usual sense, but the limit of the pulses $\delta_\varepsilon(x) = \frac{1}{2\varepsilon}$ for $|x| \le \varepsilon$ (and $0$ otherwise) as $\varepsilon \to 0^+$. Its key property is
+
+$$
+\int_{-\infty}^{\infty} \delta(x - \alpha)f(x)\,dx = f(\alpha), \qquad\text{so}\qquad \hat\delta(\omega) = e^{-i\omega \cdot 0} = 1 .
+$$
+
+The delta contains all frequencies with equal weight. Also $f * \delta = f$: the delta is the "identity element" of convolution.
+
+## The heat equation
+
+A very thin rod has initial temperature $u(0, x) = u_0(x)$. The temperature $u(t, x)$ satisfies the **heat equation**
+
+$$
+u_t = u_{xx}, \qquad x \in \mathbb{R},\ t > 0 .
+$$
+
+We take the Fourier transform in $x$. The derivative $u_{xx}$ becomes $-\omega^2\hat u$, and for each $\omega$ we are left with a simple ordinary differential equation in $t$:
+
+$$
+\frac{d}{dt}\hat u(t, \omega) = -\omega^2\hat u(t, \omega) \quad\Longrightarrow\quad \hat u(t, \omega) = \hat u_0(\omega)\,e^{-\omega^2 t} .
+$$
+
+Each frequency $\omega$ dies out exponentially, at rate $\omega^2$: the high frequencies, that is, the sharp details, disappear first. For $u_0 = \delta$ we get $\hat u = e^{-\omega^2 t}$, the transform of the normal density with $\sigma^2 = 2t$:
+
+$$
+u(t, x) = G_t(x) = \frac{1}{\sqrt{4\pi t}}\,e^{-x^2/(4t)} .
+$$
+
+This is the **heat kernel**. For a general initial condition, $\hat u = \hat u_0 \cdot \hat G_t$ is a product, so by the convolution theorem
+
+$$
+u(t, \cdot) = G_t * u_0 .
+$$
+
+The temperature at time $t$ is a moving average of the initial one, with weights given by a Gaussian bell that widens like $\sqrt t$.
+
+## Try it: heat wipes out the high frequencies
+
+Choose an initial temperature $u_0$ and increase the time $t$. The top plot shows $u_0$ (grey) and the solution $u(t, \cdot) = G_t * u_0$ (orange), computed as a convolution. The bottom plot shows the spectra $|\hat u_0(\omega)|$ (grey) and $|\hat u(t, \omega)| = |\hat u_0(\omega)|e^{-\omega^2 t}$ (orange).
+
+With the two narrow pulses, watch how for small $t$ the corners get rounded (the high frequencies vanish), while for larger $t$ the two pulses merge into one bell. The area $\int u\,dx = \hat u(t, 0)$ stays constant: heat is not lost, it just spreads out.
+
+::: {.ix-panel}
+::: {.ix-title}
+The heat equation: convolution with the heat kernel
+:::
+
+```{ojs}
+//| echo: false
+viewof u029 = Inputs.select(Object.keys(init29), {label: "u₀", value: "Two narrow pulses"})
+viewof t29 = Inputs.range([0, 2], {step: 0.005, value: 0.02, label: "time t"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const U = init29[u029], t = t29;
+  // midpoint grid on [−8, 8]; convolution G_t * u0 as a Riemann sum
+  const A = 8, M = 1600, h = 2 * A / M, xs = Array.from({length: M}, (_, j) => -A + (j + 0.5) * h), u0 = xs.map(U);
+  let u;
+  if (t < 1e-9) u = u0.slice();
+  else { const G = d3.range(-M, M + 1).map(k => Math.exp(-((k * h) ** 2) / (4 * t)) / Math.sqrt(4 * Math.PI * t));
+    u = xs.map((_, i) => { let s = 0; for (let j = 0; j < M; j++) if (u0[j]) s += G[i - j + M] * u0[j]; return s * h; }); }
+  const mass = d3.sum(u) * h, mass0 = d3.sum(u0) * h;
+  // spectra
+  const W = 12, ws = d3.range(0, 401).map(k => -W + 2 * W * k / 400);
+  const F0 = ws.map(w => { let re = 0, im = 0; for (let j = 0; j < M; j++) if (u0[j]) { re += u0[j] * Math.cos(w * xs[j]); im -= u0[j] * Math.sin(w * xs[j]); } return Math.hypot(re, im) * h; });
+  const Ft = F0.map((v, k) => v * Math.exp(-(ws[k] ** 2) * t));
+  const Wd = 340, H1 = 160, X = d3.scaleLinear([-5, 5], [8, Wd - 8]), top = Math.max(d3.max(u0), d3.max(u)) * 1.1, Y = d3.scaleLinear([0, top], [H1 - 8, 6]);
+  const keep = xs.map((x, j) => j).filter(j => Math.abs(xs[j]) <= 5);
+  const s1 = d3.create("svg").attr("viewBox", `0 0 ${Wd} ${H1}`).style("width", "100%").style("max-width", "560px");
+  s1.append("line").attr("x1", 0).attr("x2", Wd).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#999");
+  s1.append("path").attr("d", d3.line()(keep.map(j => [X(xs[j]), Y(u0[j])]))).attr("fill", "none").attr("stroke", "#bbb").attr("stroke-width", 2.5);
+  s1.append("path").attr("d", d3.area().x(j => X(xs[j])).y0(Y(0)).y1(j => Y(u[j]))(keep)).attr("fill", "#f28e2b").attr("fill-opacity", 0.15);
+  s1.append("path").attr("d", d3.line()(keep.map(j => [X(xs[j]), Y(u[j])]))).attr("fill", "none").attr("stroke", "#f28e2b").attr("stroke-width", 2.5);
+  const H2 = 130, X2 = d3.scaleLinear([-W, W], [8, Wd - 8]), Y2 = d3.scaleLinear([0, d3.max(F0) * 1.08], [H2 - 18, 6]);
+  const s2 = d3.create("svg").attr("viewBox", `0 0 ${Wd} ${H2}`).style("width", "100%").style("max-width", "560px");
+  s2.append("line").attr("x1", 0).attr("x2", Wd).attr("y1", Y2(0)).attr("y2", Y2(0)).attr("stroke", "#999");
+  s2.append("path").attr("d", d3.line()(ws.map((w, k) => [X2(w), Y2(F0[k])]))).attr("fill", "none").attr("stroke", "#bbb").attr("stroke-width", 2);
+  s2.append("path").attr("d", d3.line()(ws.map((w, k) => [X2(w), Y2(Ft[k])]))).attr("fill", "none").attr("stroke", "#f28e2b").attr("stroke-width", 2.5);
+  [-W, 0, W].forEach(v => s2.append("text").attr("x", X2(v)).attr("y", H2 - 4).attr("text-anchor", v < 0 ? "start" : v > 0 ? "end" : "middle").attr("font-size", 10).text(`ω = ${v < 0 ? "−" : ""}${Math.abs(v)}`));
+  const fm = (v, d = 4) => (Math.abs(v) < 5e-5 ? 0 : v).toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const td = s => { const c = html`<td></td>`; c.innerHTML = s; return c; };
+  const rows = [["width of the kernel G<sub>t</sub>: σ = √(2t)", fm(Math.sqrt(2 * t), 3)],
+    ["maximum temperature", fm(d3.max(u))], ["∫ u dx (t) / ∫ u<sub>0</sub> dx", `${fm(mass)} / ${fm(mass0)}`],
+    ["damping of frequency ω = 5: e<sup>−25t</sup>", fm(Math.exp(-25 * t))]];
+  return html`<div>${s1.node()}</div><div style="font-size:0.85em;color:#666">|û<sub>0</sub>(ω)| (grey) and |û(t, ω)| = |û<sub>0</sub>(ω)| e<sup>−ω²t</sup> (orange)</div><div>${s2.node()}</div>
+    <table class="ix-tbl">${rows.map(([p, q]) => html`<tr>${td(p)}${td(q)}</tr>`)}</table>`;
+}
+```
+:::
+
+## Checking in R
+
+The convolution $g * g$ of the example, numerically, next to $2 - |x|$:
+
+```{r}
+#| label: conv
+g <- function(x) as.numeric(abs(x) < 1)
+gg <- function(x) integrate(function(y) g(x - y) * g(y), -1, 1)$value
+x <- c(-1.5, -0.5, 0, 0.7, 1.9)
+rbind(numeric = sapply(x, gg), formula = 2 - abs(x))
+```
+
+And the transform of the Gaussian, next to $e^{-\omega^2/2}$:
+
+```{r}
+#| label: gauss
+f <- function(x) exp(-x^2 / 2) / sqrt(2 * pi)
+w <- c(0, 0.5, 1, 2, 3)
+rbind(numeric = sapply(w, function(v) integrate(function(x) f(x) * cos(v * x), -Inf, Inf)$value),
+      formula = exp(-w^2 / 2))
+```
+
+## Summary
+
+- Convolution: $(f * g)(x) = \int f(x - y)g(y)\,dy$, and $\widehat{f * g} = \hat f\,\hat g$.
+- Derivative: $\widehat{f'} = i\omega\hat f$, $\widehat{f''} = -\omega^2\hat f$. A linear differential equation with constant coefficients becomes algebraic.
+- $\hat\delta = 1$ and $\mathcal F\!\left(\frac{1}{\sqrt{2\pi}}e^{-x^2/2}\right) = e^{-\omega^2/2}$.
+- Heat equation: $\hat u = \hat u_0 e^{-\omega^2 t}$, that is, $u = G_t * u_0$ with the heat kernel $G_t(x) = \frac{1}{\sqrt{4\pi t}}e^{-x^2/(4t)}$.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz29 = [
+  {q: "The Fourier transform of the convolution f * g is…",
+   opts: ["f̂ + ĝ", "f̂ · ĝ", "f̂ * ĝ", "f̂ / ĝ"], ans: 1,
+   why: "This is the convolution theorem."},
+  {q: "What is the transform of f''', the third derivative?",
+   opts: ["−iω<sup>3</sup> f̂", "iω<sup>3</sup> f̂", "−ω<sup>3</sup> f̂", "3iω f̂"], ans: 0,
+   why: "(iω)<sup>3</sup> = i<sup>3</sup>ω<sup>3</sup> = −iω<sup>3</sup>."},
+  {q: "What is the Fourier transform of δ?",
+   opts: ["0", "δ", "1", "e<sup>−ω²</sup>"], ans: 2,
+   why: "∫ δ(x) e<sup>−iωx</sup> dx = e<sup>0</sup> = 1: all frequencies with equal weight."},
+  {q: "In the heat equation u<sub>t</sub> = u<sub>xx</sub>, how does frequency ω evolve?",
+   opts: ["It stays constant", "It oscillates", "It dies out like e<sup>−ω²t</sup>", "It grows like e<sup>ω²t</sup>"], ans: 2,
+   why: "dû/dt = −ω<sup>2</sup> û, so û(t, ω) = û<sub>0</sub>(ω) e<sup>−ω²t</sup>."},
+  {q: "What stays constant in the heat equation as time passes?",
+   opts: ["The maximum temperature", "∫ u dx", "The width of the bell", "Nothing"], ans: 1,
+   why: "∫ u dx = û(t, 0) = û<sub>0</sub>(0) e<sup>0</sup> = û<sub>0</sub>(0)."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz29.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz29.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Show that $\mathcal F(e^{-|x|})(\omega) = \frac{2}{1 + \omega^2}$, and find a solution of $u - u'' = e^{-|x|}$ on $\mathbb{R}$ that tends to $0$ at $\pm\infty$.
+
+**3.** Show that for $f(x) = \frac{1}{\sigma\sqrt{2\pi}}e^{-x^2/(2\sigma^2)}$ we have $\hat f(\omega) = e^{-\sigma^2\omega^2/2}$. *Hint:* the scaling property.
+
+**4.** Find a continuous $f$ on $(0, \infty)$ such that $\displaystyle\int_0^{\infty} f(x)\sin(\omega x)\,dx = \frac\pi2(1 - \omega)$ for $0 \le \omega \le 1$ and $0$ for $\omega > 1$. *Hint:* for odd $g$, $\hat g(\omega) = -2i\int_0^\infty g(x)\sin(\omega x)\,dx$ and $g(x) = \frac{i}{\pi}\int_0^\infty \hat g(\omega)\sin(\omega x)\,d\omega$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. $e^{-|x|}$ is even: $2\int_0^\infty e^{-x}\cos(\omega x)\,dx = 2\operatorname{Re}\frac{1}{1 + i\omega} = \frac{2}{1 + \omega^2}$. Transforming the equation, $(1 + \omega^2)\hat u = \frac{2}{1 + \omega^2}$, that is, $\hat u = \frac12\left( \frac{2}{1 + \omega^2} \right)^2$. By the convolution theorem, $u = \frac12\, e^{-|x|} * e^{-|x|}$, and computing the convolution gives
+$$
+u(x) = \frac{(1 + |x|)\,e^{-|x|}}{2} .
+$$
+Check for $x > 0$: $u'' = \frac{(x - 1)e^{-x}}{2}$, so $u - u'' = e^{-x}$.
+3. We have $f(x) = \frac1\sigma\,g\!\left(\frac x\sigma\right)$ with $g(x) = \frac{1}{\sqrt{2\pi}}e^{-x^2/2}$ and $\hat g(\omega) = e^{-\omega^2/2}$. By the scaling property, with $c = 1/\sigma$: $\hat f(\omega) = \frac1\sigma \cdot \sigma\,\hat g(\sigma\omega) = e^{-\sigma^2\omega^2/2}$.
+4. Extend $f$ to an odd function $g$. Then $\hat g(\omega) = -2i \cdot \frac\pi2(1 - \omega) = -i\pi(1 - \omega)$ for $0 \le \omega \le 1$ and $0$ for $\omega > 1$, so for $x > 0$
+$$
+f(x) = \frac i\pi\int_0^1 \big(-i\pi(1 - \omega)\big)\sin(\omega x)\,d\omega = \int_0^1 (1 - \omega)\sin(\omega x)\,d\omega = \frac{x - \sin x}{x^2} .
+$$
+:::
+
+---
+
+**Next article:** *The Laplace transform and its properties.*
+
+```{ojs}
+//| echo: false
+// initial temperatures u0
+init29 = ({
+  "Two narrow pulses": x => (Math.abs(x + 1) < 0.25 || Math.abs(x - 1) < 0.25) ? 1 : 0,
+  "Rectangular pulse, |x| < 1": x => Math.abs(x) < 1 ? 1 : 0,
+  "Triangular pulse 1 − |x|": x => Math.max(0, 1 - Math.abs(x)),
+  "Sawtooth ramp": x => x > -2 && x < 2 ? (x + 2) / 4 : 0,
+  "Almost δ: 1/(2ε) on |x| < ε, ε = 0.05": x => Math.abs(x) < 0.05 ? 10 : 0
+})
+```
+

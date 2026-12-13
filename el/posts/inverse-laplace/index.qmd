@@ -1,0 +1,271 @@
+---
+title: "Ο αντίστροφος μετασχηματισμός Laplace"
+description: "Πώς επιστρέφουμε από το F(s) στην f(t): μοναδικότητα (θεώρημα του Lerch), ο τύπος αντιστροφής ως επικαμπύλιο ολοκλήρωμα σε μια κατακόρυφη ευθεία, και ο υπολογισμός του με ολοκληρωτικά υπόλοιπα: f(t) = Σ Res(F(s) e^(st)). Με ανάλυση σε απλά κλάσματα, λύσεις διαφορικών εξισώσεων και διαδραστικό."
+date: 2027-04-06
+image: thumbnail.png
+categories: [Laplace, Ολοκληρωτικά υπόλοιπα, R, Διαδραστικό]
+keywords: [αντίστροφος μετασχηματισμός Laplace, inverse Laplace transform, θεώρημα Lerch, ολοκλήρωμα Bromwich, τύπος αντιστροφής Mellin, ολοκληρωτικά υπόλοιπα, απλά κλάσματα, διαφορικές εξισώσεις με Laplace]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+```
+
+Στο [προηγούμενο άρθρο](../laplace-transform/index.qmd) η διαφορική εξίσωση $y' + 2y = e^{-3t}$, $y(0) = 1$, έγινε η αλγεβρική $Y(s) = \frac{s + 4}{(s + 2)(s + 3)}$. Μένει το τελευταίο βήμα: ποια συνάρτηση $y(t)$ έχει αυτόν τον μετασχηματισμό; Θα δούμε ότι η απάντηση είναι μοναδική, ότι δίνεται από ένα επικαμπύλιο ολοκλήρωμα στο μιγαδικό επίπεδο, και ότι για ρητές συναρτήσεις το ολοκλήρωμα αυτό είναι απλώς ένα άθροισμα ολοκληρωτικών υπολοίπων.
+
+## Ορισμός και μοναδικότητα
+
+Αν υπάρχει $f: [0, +\infty) \to \mathbb{R}$ με $\mathcal L(f) = F$, η $f$ λέγεται **αντίστροφος μετασχηματισμός Laplace** της $F$, και γράφουμε $f = \mathcal L^{-1}(F)$. Δεν έχει κάθε $F$ αντίστροφο: αφού $\mathcal L(f)(s) \to 0$ όταν $s \to +\infty$, οι $1$, $s$ ή $\frac{s}{s + 1}$ δεν είναι μετασχηματισμοί Laplace.
+
+> **Θεώρημα (Lerch).** Αν $f, g$ είναι συνεχείς και $\mathcal L(f) = \mathcal L(g)$, τότε $f = g$.
+
+Άρα ο πίνακας μετασχηματισμών διαβάζεται και ανάποδα. Για παράδειγμα, η μόνη συνεχής $f$ με $\mathcal L(f)(s) = \frac{1}{s^2}$ είναι η $f(t) = t$, και η μόνη με $\mathcal L(f)(s) = \frac{s}{s^2 + \alpha^2}$ είναι η $\cos(\alpha t)$.
+
+Οι ιδιότητες του μετασχηματισμού δίνουν αντίστοιχες ιδιότητες του αντιστρόφου. Αν $F = \mathcal L(f)$ και $G = \mathcal L(g)$:
+
+- $\mathcal L^{-1}(\alpha F + \beta G) = \alpha f + \beta g$,
+- $\mathcal L^{-1}\big( F(s - \lambda) \big)(t) = e^{\lambda t}f(t)$,
+- $\mathcal L^{-1}\big( e^{-\lambda s}F(s) \big) = H(t - \lambda)\,f(t - \lambda)$, για $\lambda > 0$,
+- $\mathcal L^{-1}(F\,G) = f * g$.
+
+Η $H(t - \lambda)\,f(t - \lambda)$ είναι $0$ για $t < \lambda$ και $f(t - \lambda)$ για $t \ge \lambda$: η $f$ με καθυστέρηση $\lambda$.
+
+## Ο τύπος αντιστροφής
+
+Έστω $s = \gamma + i\omega$ με $\gamma$ μέσα στο ημιεπίπεδο σύγκλισης. Είδαμε ότι $F(\gamma + i\omega)$ είναι ο μετασχηματισμός Fourier της $g(t) = H(t)f(t)e^{-\gamma t}$. Ο [αντίστροφος μετασχηματισμός Fourier](../fourier-transform/index.qmd) δίνει, για $t > 0$ όπου η $f$ είναι συνεχής,
+
+$$
+f(t)e^{-\gamma t} = \frac{1}{2\pi}\int_{-\infty}^{\infty} F(\gamma + i\omega)e^{i\omega t}\,d\omega .
+$$
+
+Πολλαπλασιάζουμε με $e^{\gamma t}$ και θέτουμε $s = \gamma + i\omega$, οπότε $ds = i\,d\omega$:
+
+> **Τύπος αντιστροφής (Bromwich–Mellin).**
+> $$
+> f(t) = \frac{1}{2\pi i}\int_{\gamma - i\infty}^{\gamma + i\infty} F(s)e^{st}\,ds, \qquad t > 0,
+> $$
+> όπου η κατακόρυφη ευθεία $\operatorname{Re} s = \gamma$ αφήνει όλες τις ανωμαλίες της $F$ στα αριστερά της.
+
+Είναι ένα επικαμπύλιο ολοκλήρωμα πάνω σε μια κατακόρυφη ευθεία. Και εδώ μπαίνουν τα [ολοκληρωτικά υπόλοιπα](../residue-theorem/index.qmd).
+
+## Αντιστροφή με ολοκληρωτικά υπόλοιπα
+
+Έστω $F = \frac{P}{Q}$ ρητή, με $\deg Q > \deg P$. Κλείνουμε το τμήμα $[\gamma - iR, \gamma + iR]$ της ευθείας με ένα μεγάλο ημικύκλιο προς τα **αριστερά**. Για $t > 0$ η $e^{st}$ φθίνει όταν $\operatorname{Re} s \to -\infty$, και, όπως στο [λήμμα του Jordan](../real-integrals-residues-2/index.qmd), το ολοκλήρωμα στο ημικύκλιο τείνει στο $0$ καθώς $R \to \infty$. Το κλειστό μονοπάτι περικλείει όλους τους πόλους της $F$, και το θεώρημα των ολοκληρωτικών υπολοίπων δίνει:
+
+$$
+f(t) = \sum_{k} \operatorname{Res}\!\big( F(s)e^{st},\, p_k \big), \qquad t > 0,
+$$
+
+όπου $p_k$ οι πόλοι της $F$. Για **απλό** πόλο $p$ το υπόλοιπο είναι $\frac{P(p)}{Q'(p)}e^{pt}$. Για **διπλό** πόλο είναι $\frac{d}{ds}\Big[ (s - p)^2F(s)e^{st} \Big]_{s = p}$, και εκεί εμφανίζεται ο όρος $te^{pt}$.
+
+**Παράδειγμα.** Για $Y(s) = \frac{s + 4}{(s + 2)(s + 3)}$ οι πόλοι $-2$ και $-3$ είναι απλοί:
+
+$$
+\operatorname{Res}_{s = -2} = \frac{-2 + 4}{-2 + 3}e^{-2t} = 2e^{-2t}, \qquad \operatorname{Res}_{s = -3} = \frac{-3 + 4}{-3 + 2}e^{-3t} = -e^{-3t},
+$$
+
+άρα $y(t) = 2e^{-2t} - e^{-3t}$. Μπορείτε να ελέγξετε ότι $y' + 2y = e^{-3t}$ και $y(0) = 1$.
+
+Η ίδια ιδέα, γραμμένη με πραγματικούς αριθμούς, είναι η **ανάλυση σε απλά κλάσματα**: $Y(s) = \frac{2}{s + 2} - \frac{1}{s + 3}$, και ο πίνακας δίνει το ίδιο αποτέλεσμα. Τα ολοκληρωτικά υπόλοιπα είναι ακριβώς οι συντελεστές των απλών κλασμάτων.
+
+**Μιγαδικοί πόλοι.** Για $F(s) = \frac{1}{s^2 - 2s + 5}$ οι πόλοι είναι $1 \pm 2i$. Τα δύο υπόλοιπα είναι συζυγή, και το άθροισμά τους είναι πραγματικό:
+
+$$
+\frac{e^{(1 + 2i)t}}{4i} + \frac{e^{(1 - 2i)t}}{-4i} = e^t\,\frac{e^{2it} - e^{-2it}}{4i} = \frac12 e^t\sin(2t) .
+$$
+
+Το ίδιο προκύπτει με συμπλήρωση τετραγώνου, $s^2 - 2s + 5 = (s - 1)^2 + 4$, και μετατόπιση στη συχνότητα. Γενικά, το **πραγματικό μέρος** ενός πόλου δίνει τον ρυθμό αύξησης ή απόσβεσης, και το **φανταστικό** τη συχνότητα ταλάντωσης.
+
+**Διαφορική εξίσωση.** Για $y'' + 4y = 0$ με $y(0) = -1$, $y'(0) = 1$:
+
+$$
+s^2Y + s - 1 + 4Y = 0 \quad\Longrightarrow\quad Y(s) = \frac{1 - s}{s^2 + 4} = \frac12\cdot\frac{2}{s^2 + 4} - \frac{s}{s^2 + 4},
+$$
+
+άρα $y(t) = \frac12\sin(2t) - \cos(2t)$.
+
+## Δοκιμάστε το: πόλοι, υπόλοιπα και η ευθεία του Bromwich
+
+Διαλέξτε μια $F(s)$. Το αριστερό γράφημα δείχνει το επίπεδο του $s$: × οι πόλοι, και διακεκομμένη η ευθεία $\operatorname{Re} s = \gamma$ του τύπου αντιστροφής, δεξιά από όλους τους πόλους. Ο πίνακας δίνει το υπόλοιπο σε κάθε πόλο. Το δεξί γράφημα δείχνει την $f(t)$ ως άθροισμα των υπολοίπων (μπλε), και την τιμή στο $t$ που διαλέγετε υπολογισμένη **απευθείας** από το ολοκλήρωμα στην ευθεία, κομμένο στο $|\omega| \le W$ (πορτοκαλί κουκκίδα).
+
+Μεγαλώστε το $W$ και δείτε την πορτοκαλί κουκκίδα να πέφτει πάνω στην καμπύλη. Αλλάξτε το $\gamma$: όσο η ευθεία μένει δεξιά από όλους τους πόλους, το ολοκλήρωμα συγκλίνει στην ίδια τιμή, γιατί δεν εξαρτάται από το $\gamma$. Με μεγαλύτερο $\gamma$ όμως χρειάζεται μεγαλύτερο $W$, γιατί ο παράγοντας $e^{\gamma t}$ μεγεθύνει το σφάλμα της αποκοπής. Παρατηρήστε επίσης πώς η θέση των πόλων καθορίζει τη μορφή της $f$: πόλοι αριστερά του άξονα δίνουν απόσβεση, πόλοι δεξιά δίνουν εκθετική αύξηση, μιγαδικοί πόλοι δίνουν ταλάντωση.
+
+::: {.ix-panel}
+::: {.ix-title}
+Αντίστροφος Laplace: άθροισμα υπολοίπων και ολοκλήρωμα Bromwich
+:::
+
+```{ojs}
+//| echo: false
+viewof F31 = Inputs.select(Object.keys(inv31), {label: "F(s)", value: "(s + 4)/((s + 2)(s + 3))"})
+viewof t31 = Inputs.range([0.05, 4], {step: 0.05, value: 1, label: "t"})
+viewof g31 = Inputs.range([0, 4], {step: 0.1, value: 0.5, label: "ευθεία Re s = γ"})
+viewof W31 = Inputs.range([5, 400], {step: 5, value: 40, label: "αποκοπή W"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const P = inv31[F31], t = t31, W = W31, gmin = d3.max(P.poles, p => p[0]), gam = Math.max(g31, gmin + 0.1);
+  // ολοκλήρωμα Bromwich (e^{γt}/2π) ∫_{−W}^{W} F(γ + iω) e^{iωt} dω, με κανόνα του μέσου σημείου
+  const n = Math.ceil(W * 40) * 2, h = 2 * W / n; let acc = 0;
+  for (let j = 0; j < n; j++) { const w = -W + (j + 0.5) * h, Fv = P.F(C(gam, w)), e = cpolar(1, w * t); acc += Fv.re * e.re - Fv.im * e.im; }
+  const brom = Math.exp(gam * t) * acc * h / (2 * Math.PI);
+  // επίπεδο του s
+  const S = 200, R = 4, k = (S - 10) / (2 * R), X = x => S / 2 + k * x, Y = y => S / 2 - k * y;
+  const s1 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", "230px");
+  s1.append("rect").attr("x", 0.5).attr("y", 0.5).attr("width", S - 1).attr("height", S - 1).attr("fill", "white").attr("stroke", "#ccc");
+  s1.append("line").attr("x1", 0).attr("x2", S).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#999");
+  s1.append("line").attr("x1", X(0)).attr("x2", X(0)).attr("y1", 0).attr("y2", S).attr("stroke", "#999");
+  s1.append("line").attr("x1", X(gam)).attr("x2", X(gam)).attr("y1", 0).attr("y2", S).attr("stroke", "#f28e2b").attr("stroke-width", 2).attr("stroke-dasharray", "5 3");
+  P.poles.forEach(([x, y]) => { const u = X(x), v = Y(y);
+    s1.append("path").attr("d", `M${u - 5},${v - 5}L${u + 5},${v + 5}M${u - 5},${v + 5}L${u + 5},${v - 5}`).attr("stroke", "#c62828").attr("stroke-width", 2.5); });
+  s1.append("text").attr("x", S - 4).attr("y", Y(0) - 4).attr("text-anchor", "end").attr("font-size", 10).text("Re s");
+  // f(t) ως άθροισμα υπολοίπων
+  const Wd = 340, H = 200, ts = d3.range(0, 401).map(j => 4 * j / 400), fv = ts.map(P.f);
+  const lo = Math.min(0, d3.min(fv), brom), hi = Math.max(0, d3.max(fv), brom), pad = 0.08 * (hi - lo + 1e-9);
+  const Xt = d3.scaleLinear([0, 4], [24, Wd - 8]), Yt = d3.scaleLinear([lo - pad, hi + pad], [H - 18, 6]);
+  const s2 = d3.create("svg").attr("viewBox", `0 0 ${Wd} ${H}`).style("width", "100%").style("max-width", "420px");
+  s2.append("line").attr("x1", 24).attr("x2", Wd).attr("y1", Yt(0)).attr("y2", Yt(0)).attr("stroke", "#999");
+  s2.append("line").attr("x1", 24).attr("x2", 24).attr("y1", 0).attr("y2", H - 16).attr("stroke", "#999");
+  s2.append("path").attr("d", d3.line()(ts.map((u, j) => [Xt(u), Yt(fv[j])]))).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 2.5);
+  s2.append("line").attr("x1", Xt(t)).attr("x2", Xt(t)).attr("y1", 0).attr("y2", H - 16).attr("stroke", "#ddd");
+  s2.append("circle").attr("cx", Xt(t)).attr("cy", Yt(brom)).attr("r", 5.5).attr("fill", "#f28e2b").attr("stroke", "white").attr("stroke-width", 1.5);
+  [0, 2, 4].forEach(v => s2.append("text").attr("x", Xt(v)).attr("y", H - 4).attr("text-anchor", v === 4 ? "end" : v === 0 ? "start" : "middle").attr("font-size", 10).text(`t = ${v}`));
+  const fm = (v, d = 4) => (Math.abs(v) < 5e-5 ? 0 : v).toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const td = q => { const c = html`<td></td>`; c.innerHTML = q; return c; };
+  const rows = [...P.res.map(([p, r]) => [`Res στο s = ${p}`, r]), ["f(t) = Σ Res", `<b>${P.ftex}</b>`],
+    [`f(${fm(t, 2)}) από το άθροισμα`, `<b>${fm(P.f(t))}</b>`], [`f(${fm(t, 2)}) από το ολοκλήρωμα, γ = ${fm(gam, 2)}, W = ${W}`, `<b>${fm(brom)}</b>`]];
+  return html`<div class="ix-row"><div style="flex:0 1 230px">${s1.node()}</div><div style="flex:1 1 300px">${s2.node()}</div></div>
+    <table class="ix-tbl">${rows.map(([p, q]) => html`<tr>${td(p)}${td(q)}</tr>`)}</table>`;
+}
+```
+:::
+
+## Επαλήθευση σε R
+
+Οι πόλοι βρίσκονται με την `polyroot`, και για απλούς πόλους το υπόλοιπο είναι $\frac{P(p)}{Q'(p)}e^{pt}$. Η συνάρτηση `inv_laplace` υλοποιεί τον τύπο για ρητή $F = P/Q$ με απλούς πόλους. Οι συντελεστές δίνονται από τον σταθερό όρο προς τα πάνω, όπως στην `polyroot`:
+
+```{r}
+#| label: residues
+peval <- function(cf, z) sum(cf * z^(seq_along(cf) - 1))
+pderiv <- function(cf) cf[-1] * seq_len(length(cf) - 1)
+inv_laplace <- function(P, Q, t) {
+  p <- polyroot(Q)
+  Re(sapply(t, function(u) sum(sapply(p, function(z) peval(P, z) / peval(pderiv(Q), z) * exp(z * u)))))
+}
+t <- c(0.5, 1, 2)
+# Y(s) = (s + 4) / (s^2 + 5s + 6)
+rbind(residues = inv_laplace(c(4, 1), c(6, 5, 1), t), formula = 2 * exp(-2 * t) - exp(-3 * t))
+# F(s) = 1 / (s^2 − 2s + 5), μιγαδικοί πόλοι 1 ± 2i
+rbind(residues = inv_laplace(1, c(5, -2, 1), t), formula = exp(t) * sin(2 * t) / 2)
+```
+
+## Σύνοψη
+
+- Θεώρημα του Lerch: μια συνεχής $f$ καθορίζεται μονοσήμαντα από τον $\mathcal L(f)$, οπότε ο πίνακας διαβάζεται και ανάποδα.
+- Τύπος αντιστροφής: $f(t) = \frac{1}{2\pi i}\int_{\gamma - i\infty}^{\gamma + i\infty} F(s)e^{st}\,ds$, σε κατακόρυφη ευθεία δεξιά από όλες τις ανωμαλίες.
+- Για ρητή $F$: $f(t) = \sum \operatorname{Res}\big( F(s)e^{st}, p_k \big)$, το ίδιο με την ανάλυση σε απλά κλάσματα.
+- Ο πόλος $p = a + ib$ συνεισφέρει όρους $e^{at}\cos(bt)$ και $e^{at}\sin(bt)$, πολλαπλασιασμένους με δυνάμεις του $t$ όταν ο πόλος είναι πολλαπλός.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz31 = [
+  {q: "Πόσο κάνει ο 𝓛<sup>−1</sup>(1/(s − 3)<sup>2</sup>);",
+   opts: ["e<sup>3t</sup>", "t e<sup>3t</sup>", "t<sup>2</sup> e<sup>3t</sup>", "e<sup>−3t</sup>"], ans: 1,
+   why: "𝓛(t) = 1/s<sup>2</sup> και μετατόπιση στη συχνότητα κατά 3."},
+  {q: "Στον τύπο αντιστροφής, πού πρέπει να βρίσκεται η ευθεία Re s = γ;",
+   opts: ["Στον φανταστικό άξονα", "Δεξιά από όλες τις ανωμαλίες της F", "Αριστερά από όλους τους πόλους", "Πάνω σε έναν πόλο"], ans: 1,
+   why: "Μέσα στο ημιεπίπεδο σύγκλισης, όπου F(γ + iω) είναι μετασχηματισμός Fourier."},
+  {q: "Η F(s) = 1/(s<sup>2</sup> + 2s + 10) έχει πόλους −1 ± 3i. Πώς συμπεριφέρεται η f(t);",
+   opts: ["Αυξάνεται εκθετικά", "Αποσβεσμένη ταλάντωση με συχνότητα 3", "Ταλάντωση χωρίς απόσβεση", "Μονότονη πτώση χωρίς ταλάντωση"], ans: 1,
+   why: "f(t) = (1/3) e<sup>−t</sup> sin 3t: Re p = −1 δίνει απόσβεση, Im p = 3 συχνότητα."},
+  {q: "Ποιο είναι το υπόλοιπο της e<sup>st</sup>/((s − 1)(s − 2)) στο s = 2;",
+   opts: ["e<sup>2t</sup>", "−e<sup>2t</sup>", "e<sup>t</sup>", "2e<sup>2t</sup>"], ans: 0,
+   why: "Απλός πόλος: e<sup>2t</sup>/(2 − 1) = e<sup>2t</sup>."},
+  {q: "Γιατί η F(s) = s<sup>2</sup>/(s<sup>2</sup> + 1) δεν είναι μετασχηματισμός Laplace συνάρτησης;",
+   opts: ["Έχει μιγαδικούς πόλους", "Δεν τείνει στο 0 όταν s → +∞", "Δεν είναι ρητή", "Έχει πόλο στο 0"], ans: 1,
+   why: "F(s) → 1, ενώ κάθε 𝓛(f) τείνει στο 0."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup>, <sub> στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz31.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz31.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+Βρείτε τον αντίστροφο μετασχηματισμό Laplace των:
+
+**2.** $\displaystyle F(s) = \frac{1}{s^2 - 3s + 2}$, $s > 2$.
+
+**3.** $\displaystyle F(s) = \frac{1}{s^2 + s + 1}$, $s > -\frac12$.
+
+**4.** $\displaystyle F(s) = \frac{s}{(s + 1)^3}$, $s > -1$.
+
+**5.** $\displaystyle F(s) = \frac{2s - 1}{s(s - 1)^2}$, $s > 1$.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. $\frac{1}{(s - 1)(s - 2)}$: απλοί πόλοι $1$ και $2$, με υπόλοιπα $\frac{e^t}{1 - 2} = -e^t$ και $\frac{e^{2t}}{2 - 1}$. Άρα $f(t) = e^{2t} - e^t$.
+3. $s^2 + s + 1 = \left( s + \frac12 \right)^2 + \frac34$. Από τον $\mathcal L(\sin bt) = \frac{b}{s^2 + b^2}$ με $b = \frac{\sqrt3}{2}$ και τη μετατόπιση: $f(t) = \frac{2}{\sqrt3}e^{-t/2}\sin\!\left( \frac{\sqrt3}{2}t \right)$.
+4. $\frac{s}{(s + 1)^3} = \frac{(s + 1) - 1}{(s + 1)^3} = \frac{1}{(s + 1)^2} - \frac{1}{(s + 1)^3}$, άρα $f(t) = te^{-t} - \frac{t^2}{2}e^{-t}$.
+5. Απλά κλάσματα: $\frac{2s - 1}{s(s - 1)^2} = -\frac1s + \frac{1}{s - 1} + \frac{1}{(s - 1)^2}$, άρα $f(t) = -1 + e^t + te^t$. Με υπόλοιπα: στο $0$ το υπόλοιπο είναι $\frac{-1}{1} = -1$, και στον διπλό πόλο $1$ είναι $\frac{d}{ds}\left[ \frac{2s - 1}{s}e^{st} \right]_{s = 1} = e^t + te^t$.
+:::
+
+---
+
+**Επόμενο άρθρο:** *Εφαρμογές: κύκλωμα RLC και ραδιενεργή διάσπαση.*
+
+```{ojs}
+//| echo: false
+// F(s) ως συνάρτηση μιγαδικού, οι πόλοι, τα υπόλοιπα, και η f(t) = Σ Res
+inv31 = ({
+  "(s + 4)/((s + 2)(s + 3))": {F: s => cdiv(cadd(s, C(4, 0)), cmul(cadd(s, C(2, 0)), cadd(s, C(3, 0)))), poles: [[-2, 0], [-3, 0]],
+    res: [["−2", "2e<sup>−2t</sup>"], ["−3", "−e<sup>−3t</sup>"]], ftex: "2e<sup>−2t</sup> − e<sup>−3t</sup>", f: t => 2 * Math.exp(-2 * t) - Math.exp(-3 * t)},
+  "1/(s² − 3s + 2)": {F: s => cdiv(C(1, 0), cmul(csub(s, C(1, 0)), csub(s, C(2, 0)))), poles: [[1, 0], [2, 0]],
+    res: [["1", "−e<sup>t</sup>"], ["2", "e<sup>2t</sup>"]], ftex: "e<sup>2t</sup> − e<sup>t</sup>", f: t => Math.exp(2 * t) - Math.exp(t)},
+  "1/(s² − 2s + 5)": {F: s => cdiv(C(1, 0), cadd(cmul(csub(s, C(1, 0)), csub(s, C(1, 0))), C(4, 0))), poles: [[1, 2], [1, -2]],
+    res: [["1 + 2i", "e<sup>(1+2i)t</sup>/(4i)"], ["1 − 2i", "−e<sup>(1−2i)t</sup>/(4i)"]], ftex: "(1/2) e<sup>t</sup> sin 2t", f: t => Math.exp(t) * Math.sin(2 * t) / 2},
+  "1/(s² + s + 1)": {F: s => cdiv(C(1, 0), cadd(cmul(s, s), cadd(s, C(1, 0)))), poles: [[-0.5, Math.sqrt(3) / 2], [-0.5, -Math.sqrt(3) / 2]],
+    res: [["−1/2 + i√3/2", "e<sup>pt</sup>/(i√3)"], ["−1/2 − i√3/2", "−e<sup>p̄t</sup>/(i√3)"]], ftex: "(2/√3) e<sup>−t/2</sup> sin(√3 t/2)", f: t => 2 / Math.sqrt(3) * Math.exp(-t / 2) * Math.sin(Math.sqrt(3) * t / 2)},
+  "(1 − s)/(s² + 4)": {F: s => cdiv(csub(C(1, 0), s), cadd(cmul(s, s), C(4, 0))), poles: [[0, 2], [0, -2]],
+    res: [["2i", "(1 − 2i) e<sup>2it</sup>/(4i)"], ["−2i", "συζυγές"]], ftex: "(1/2) sin 2t − cos 2t", f: t => Math.sin(2 * t) / 2 - Math.cos(2 * t)},
+  "s/(s + 1)³": {F: s => { const u = cadd(s, C(1, 0)); return cdiv(s, cmul(u, cmul(u, u))); }, poles: [[-1, 0]],
+    res: [["−1 (τριπλός)", "t e<sup>−t</sup> − (t<sup>2</sup>/2) e<sup>−t</sup>"]], ftex: "t e<sup>−t</sup> − (t<sup>2</sup>/2) e<sup>−t</sup>", f: t => t * Math.exp(-t) - t * t * Math.exp(-t) / 2},
+  "(2s − 1)/(s(s − 1)²)": {F: s => { const u = csub(s, C(1, 0)); return cdiv(csub(cmul(C(2, 0), s), C(1, 0)), cmul(s, cmul(u, u))); }, poles: [[0, 0], [1, 0]],
+    res: [["0", "−1"], ["1 (διπλός)", "e<sup>t</sup> + t e<sup>t</sup>"]], ftex: "−1 + e<sup>t</sup> + t e<sup>t</sup>", f: t => -1 + Math.exp(t) + t * Math.exp(t)}
+})
+// πράξεις με μιγαδικούς ως αντικείμενα {re, im}
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+```

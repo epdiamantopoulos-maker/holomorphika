@@ -1,0 +1,298 @@
+---
+title: "The Fourier transform: from series to integral"
+description: "What happens to a Fourier series when the period tends to infinity: the Fourier transform f̂(ω) = ∫ f(x) e^(−iωx) dx, its inverse, the basic properties, and the transform of 1/(1 + x²) computed with residues. With an interactive where the series coefficients fill in the curve of the transform."
+date: 2027-03-25
+image: thumbnail.png
+categories: [Fourier, Residues, R, Interactive]
+keywords: [Fourier transform, inverse Fourier transform, Fourier integral, frequency spectrum, rectangular pulse, sinc, absolutely integrable function, L1, Fourier transform of 1/(1 + x²)]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+```
+
+A Fourier series analyses a **periodic** function into frequencies $n\pi/L$. Most signals, however, do not repeat: a sound that starts and stops, a pulse, a Gaussian bell. The idea is simple: we regard such a function as periodic with a huge period, and let the period tend to infinity. The discrete frequencies get denser, the sum becomes an integral, and the **Fourier transform** appears.
+
+## From series to integral
+
+From the [article on Fourier series](../fourier-series/index.qmd), a continuous $2L$-periodic $f$ can be written
+
+$$
+f(x) = \sum_{n=-\infty}^{\infty} c_n e^{in\pi x/L}, \qquad c_n = \frac{1}{2L}\int_{-L}^{L} f(x)e^{-in\pi x/L}\,dx .
+$$
+
+Set $\omega_n = \frac{\pi n}{L}$, so that consecutive frequencies are $\Delta\omega = \frac{\pi}{L}$ apart, and $C(\omega_n) = \frac{c_n}{\Delta\omega} = \frac{1}{2\pi}\int_{-L}^{L} f(x)e^{-i\omega_n x}\,dx$. Then
+
+$$
+f(x) = \sum_{n=-\infty}^{\infty} C(\omega_n)e^{i\omega_n x}\,\Delta\omega \;\xrightarrow{\;L \to \infty\;}\; \int_{-\infty}^{\infty} C(\omega)e^{i\omega x}\,d\omega ,
+$$
+
+because the sum is a Riemann sum. The Fourier transform is thus the limiting case of the Fourier series as the period tends to infinity. You can watch it happen in the interactive below.
+
+## The definition
+
+A function $f: \mathbb{R} \to \mathbb{R}$ is called **absolutely integrable**, $f \in L^1(\mathbb{R})$, when $\int_{-\infty}^{\infty} |f(x)|\,dx < \infty$. For example, $e^{-|x|}$ and $\frac{1}{1 + x^2}$ belong to $L^1(\mathbb{R})$, while $1$, $\frac1x$, $\sin x$ and $e^x$ do not.
+
+> **Definition.** The **Fourier transform** of $f$ is the function
+> $$
+> \hat f(\omega) = \int_{-\infty}^{\infty} f(x)e^{-i\omega x}\,dx, \qquad \omega \in \mathbb{R} .
+> $$
+> We also write $\mathcal F(f)(\omega)$.
+
+If $f \in L^1(\mathbb{R})$ the definition makes sense, because $|e^{-i\omega x}| = 1$ and so $|\hat f(\omega)| \le \int |f(x)|\,dx < \infty$. In general $\hat f(\omega)$ is a complex number:
+
+$$
+\hat f(\omega) = \int_{-\infty}^{\infty} f(x)\cos(\omega x)\,dx - i\int_{-\infty}^{\infty} f(x)\sin(\omega x)\,dx .
+$$
+
+If $f$ is even, only the first integral remains and $\hat f$ is real and even. If it is odd, only the second remains. The modulus $|\hat f(\omega)|$ is the **amplitude spectrum**: it is large at the frequencies $\omega$ that $f$ "contains" most.
+
+> **Inverse transform.** If moreover $\hat f \in L^1(\mathbb{R})$, then at every point of continuity of $f$
+> $$
+> f(x) = \frac{1}{2\pi}\int_{-\infty}^{\infty} \hat f(\omega)e^{i\omega x}\,d\omega .
+> $$
+
+Compare with $C(\omega)$ in the previous section: $C(\omega) = \frac{\hat f(\omega)}{2\pi}$.
+
+## Examples
+
+**The exponential tail.** For $f(x) = e^{-x}$ when $x \ge 0$ and $0$ otherwise,
+
+$$
+\hat f(\omega) = \int_0^{\infty} e^{-(1 + i\omega)x}\,dx = \frac{1}{1 + i\omega} = \frac{1}{1 + \omega^2} - i\,\frac{\omega}{1 + \omega^2} .
+$$
+
+**The rectangular pulse and the Dirichlet integral.** For $f(x) = 1$ when $|x| \le 1$ and $0$ otherwise, $f$ is even and
+
+$$
+\hat f(\omega) = \int_{-1}^{1} \cos(\omega x)\,dx = \frac{2\sin\omega}{\omega} .
+$$
+
+$f$ is continuous at $0$ with $f(0) = 1$, so the inverse transform at $x = 0$ gives
+
+$$
+1 = \frac{1}{2\pi}\int_{-\infty}^{\infty} \frac{2\sin\omega}{\omega}\,d\omega, \qquad\text{that is}\qquad \int_0^{\infty} \frac{\sin\omega}{\omega}\,d\omega = \frac\pi2 ,
+$$
+
+the same result we found with a [small detour around a pole](../real-integrals-residues-2/index.qmd). A narrow pulse has a wide spectrum and vice versa: for a pulse of width $2a$, $\hat f(\omega) = \frac{2\sin(a\omega)}{\omega}$ first vanishes at $\omega = \pi/a$.
+
+**$\frac{1}{1 + x^2}$ via residues.** Here complex analysis does the work. For $\omega > 0$, $e^{-i\omega z}$ decays in the **lower** half-plane, where $\operatorname{Im} z < 0$. So we close with a semicircle downwards, traversed negatively, which vanishes by Jordan's lemma. Inside it lies the pole $-i$:
+
+$$
+\hat f(\omega) = -2\pi i\operatorname{Res}\!\left( \frac{e^{-i\omega z}}{z^2 + 1}, -i \right) = -2\pi i\,\frac{e^{-\omega}}{-2i} = \pi e^{-\omega} .
+$$
+
+$f$ is even, hence so is $\hat f$: altogether $\hat f(\omega) = \pi e^{-|\omega|}$.
+
+## Properties
+
+A change of variable in the definition gives, for constants $c_1, c_2$, $\alpha, \lambda \in \mathbb{R}$ and $c \neq 0$:
+
+$$
+\begin{aligned}
+\mathcal F(c_1 f + c_2 g) &= c_1\hat f + c_2\hat g, \\
+\mathcal F\big(f(x - \alpha)\big)(\omega) &= e^{-i\omega\alpha}\hat f(\omega), \\
+\mathcal F\big(e^{i\lambda x}f(x)\big)(\omega) &= \hat f(\omega - \lambda), \\
+\mathcal F\big(f(cx)\big)(\omega) &= \frac{1}{|c|}\hat f\!\left(\frac\omega c\right).
+\end{aligned}
+$$
+
+A time shift changes only the phase, not $|\hat f|$. Multiplying by $e^{i\lambda x}$ (modulation) shifts the spectrum by $\lambda$. And compressing $f$ ($|c| > 1$) spreads its spectrum.
+
+## Try it: the series fills in the integral
+
+Choose a function and increase the half-period $L$. The top plot shows $f$ (blue) and the $2L$-periodic extension of its piece on $(-L, L)$ (grey). The bottom plot shows $|\hat f(\omega)|$ (orange curve) and, as vertical lines at the frequencies $\omega_n = \pi n/L$, the quantities $2L\,|c_n|$ of the Fourier series of the extension.
+
+For small $L$ the lines are sparse. As $L$ grows they get denser and hug the curve better and better: this is the transition $\sum \to \int$. For the modulated oscillation $\frac{1 - \cos 8\pi x}{2}$ on $(0, 1)$, note the spectral peak near $\omega = 8\pi \approx 25$.
+
+::: {.ix-panel}
+::: {.ix-title}
+From the coefficients c<sub>n</sub> to the transform f̂(ω)
+:::
+
+```{ojs}
+//| echo: false
+viewof f28 = Inputs.select(Object.keys(presets28), {label: "f", value: "Rectangular pulse, |x| ≤ 1"})
+viewof L28 = Inputs.range([1.5, 40], {step: 0.5, value: 3, label: "half-period L"})
+```
+
+```{ojs}
+//| echo: false
+// transform with the midpoint rule on [−A, A]; recomputed only when f changes
+spec28 = {
+  const P = presets28[f28], A = P.A, M = 8000, h = 2 * A / M, xs = Array.from({length: M}, (_, j) => -A + (j + 0.5) * h), fs = xs.map(P.f);
+  const FT = w => { let re = 0, im = 0; for (let j = 0; j < M; j++) { re += fs[j] * Math.cos(w * xs[j]); im -= fs[j] * Math.sin(w * xs[j]); } return [re * h, im * h]; };
+  const ws = d3.range(0, 801).map(j => -P.W + 2 * P.W * j / 800);
+  return {P, FT, ws, mag: ws.map(w => Math.hypot(...FT(w)))};
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const {P, FT, ws, mag} = spec28, L = Math.max(L28, P.minL || 0);
+  // coefficients of the extension: 2L c_n = ∫_{−L}^{L} f(x) e^{−iω_n x} dx
+  const ML = 6000, hl = 2 * L / ML, xl = Array.from({length: ML}, (_, j) => -L + (j + 0.5) * hl), fl = xl.map(P.f);
+  const W0 = P.W, nmax = Math.floor(W0 * L / Math.PI);
+  const stems = d3.range(-nmax, nmax + 1).map(n => { const w = Math.PI * n / L; let re = 0, im = 0;
+    for (let j = 0; j < ML; j++) { re += fl[j] * Math.cos(w * xl[j]); im -= fl[j] * Math.sin(w * xl[j]); } return [w, Math.hypot(re, im) * hl]; });
+  // top: f and its periodic extension
+  const Wd = 340, H1 = 120, R = Math.max(L, P.show) * 1.15, X1 = d3.scaleLinear([-R, R], [8, Wd - 8]);
+  const xx = d3.range(0, 1201).map(j => -R + 2 * R * j / 1200), per = x => P.f(((x + L) % (2 * L) + 2 * L) % (2 * L) - L);
+  const fmax = d3.max(xx, P.f), fmin = Math.min(0, d3.min(xx, P.f)), Y1 = d3.scaleLinear([fmin - 0.1, fmax + 0.15], [H1 - 6, 6]);
+  const s1 = d3.create("svg").attr("viewBox", `0 0 ${Wd} ${H1}`).style("width", "100%").style("max-width", "560px");
+  s1.append("line").attr("x1", 0).attr("x2", Wd).attr("y1", Y1(0)).attr("y2", Y1(0)).attr("stroke", "#999");
+  [-L, L].forEach(v => s1.append("line").attr("x1", X1(v)).attr("x2", X1(v)).attr("y1", 0).attr("y2", H1).attr("stroke", "#f28e2b").attr("stroke-dasharray", "4 3"));
+  s1.append("path").attr("d", d3.line()(xx.map(x => [X1(x), Y1(per(x))]))).attr("fill", "none").attr("stroke", "#bbb").attr("stroke-width", 2);
+  s1.append("path").attr("d", d3.line()(xx.map(x => [X1(x), Y1(P.f(x))]))).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 2.5);
+  // bottom: |f̂| and 2L|c_n|
+  const H2 = 170, X2 = d3.scaleLinear([-W0, W0], [8, Wd - 8]), top = Math.max(d3.max(mag), d3.max(stems, s => s[1])) * 1.08, Y2 = d3.scaleLinear([0, top], [H2 - 18, 6]);
+  const s2 = d3.create("svg").attr("viewBox", `0 0 ${Wd} ${H2}`).style("width", "100%").style("max-width", "560px");
+  s2.append("line").attr("x1", 0).attr("x2", Wd).attr("y1", Y2(0)).attr("y2", Y2(0)).attr("stroke", "#999");
+  stems.forEach(([w, v]) => s2.append("line").attr("x1", X2(w)).attr("x2", X2(w)).attr("y1", Y2(0)).attr("y2", Y2(v)).attr("stroke", "#4e79a7").attr("stroke-width", stems.length > 120 ? 1 : 2));
+  s2.append("path").attr("d", d3.line()(ws.map((w, j) => [X2(w), Y2(mag[j])]))).attr("fill", "none").attr("stroke", "#f28e2b").attr("stroke-width", 2.5);
+  [-W0, 0, W0].forEach(v => s2.append("text").attr("x", X2(v)).attr("y", H2 - 4).attr("text-anchor", v < 0 ? "start" : v > 0 ? "end" : "middle").attr("font-size", 10).text(`ω = ${v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("en-GB")}`));
+  const fm = (v, d = 4) => (Math.abs(v) < 5e-5 ? 0 : v).toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const td = s => { const t = html`<td></td>`; t.innerHTML = s; return t; };
+  const [r0, i0] = FT(P.w0);
+  const rows = [["frequency spacing Δω = π/L", fm(Math.PI / L)], ["number of lines in the window", stems.length],
+    [`f̂(${fm(P.w0, 2)}) numerically`, Math.abs(i0) < 5e-5 ? fm(r0) : `${fm(r0)} ${i0 < 0 ? "−" : "+"} ${fm(Math.abs(i0))}i`], [`exact value`, P.exact]];
+  const note = html`<div class="ix-note"></div>`; note.innerHTML = P.why;
+  return html`<div>${s1.node()}</div><div style="font-size:0.85em;color:#666">|f̂(ω)| (curve) and 2L|c<sub>n</sub>| at ω<sub>n</sub> = πn/L (lines)</div><div>${s2.node()}</div>
+    <table class="ix-tbl">${rows.map(([p, q]) => html`<tr>${td(p)}${td(q)}</tr>`)}</table>${note}`;
+}
+```
+:::
+
+## Checking in R
+
+The transform of the rectangular pulse, numerically, next to $\frac{2\sin\omega}{\omega}$:
+
+```{r}
+#| label: rect
+ft <- function(f, w, a, b) {
+  re <- integrate(function(x) f(x) * cos(w * x), a, b, subdivisions = 10000)$value
+  im <- -integrate(function(x) f(x) * sin(w * x), a, b, subdivisions = 10000)$value
+  complex(real = re, imaginary = im)
+}
+w <- c(0.5, 1, 2, 5)
+rbind(numeric = Re(sapply(w, function(v) ft(function(x) rep(1, length(x)), v, -1, 1))),
+      formula = 2 * sin(w) / w)
+```
+
+And the transform of $\frac{1}{1 + x^2}$, next to the value $\pi e^{-|\omega|}$ from residues:
+
+```{r}
+#| label: lorentz
+rbind(numeric = Re(sapply(w, function(v) ft(function(x) 1 / (1 + x^2), v, -200, 200))),
+      residues = pi * exp(-abs(w)))
+```
+
+The small discrepancy comes from truncating the integral to $[-200, 200]$.
+
+## Summary
+
+- The Fourier transform $\hat f(\omega) = \int f(x)e^{-i\omega x}\,dx$ is defined for $f \in L^1(\mathbb{R})$ and is the limit of the Fourier series as the period tends to infinity.
+- Inverse: $f(x) = \frac{1}{2\pi}\int \hat f(\omega)e^{i\omega x}\,d\omega$ at points of continuity.
+- Shift $\leftrightarrow$ phase, modulation $\leftrightarrow$ spectral shift, compression $\leftrightarrow$ spectral spreading.
+- For rational functions, $\hat f$ can be computed with residues, e.g. $\mathcal F\!\left(\frac{1}{1 + x^2}\right) = \pi e^{-|\omega|}$.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz28 = [
+  {q: "Which of these functions belongs to L<sup>1</sup>(ℝ)?",
+   opts: ["sin x", "1/x", "e<sup>−|x|</sup>", "1"], ans: 2,
+   why: "∫ e<sup>−|x|</sup> dx = 2 < ∞. The others do not have a finite ∫ |f|."},
+  {q: "If f is real and even, f̂ is…",
+   opts: ["real and even", "imaginary and odd", "always zero", "complex with no symmetry"], ans: 0,
+   why: "The integral with sin vanishes: f̂(ω) = 2 ∫<sub>0</sub><sup>∞</sup> f(x) cos(ωx) dx."},
+  {q: "What does a shift f(x − α) do to |f̂|?",
+   opts: ["Shifts it by α", "Multiplies it by α", "Nothing: only the phase changes", "Compresses it"], ans: 2,
+   why: "𝓕(f(x − α)) = e<sup>−iωα</sup> f̂(ω), and |e<sup>−iωα</sup>| = 1."},
+  {q: "The rectangular pulse of width 2a has f̂(ω) = 2 sin(aω)/ω. What happens to the spectrum when a shrinks?",
+   opts: ["It narrows", "It spreads: the first zero π/a moves outwards", "It stays the same", "It vanishes"], ans: 1,
+   why: "Narrow pulse ↔ wide spectrum."},
+  {q: "For ω > 0, where do we close the contour for ∫ e<sup>−iωx</sup>/(1 + x<sup>2</sup>) dx?",
+   opts: ["In the upper half-plane", "In the lower half-plane", "No contour is needed", "On a circle around 0"], ans: 1,
+   why: "|e<sup>−iωz</sup>| = e<sup>ω Im z</sup>, which decays when Im z < 0."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz28.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz28.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+**2.** Find the Fourier transform of $f(x) = -1$ for $-\frac12 \le x < 0$, $f(x) = 1$ for $0 < x < \frac12$, and $0$ elsewhere.
+
+**3.** Find the Fourier transform of the triangular pulse $f(x) = 1 - |x|$ for $|x| \le 1$, and $0$ elsewhere.
+
+**4.** Let $f(x) = e^{-x}$ for $x \ge 0$ and $0$ for $x < 0$, with $\hat f(\omega) = \frac{1}{1 + \omega^2} - i\,\frac{\omega}{1 + \omega^2}$. Use the inverse transform to compute $\displaystyle\int_0^{\infty} \frac{\cos(\alpha x) + x\sin(\alpha x)}{x^2 + 1}\,dx$ for $\alpha \neq 0$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. $f$ is odd, so
+$$
+\hat f(\omega) = -2i\int_0^{1/2} \sin(\omega x)\,dx = -2i\,\frac{1 - \cos(\omega/2)}{\omega} .
+$$
+3. $f$ is even, so
+$$
+\hat f(\omega) = 2\int_0^1 (1 - x)\cos(\omega x)\,dx = \frac{2(1 - \cos\omega)}{\omega^2} = \left( \frac{\sin(\omega/2)}{\omega/2} \right)^2 .
+$$
+The spectrum decays like $1/\omega^2$, faster than the $1/\omega$ of the rectangular pulse, because the triangular pulse is continuous.
+4. From the inverse transform, keeping the real part (the imaginary part is an integral of an odd function):
+$$
+f(x) = \frac{1}{2\pi}\int_{-\infty}^{\infty} \frac{\cos(\omega x) + \omega\sin(\omega x)}{\omega^2 + 1}\,d\omega = \frac1\pi\int_0^{\infty} \frac{\cos(\omega x) + \omega\sin(\omega x)}{\omega^2 + 1}\,d\omega
+$$
+at every point of continuity, that is, for $x \neq 0$. Renaming $x \to \alpha$ and $\omega \to x$: the integral equals $\pi e^{-\alpha}$ for $\alpha > 0$ and $0$ for $\alpha < 0$.
+:::
+
+---
+
+**Next article:** *Convolution and differential equations with Fourier.*
+
+```{ojs}
+//| echo: false
+// presets: f, integration interval [−A, A], frequency window W, check point ω0
+presets28 = ({
+  "Rectangular pulse, |x| ≤ 1": {f: x => Math.abs(x) <= 1 ? 1 : 0, A: 1, W: 20, show: 3, w0: 1, exact: "2 sin 1 ≈ 1.6829",
+    why: "f̂(ω) = 2 sin ω / ω. The zeros of the spectrum are at ω = kπ."},
+  "Triangular pulse 1 − |x|": {f: x => Math.max(0, 1 - Math.abs(x)), A: 1, W: 20, show: 3, w0: 1, exact: "2(1 − cos 1) ≈ 0.9194",
+    why: "f̂(ω) = 2(1 − cos ω)/ω<sup>2</sup>: it decays like 1/ω<sup>2</sup>, because f is continuous (exercise 3)."},
+  "Exponential tail e⁻ˣ, x ≥ 0": {f: x => x >= 0 ? Math.exp(-x) : 0, A: 30, W: 12, show: 3, minL: 1.5, w0: 1, exact: "1/(1 + i) = 0.5 − 0.5i",
+    why: "f̂(ω) = 1/(1 + iω). Complex, because f is neither even nor odd."},
+  "Lorentz 1/(1 + x²)": {f: x => 1 / (1 + x * x), A: 400, W: 6, show: 5, w0: 1, exact: "π/e ≈ 1.1557",
+    why: "f̂(ω) = π e<sup>−|ω|</sup>, from residues. f decays slowly, so a large L is needed for the lines to match."},
+  "Gaussian e^(−x²/2)": {f: x => Math.exp(-x * x / 2), A: 10, W: 6, show: 4, w0: 1, exact: "√(2π) e<sup>−1/2</sup> ≈ 1.5203",
+    why: "The transform of a Gaussian is again a Gaussian: f̂(ω) = √(2π) e<sup>−ω²/2</sup>."},
+  "Oscillation (1 − cos 8πx)/2 on (0, 1)": {f: x => x > 0 && x < 1 ? (1 - Math.cos(8 * Math.PI * x)) / 2 : 0, A: 1, W: 40, show: 2, w0: 8 * Math.PI, exact: "−1/4 = −0.25",
+    why: "Peaks at ω = 0 (mean value 1/2) and at ω = ±8π ≈ ±25.1: the frequency of the oscillation."}
+})
+```
+

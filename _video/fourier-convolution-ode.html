@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="scene" id="s1">
+  <div class="tag">Μιγαδικοί σε 30″</div>
+  <div class="big" style="top:300px">Δύο ζεστά σημεία σε μια μεταλλική ράβδο. Πώς <span class="hl">απλώνεται</span> η θερμότητα;</div>
+  <div class="big hl" id="q1" style="top:980px">Ο Fourier το λύνει συχνότητα προς συχνότητα.</div>
+</div>
+<div class="scene" id="s3">
+  <div class="mid" id="h3" style="top:230px">&nbsp;</div>
+  <svg id="top" width="1080" height="380" style="position:absolute;left:0;top:500px"></svg>
+  <svg id="bot" width="1080" height="330" style="position:absolute;left:0;top:930px"></svg>
+  <div class="mid" id="tb" style="top:1310px;font-size:52px">&nbsp;</div>
+</div>
+<div class="scene" id="s5">
+  <div class="mid" style="top:260px">Στον χώρο των συχνοτήτων η λύση είναι ένα γινόμενο:</div>
+  <div class="big hl" style="top:470px;font-size:84px;white-space:nowrap">û = û<sub>0</sub> · e<sup>−ω²<span class="m">t</span></sup></div>
+  <div class="mid" id="r1" style="top:720px">Πίσω στον χώρο: συνέλιξη με μια καμπάνα του Gauss.</div>
+</div>
+<div class="brand" id="brand">holomorphika.com</div>
+<script src="common.js"></script>
+<script>
+endCard("s4", "Συνέλιξη και διαφορικές εξισώσεις με Fourier, με διαδραστικό:");
+// erf (Abramowitz–Stegun 7.1.26)
+function erf(x) { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return s * y; }
+const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+const u = (x, t) => t < 1e-6 ? ((Math.abs(x + 1) < 0.25 || Math.abs(x - 1) < 0.25) ? 1 : 0)
+  : [[-1.25, -0.75], [0.75, 1.25]].reduce((s, [a, b]) => s + Phi((x - a) / Math.sqrt(2 * t)) - Phi((x - b) / Math.sqrt(2 * t)), 0);
+const U0 = w => Math.abs(w) < 1e-9 ? 1 : Math.abs(4 * Math.sin(0.25 * w) / w * Math.cos(w));
+function draw(t) {
+  const X = x => 540 + 480 * x / 3.2, Y = y => 340 - 290 * y, xs = Array.from({length: 801}, (_, j) => -3.2 + 6.4 * j / 800);
+  let h = `<line x1="20" x2="1060" y1="${Y(0)}" y2="${Y(0)}" stroke="#a8a3bd" stroke-width="3"/>`;
+  h += `<path d="M${xs.map(x => `${X(x).toFixed(1)},${Y(u(x, 0)).toFixed(1)}`).join("L")}" fill="none" stroke="#c9c6d6" stroke-width="5"/>`;
+  h += `<path d="M${X(-3.2)},${Y(0)}L${xs.map(x => `${X(x).toFixed(1)},${Y(u(x, t)).toFixed(1)}`).join("L")}L${X(3.2)},${Y(0)}Z" fill="#f28e2b" fill-opacity="0.18" stroke="#f28e2b" stroke-width="8"/>`;
+  $("top").innerHTML = h;
+  const XB = w => 540 + 480 * w / 14, YB = y => 300 - 260 * y, ws = Array.from({length: 801}, (_, j) => -14 + 28 * j / 800);
+  let b = `<line x1="20" x2="1060" y1="${YB(0)}" y2="${YB(0)}" stroke="#a8a3bd" stroke-width="3"/>`;
+  b += `<path d="M${ws.map(w => `${XB(w).toFixed(1)},${YB(U0(w)).toFixed(1)}`).join("L")}" fill="none" stroke="#c9c6d6" stroke-width="4"/>`;
+  b += `<path d="M${ws.map(w => `${XB(w).toFixed(1)},${YB(U0(w) * Math.exp(-w * w * t)).toFixed(1)}`).join("L")}" fill="none" stroke="#4e79a7" stroke-width="7"/>`;
+  $("bot").innerHTML = b;
+}
+const scenes = [["s1", 0, 5.5], ["s3", 5.5, 22.5], ["s5", 22.5, 27], ["s4", 27, 31]];
+window.render = t => {
+  showScenes(t, scenes);
+  $("brand").style.opacity = (t < 5.1 || (t > 22.5 && t < 26.6)) ? 1 : 0;
+  $("q1").style.opacity = fadeIn(t, 2.2);
+  const tt = t < 8 ? 0 : Math.exp(lerp(Math.log(0.002), Math.log(0.6), ease((t - 8) / 12)));
+  draw(tt);
+  $("h3").innerHTML = t < 8 ? "Πάνω: η θερμοκρασία. Κάτω: το φάσμα της, οι συχνότητες που την αποτελούν."
+    : t < 14 ? "Κάθε συχνότητα ω σβήνει σαν e<sup>−ω²<span class='m'>t</span></sup>: οι απότομες γωνίες <span class='hl'>χάνονται πρώτες</span>."
+    : "Οι δύο παλμοί ενώνονται σε μία καμπάνα. Το εμβαδόν μένει ίδιο.";
+  $("tb").innerHTML = `<span class='m'>t</span> = ${tt.toFixed(3).replace(".", ",")}`;
+  $("r1").style.opacity = fadeIn(t, 23.8);
+};
+render(0);
+</script>
+</body></html>

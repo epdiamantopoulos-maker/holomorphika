@@ -1,0 +1,272 @@
+---
+title: "The inverse Laplace transform"
+description: "How to get back from F(s) to f(t): uniqueness (Lerch's theorem), the inversion formula as a contour integral along a vertical line, and its evaluation by residues: f(t) = Σ Res(F(s) e^(st)). With partial fractions, solutions of differential equations and an interactive."
+date: 2027-04-06
+image: thumbnail.png
+categories: [Laplace, Residues, R, Interactive]
+keywords: [inverse Laplace transform, Lerch's theorem, Bromwich integral, Mellin inversion formula, residues, partial fractions, differential equations with Laplace]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+```
+
+In the [previous article](../laplace-transform/index.qmd) the differential equation $y' + 2y = e^{-3t}$, $y(0) = 1$, became the algebraic $Y(s) = \frac{s + 4}{(s + 2)(s + 3)}$. One step remains: which function $y(t)$ has this transform? We will see that the answer is unique, that it is given by a contour integral in the complex plane, and that for rational functions this integral is just a sum of residues.
+
+## Definition and uniqueness
+
+If there is $f: [0, +\infty) \to \mathbb{R}$ with $\mathcal L(f) = F$, then $f$ is called the **inverse Laplace transform** of $F$, and we write $f = \mathcal L^{-1}(F)$. Not every $F$ has an inverse: since $\mathcal L(f)(s) \to 0$ as $s \to +\infty$, functions like $1$, $s$ or $\frac{s}{s + 1}$ are not Laplace transforms.
+
+> **Theorem (Lerch).** If $f, g$ are continuous and $\mathcal L(f) = \mathcal L(g)$, then $f = g$.
+
+So the table of transforms can be read backwards. For example, the only continuous $f$ with $\mathcal L(f)(s) = \frac{1}{s^2}$ is $f(t) = t$, and the only one with $\mathcal L(f)(s) = \frac{s}{s^2 + \alpha^2}$ is $\cos(\alpha t)$.
+
+The properties of the transform give matching properties of the inverse. If $F = \mathcal L(f)$ and $G = \mathcal L(g)$:
+
+- $\mathcal L^{-1}(\alpha F + \beta G) = \alpha f + \beta g$,
+- $\mathcal L^{-1}\big( F(s - \lambda) \big)(t) = e^{\lambda t}f(t)$,
+- $\mathcal L^{-1}\big( e^{-\lambda s}F(s) \big) = H(t - \lambda)\,f(t - \lambda)$, for $\lambda > 0$,
+- $\mathcal L^{-1}(F\,G) = f * g$.
+
+$H(t - \lambda)\,f(t - \lambda)$ is $0$ for $t < \lambda$ and $f(t - \lambda)$ for $t \ge \lambda$: it is $f$ delayed by $\lambda$.
+
+## The inversion formula
+
+Let $s = \gamma + i\omega$ with $\gamma$ inside the half-plane of convergence. We saw that $F(\gamma + i\omega)$ is the Fourier transform of $g(t) = H(t)f(t)e^{-\gamma t}$. The [inverse Fourier transform](../fourier-transform/index.qmd) gives, for $t > 0$ where $f$ is continuous,
+
+$$
+f(t)e^{-\gamma t} = \frac{1}{2\pi}\int_{-\infty}^{\infty} F(\gamma + i\omega)e^{i\omega t}\,d\omega .
+$$
+
+Multiply by $e^{\gamma t}$ and set $s = \gamma + i\omega$, so that $ds = i\,d\omega$:
+
+> **Inversion formula (Bromwich–Mellin).**
+> $$
+> f(t) = \frac{1}{2\pi i}\int_{\gamma - i\infty}^{\gamma + i\infty} F(s)e^{st}\,ds, \qquad t > 0,
+> $$
+> where the vertical line $\operatorname{Re} s = \gamma$ leaves all singularities of $F$ to its left.
+
+This is a contour integral along a vertical line. And this is where [residues](../residue-theorem/index.qmd) come in.
+
+## Inversion by residues
+
+Let $F = \frac{P}{Q}$ be rational, with $\deg Q > \deg P$. Close the segment $[\gamma - iR, \gamma + iR]$ of the line with a large semicircle to the **left**. For $t > 0$, $e^{st}$ decays as $\operatorname{Re} s \to -\infty$ and, as in [Jordan's lemma](../real-integrals-residues-2/index.qmd), the integral over the semicircle tends to $0$ as $R \to \infty$. The closed contour encloses all poles of $F$, and the residue theorem gives:
+
+$$
+f(t) = \sum_{k} \operatorname{Res}\!\big( F(s)e^{st},\, p_k \big), \qquad t > 0,
+$$
+
+where $p_k$ are the poles of $F$. For a **simple** pole $p$ the residue is $\frac{P(p)}{Q'(p)}e^{pt}$. For a **double** pole it is $\frac{d}{ds}\Big[ (s - p)^2F(s)e^{st} \Big]_{s = p}$, and that is where the term $te^{pt}$ appears.
+
+**Example.** For $Y(s) = \frac{s + 4}{(s + 2)(s + 3)}$ the poles $-2$ and $-3$ are simple:
+
+$$
+\operatorname{Res}_{s = -2} = \frac{-2 + 4}{-2 + 3}e^{-2t} = 2e^{-2t}, \qquad \operatorname{Res}_{s = -3} = \frac{-3 + 4}{-3 + 2}e^{-3t} = -e^{-3t},
+$$
+
+so $y(t) = 2e^{-2t} - e^{-3t}$. You can check that $y' + 2y = e^{-3t}$ and $y(0) = 1$.
+
+The same idea, written with real numbers, is **partial fraction decomposition**: $Y(s) = \frac{2}{s + 2} - \frac{1}{s + 3}$, and the table gives the same result. The residues are exactly the coefficients of the partial fractions.
+
+**Complex poles.** For $F(s) = \frac{1}{s^2 - 2s + 5}$ the poles are $1 \pm 2i$. The two residues are conjugate, and their sum is real:
+
+$$
+\frac{e^{(1 + 2i)t}}{4i} + \frac{e^{(1 - 2i)t}}{-4i} = e^t\,\frac{e^{2it} - e^{-2it}}{4i} = \frac12 e^t\sin(2t) .
+$$
+
+The same comes out by completing the square, $s^2 - 2s + 5 = (s - 1)^2 + 4$, and using the frequency shift. In general, the **real part** of a pole gives the growth or decay rate, and the **imaginary part** the oscillation frequency.
+
+**A differential equation.** For $y'' + 4y = 0$ with $y(0) = -1$, $y'(0) = 1$:
+
+$$
+s^2Y + s - 1 + 4Y = 0 \quad\Longrightarrow\quad Y(s) = \frac{1 - s}{s^2 + 4} = \frac12\cdot\frac{2}{s^2 + 4} - \frac{s}{s^2 + 4},
+$$
+
+so $y(t) = \frac12\sin(2t) - \cos(2t)$.
+
+## Try it: poles, residues and the Bromwich line
+
+Choose an $F(s)$. The left plot shows the $s$-plane: × marks the poles, and the dashed line is $\operatorname{Re} s = \gamma$ from the inversion formula, to the right of all poles. The table gives the residue at each pole. The right plot shows $f(t)$ as the sum of the residues (blue), and the value at the $t$ you choose computed **directly** from the integral along the line, cut off at $|\omega| \le W$ (orange dot).
+
+Increase $W$ and watch the orange dot land on the curve. Change $\gamma$: as long as the line stays to the right of all poles, the integral converges to the same value, because it does not depend on $\gamma$. With a larger $\gamma$, however, a larger $W$ is needed, because the factor $e^{\gamma t}$ magnifies the truncation error. Notice also how the position of the poles determines the shape of $f$: poles left of the axis give decay, poles to the right give exponential growth, complex poles give oscillation.
+
+::: {.ix-panel}
+::: {.ix-title}
+Inverse Laplace: the sum of residues and the Bromwich integral
+:::
+
+```{ojs}
+//| echo: false
+viewof F31 = Inputs.select(Object.keys(inv31), {label: "F(s)", value: "(s + 4)/((s + 2)(s + 3))"})
+viewof t31 = Inputs.range([0.05, 4], {step: 0.05, value: 1, label: "t"})
+viewof g31 = Inputs.range([0, 4], {step: 0.1, value: 0.5, label: "line Re s = γ"})
+viewof W31 = Inputs.range([5, 400], {step: 5, value: 40, label: "cut-off W"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const P = inv31[F31], t = t31, W = W31, gmin = d3.max(P.poles, p => p[0]), gam = Math.max(g31, gmin + 0.1);
+  // Bromwich integral (e^{γt}/2π) ∫_{−W}^{W} F(γ + iω) e^{iωt} dω, with the midpoint rule
+  const n = Math.ceil(W * 40) * 2, h = 2 * W / n; let acc = 0;
+  for (let j = 0; j < n; j++) { const w = -W + (j + 0.5) * h, Fv = P.F(C(gam, w)), e = cpolar(1, w * t); acc += Fv.re * e.re - Fv.im * e.im; }
+  const brom = Math.exp(gam * t) * acc * h / (2 * Math.PI);
+  // the s-plane
+  const S = 200, R = 4, k = (S - 10) / (2 * R), X = x => S / 2 + k * x, Y = y => S / 2 - k * y;
+  const s1 = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", "230px");
+  s1.append("rect").attr("x", 0.5).attr("y", 0.5).attr("width", S - 1).attr("height", S - 1).attr("fill", "white").attr("stroke", "#ccc");
+  s1.append("line").attr("x1", 0).attr("x2", S).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#999");
+  s1.append("line").attr("x1", X(0)).attr("x2", X(0)).attr("y1", 0).attr("y2", S).attr("stroke", "#999");
+  s1.append("line").attr("x1", X(gam)).attr("x2", X(gam)).attr("y1", 0).attr("y2", S).attr("stroke", "#f28e2b").attr("stroke-width", 2).attr("stroke-dasharray", "5 3");
+  P.poles.forEach(([x, y]) => { const u = X(x), v = Y(y);
+    s1.append("path").attr("d", `M${u - 5},${v - 5}L${u + 5},${v + 5}M${u - 5},${v + 5}L${u + 5},${v - 5}`).attr("stroke", "#c62828").attr("stroke-width", 2.5); });
+  s1.append("text").attr("x", S - 4).attr("y", Y(0) - 4).attr("text-anchor", "end").attr("font-size", 10).text("Re s");
+  // f(t) as a sum of residues
+  const Wd = 340, H = 200, ts = d3.range(0, 401).map(j => 4 * j / 400), fv = ts.map(P.f);
+  const lo = Math.min(0, d3.min(fv), brom), hi = Math.max(0, d3.max(fv), brom), pad = 0.08 * (hi - lo + 1e-9);
+  const Xt = d3.scaleLinear([0, 4], [24, Wd - 8]), Yt = d3.scaleLinear([lo - pad, hi + pad], [H - 18, 6]);
+  const s2 = d3.create("svg").attr("viewBox", `0 0 ${Wd} ${H}`).style("width", "100%").style("max-width", "420px");
+  s2.append("line").attr("x1", 24).attr("x2", Wd).attr("y1", Yt(0)).attr("y2", Yt(0)).attr("stroke", "#999");
+  s2.append("line").attr("x1", 24).attr("x2", 24).attr("y1", 0).attr("y2", H - 16).attr("stroke", "#999");
+  s2.append("path").attr("d", d3.line()(ts.map((u, j) => [Xt(u), Yt(fv[j])]))).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 2.5);
+  s2.append("line").attr("x1", Xt(t)).attr("x2", Xt(t)).attr("y1", 0).attr("y2", H - 16).attr("stroke", "#ddd");
+  s2.append("circle").attr("cx", Xt(t)).attr("cy", Yt(brom)).attr("r", 5.5).attr("fill", "#f28e2b").attr("stroke", "white").attr("stroke-width", 1.5);
+  [0, 2, 4].forEach(v => s2.append("text").attr("x", Xt(v)).attr("y", H - 4).attr("text-anchor", v === 4 ? "end" : v === 0 ? "start" : "middle").attr("font-size", 10).text(`t = ${v}`));
+  const fm = (v, d = 4) => (Math.abs(v) < 5e-5 ? 0 : v).toLocaleString("en-GB", {maximumFractionDigits: d}).replace("-", "−");
+  const td = q => { const c = html`<td></td>`; c.innerHTML = q; return c; };
+  const rows = [...P.res.map(([p, r]) => [`Res at s = ${p}`, r]), ["f(t) = Σ Res", `<b>${P.ftex}</b>`],
+    [`f(${fm(t, 2)}) from the sum`, `<b>${fm(P.f(t))}</b>`], [`f(${fm(t, 2)}) from the integral, γ = ${fm(gam, 2)}, W = ${W}`, `<b>${fm(brom)}</b>`]];
+  return html`<div class="ix-row"><div style="flex:0 1 230px">${s1.node()}</div><div style="flex:1 1 300px">${s2.node()}</div></div>
+    <table class="ix-tbl">${rows.map(([p, q]) => html`<tr>${td(p)}${td(q)}</tr>`)}</table>`;
+}
+```
+:::
+
+## Checking in R
+
+The poles are found with `polyroot`, and for simple poles the residue is $\frac{P(p)}{Q'(p)}e^{pt}$. The function `inv_laplace` implements the formula for a rational $F = P/Q$ with simple poles. Coefficients are given from the constant term upwards, as in `polyroot`:
+
+```{r}
+#| label: residues
+peval <- function(cf, z) sum(cf * z^(seq_along(cf) - 1))
+pderiv <- function(cf) cf[-1] * seq_len(length(cf) - 1)
+inv_laplace <- function(P, Q, t) {
+  p <- polyroot(Q)
+  Re(sapply(t, function(u) sum(sapply(p, function(z) peval(P, z) / peval(pderiv(Q), z) * exp(z * u)))))
+}
+t <- c(0.5, 1, 2)
+# Y(s) = (s + 4) / (s^2 + 5s + 6)
+rbind(residues = inv_laplace(c(4, 1), c(6, 5, 1), t), formula = 2 * exp(-2 * t) - exp(-3 * t))
+# F(s) = 1 / (s^2 − 2s + 5), complex poles 1 ± 2i
+rbind(residues = inv_laplace(1, c(5, -2, 1), t), formula = exp(t) * sin(2 * t) / 2)
+```
+
+## Summary
+
+- Lerch's theorem: a continuous $f$ is uniquely determined by $\mathcal L(f)$, so the table can be read backwards.
+- Inversion formula: $f(t) = \frac{1}{2\pi i}\int_{\gamma - i\infty}^{\gamma + i\infty} F(s)e^{st}\,ds$, along a vertical line to the right of all singularities.
+- For rational $F$: $f(t) = \sum \operatorname{Res}\big( F(s)e^{st}, p_k \big)$, the same as partial fractions.
+- A pole $p = a + ib$ contributes terms $e^{at}\cos(bt)$ and $e^{at}\sin(bt)$, multiplied by powers of $t$ when the pole is multiple.
+
+## Review questions
+
+**1. Quick quiz.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz31 = [
+  {q: "What is 𝓛<sup>−1</sup>(1/(s − 3)<sup>2</sup>)?",
+   opts: ["e<sup>3t</sup>", "t e<sup>3t</sup>", "t<sup>2</sup> e<sup>3t</sup>", "e<sup>−3t</sup>"], ans: 1,
+   why: "𝓛(t) = 1/s<sup>2</sup>, then a frequency shift by 3."},
+  {q: "In the inversion formula, where must the line Re s = γ lie?",
+   opts: ["On the imaginary axis", "To the right of all singularities of F", "To the left of all poles", "Through a pole"], ans: 1,
+   why: "Inside the half-plane of convergence, where F(γ + iω) is a Fourier transform."},
+  {q: "F(s) = 1/(s<sup>2</sup> + 2s + 10) has poles −1 ± 3i. How does f(t) behave?",
+   opts: ["It grows exponentially", "Damped oscillation with frequency 3", "Undamped oscillation", "Monotone decay without oscillation"], ans: 1,
+   why: "f(t) = (1/3) e<sup>−t</sup> sin 3t: Re p = −1 gives the damping, Im p = 3 the frequency."},
+  {q: "What is the residue of e<sup>st</sup>/((s − 1)(s − 2)) at s = 2?",
+   opts: ["e<sup>2t</sup>", "−e<sup>2t</sup>", "e<sup>t</sup>", "2e<sup>2t</sup>"], ans: 0,
+   why: "Simple pole: e<sup>2t</sup>/(2 − 1) = e<sup>2t</sup>."},
+  {q: "Why is F(s) = s<sup>2</sup>/(s<sup>2</sup> + 1) not the Laplace transform of a function?",
+   opts: ["It has complex poles", "It does not tend to 0 as s → +∞", "It is not rational", "It has a pole at 0"], ans: 1,
+   why: "F(s) → 1, while every 𝓛(f) tends to 0."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // text with <sup>, <sub> in questions and options
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz31.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Correct.</span> ` : `<span class="ix-no">✗ Not quite.</span> `) + item.why;
+        score.innerHTML = `<b>Correct: ${[...done.values()].filter(x => x).length} of ${quiz31.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+Find the inverse Laplace transform of:
+
+**2.** $\displaystyle F(s) = \frac{1}{s^2 - 3s + 2}$, $s > 2$.
+
+**3.** $\displaystyle F(s) = \frac{1}{s^2 + s + 1}$, $s > -\frac12$.
+
+**4.** $\displaystyle F(s) = \frac{s}{(s + 1)^3}$, $s > -1$.
+
+**5.** $\displaystyle F(s) = \frac{2s - 1}{s(s - 1)^2}$, $s > 1$.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+2. $\frac{1}{(s - 1)(s - 2)}$: simple poles $1$ and $2$, with residues $\frac{e^t}{1 - 2} = -e^t$ and $\frac{e^{2t}}{2 - 1}$. So $f(t) = e^{2t} - e^t$.
+3. $s^2 + s + 1 = \left( s + \frac12 \right)^2 + \frac34$. From $\mathcal L(\sin bt) = \frac{b}{s^2 + b^2}$ with $b = \frac{\sqrt3}{2}$ and the shift: $f(t) = \frac{2}{\sqrt3}e^{-t/2}\sin\!\left( \frac{\sqrt3}{2}t \right)$.
+4. $\frac{s}{(s + 1)^3} = \frac{(s + 1) - 1}{(s + 1)^3} = \frac{1}{(s + 1)^2} - \frac{1}{(s + 1)^3}$, so $f(t) = te^{-t} - \frac{t^2}{2}e^{-t}$.
+5. Partial fractions: $\frac{2s - 1}{s(s - 1)^2} = -\frac1s + \frac{1}{s - 1} + \frac{1}{(s - 1)^2}$, so $f(t) = -1 + e^t + te^t$. With residues: at $0$ the residue is $\frac{-1}{1} = -1$, and at the double pole $1$ it is $\frac{d}{ds}\left[ \frac{2s - 1}{s}e^{st} \right]_{s = 1} = e^t + te^t$.
+:::
+
+---
+
+**Next article:** *Applications: the RLC circuit and radioactive decay.*
+
+```{ojs}
+//| echo: false
+// F(s) as a complex function, its poles, the residues, and f(t) = Σ Res
+inv31 = ({
+  "(s + 4)/((s + 2)(s + 3))": {F: s => cdiv(cadd(s, C(4, 0)), cmul(cadd(s, C(2, 0)), cadd(s, C(3, 0)))), poles: [[-2, 0], [-3, 0]],
+    res: [["−2", "2e<sup>−2t</sup>"], ["−3", "−e<sup>−3t</sup>"]], ftex: "2e<sup>−2t</sup> − e<sup>−3t</sup>", f: t => 2 * Math.exp(-2 * t) - Math.exp(-3 * t)},
+  "1/(s² − 3s + 2)": {F: s => cdiv(C(1, 0), cmul(csub(s, C(1, 0)), csub(s, C(2, 0)))), poles: [[1, 0], [2, 0]],
+    res: [["1", "−e<sup>t</sup>"], ["2", "e<sup>2t</sup>"]], ftex: "e<sup>2t</sup> − e<sup>t</sup>", f: t => Math.exp(2 * t) - Math.exp(t)},
+  "1/(s² − 2s + 5)": {F: s => cdiv(C(1, 0), cadd(cmul(csub(s, C(1, 0)), csub(s, C(1, 0))), C(4, 0))), poles: [[1, 2], [1, -2]],
+    res: [["1 + 2i", "e<sup>(1+2i)t</sup>/(4i)"], ["1 − 2i", "−e<sup>(1−2i)t</sup>/(4i)"]], ftex: "(1/2) e<sup>t</sup> sin 2t", f: t => Math.exp(t) * Math.sin(2 * t) / 2},
+  "1/(s² + s + 1)": {F: s => cdiv(C(1, 0), cadd(cmul(s, s), cadd(s, C(1, 0)))), poles: [[-0.5, Math.sqrt(3) / 2], [-0.5, -Math.sqrt(3) / 2]],
+    res: [["−1/2 + i√3/2", "e<sup>pt</sup>/(i√3)"], ["−1/2 − i√3/2", "−e<sup>p̄t</sup>/(i√3)"]], ftex: "(2/√3) e<sup>−t/2</sup> sin(√3 t/2)", f: t => 2 / Math.sqrt(3) * Math.exp(-t / 2) * Math.sin(Math.sqrt(3) * t / 2)},
+  "(1 − s)/(s² + 4)": {F: s => cdiv(csub(C(1, 0), s), cadd(cmul(s, s), C(4, 0))), poles: [[0, 2], [0, -2]],
+    res: [["2i", "(1 − 2i) e<sup>2it</sup>/(4i)"], ["−2i", "conjugate"]], ftex: "(1/2) sin 2t − cos 2t", f: t => Math.sin(2 * t) / 2 - Math.cos(2 * t)},
+  "s/(s + 1)³": {F: s => { const u = cadd(s, C(1, 0)); return cdiv(s, cmul(u, cmul(u, u))); }, poles: [[-1, 0]],
+    res: [["−1 (triple)", "t e<sup>−t</sup> − (t<sup>2</sup>/2) e<sup>−t</sup>"]], ftex: "t e<sup>−t</sup> − (t<sup>2</sup>/2) e<sup>−t</sup>", f: t => t * Math.exp(-t) - t * t * Math.exp(-t) / 2},
+  "(2s − 1)/(s(s − 1)²)": {F: s => { const u = csub(s, C(1, 0)); return cdiv(csub(cmul(C(2, 0), s), C(1, 0)), cmul(s, cmul(u, u))); }, poles: [[0, 0], [1, 0]],
+    res: [["0", "−1"], ["1 (double)", "e<sup>t</sup> + t e<sup>t</sup>"]], ftex: "−1 + e<sup>t</sup> + t e<sup>t</sup>", f: t => -1 + Math.exp(t) + t * Math.exp(t)}
+})
+// complex arithmetic on {re, im} objects
+C = (re, im) => ({re, im})
+cadd = (a, b) => C(a.re + b.re, a.im + b.im)
+csub = (a, b) => C(a.re - b.re, a.im - b.im)
+cmul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re)
+cdiv = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }
+cpolar = (r, t) => C(r * Math.cos(t), r * Math.sin(t))
+```
+

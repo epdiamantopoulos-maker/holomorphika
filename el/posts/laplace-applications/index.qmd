@@ -1,0 +1,299 @@
+---
+title: "Εφαρμογές: κύκλωμα RLC και ραδιενεργή διάσπαση"
+description: "Δύο εφαρμογές του μετασχηματισμού Laplace από την πράξη: το φορτίο και το ρεύμα σε ένα κύκλωμα RLC, όπου η θέση των πόλων στο μιγαδικό επίπεδο ξεχωρίζει την υπερκρίσιμη, την κρίσιμη και την υποκρίσιμη απόσβεση, και η αλυσίδα ραδιενεργών διασπάσεων. Με δύο διαδραστικά."
+date: 2027-04-08
+image: thumbnail.png
+categories: [Laplace, Εφαρμογές, R, Διαδραστικό]
+keywords: [κύκλωμα RLC, μετασχηματισμός Laplace εφαρμογές, Kirchhoff, απόσβεση, υποκρίσιμη απόσβεση, κρίσιμη απόσβεση, πόλοι, ραδιενεργή διάσπαση, αλυσίδα διασπάσεων, εξισώσεις Bateman, χρόνος ημιζωής]
+---
+
+```{r}
+#| label: setup
+#| include: false
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+```
+
+Ο μετασχηματισμός Laplace έγινε δημοφιλής χάρη στον ηλεκτρολόγο μηχανικό Oliver Heaviside, που τον χρησιμοποίησε, αρχικά χωρίς αυστηρή θεμελίωση, για να αναλύει ηλεκτρικά κυκλώματα. Στα δύο προηγούμενα άρθρα είδαμε τον [μετασχηματισμό](../laplace-transform/index.qmd) και τον [αντίστροφό του](../inverse-laplace/index.qmd). Εδώ τους εφαρμόζουμε σε δύο κλασικά προβλήματα: ένα κύκλωμα RLC και μια αλυσίδα ραδιενεργών διασπάσεων. Και στα δύο, η απάντηση «διαβάζεται» από τη θέση των πόλων στο μιγαδικό επίπεδο.
+
+## Κύκλωμα RLC
+
+Ένα κύκλωμα σε σειρά έχει αντίσταση $R$ (σε Ohm), πηνίο με επαγωγή $L$ (σε Henry), πυκνωτή χωρητικότητας $C$ (σε Farad) και πηγή τάσης $V(t)$ (σε Volt). Ζητάμε το φορτίο $Q(t)$ του πυκνωτή (σε Coulomb) και το ρεύμα $I(t) = Q'(t)$.
+
+Από τον δεύτερο νόμο του Kirchhoff, η τάση της πηγής ισούται με το άθροισμα των πτώσεων τάσης: $V = V_R + V_C + V_L$, με $V_R = RI = RQ'$, $V_C = \frac QC$ και $V_L = LI' = LQ''$. Άρα
+
+$$
+LQ''(t) + RQ'(t) + \frac1C Q(t) = V(t), \qquad Q(0) = 0,\ Q'(0) = 0 .
+$$
+
+Για σταθερή τάση $V$, ο μετασχηματισμός Laplace δίνει, αφού οι αρχικές συνθήκες είναι μηδενικές,
+
+$$
+\left( Ls^2 + Rs + \frac1C \right)\hat Q(s) = \frac{V}{s} \quad\Longrightarrow\quad \hat Q(s) = \frac{V}{s\left( Ls^2 + Rs + \frac1C \right)} .
+$$
+
+Ο πόλος $s = 0$ δίνει την τελική κατάσταση: το υπόλοιπο εκεί είναι $CV$, το φορτίο του πλήρως φορτισμένου πυκνωτή. Οι άλλοι δύο πόλοι είναι οι ρίζες της $Ls^2 + Rs + \frac1C$,
+
+$$
+s_{1,2} = \frac{-R \pm \sqrt{R^2 - 4L/C}}{2L},
+$$
+
+και καθορίζουν πώς φτάνει το κύκλωμα εκεί:
+
+- $R^2 > 4L/C$: δύο αρνητικοί πραγματικοί πόλοι, **υπερκρίσιμη απόσβεση**. Το φορτίο ανεβαίνει αργά, χωρίς ταλάντωση.
+- $R^2 = 4L/C$: διπλός πόλος $-\frac{R}{2L}$, **κρίσιμη απόσβεση**. Η γρηγορότερη άνοδος χωρίς ταλάντωση.
+- $R^2 < 4L/C$: συζυγείς μιγαδικοί πόλοι $-\frac{R}{2L} \pm i\omega_d$, **υποκρίσιμη απόσβεση**. Το φορτίο ταλαντώνεται με συχνότητα $\omega_d = \frac{\sqrt{4L/C - R^2}}{2L}$ γύρω από το $CV$, και η ταλάντωση σβήνει σαν $e^{-Rt/(2L)}$.
+
+**Το παράδειγμα των διαφανειών.** Με $L = 4$, $R = 20$, $C = 0{,}02$ και $V = 200$, η εξίσωση γίνεται $Q'' + 5Q' + \frac{25}{2}Q = 50$, και
+
+$$
+\hat Q(s) = \frac{50}{s\left( s^2 + 5s + \frac{25}{2} \right)}, \qquad s^2 + 5s + \tfrac{25}{2} = \left( s + \tfrac52 \right)^2 + \left( \tfrac52 \right)^2 .
+$$
+
+Οι πόλοι είναι $0$ και $-\frac52 \pm \frac52 i$: υποκρίσιμη απόσβεση. Με απλά κλάσματα, $\hat Q(s) = \frac4s - \frac{4(s + \frac52) + 10}{(s + \frac52)^2 + (\frac52)^2}$, οπότε
+
+$$
+Q(t) = 4 - 4e^{-5t/2}\cos\!\left( \tfrac52 t \right) - 4e^{-5t/2}\sin\!\left( \tfrac52 t \right), \qquad I(t) = Q'(t) = 20e^{-5t/2}\sin\!\left( \tfrac52 t \right).
+$$
+
+Το φορτίο τείνει στο $CV = 0{,}02 \cdot 200 = 4$, ενώ το ρεύμα σβήνει.
+
+## Δοκιμάστε το: το κύκλωμα RLC και οι πόλοι του
+
+Αλλάξτε τα $R$, $L$, $C$ και $V$. Αριστερά βλέπετε τους πόλους του $\hat Q(s)$ στο μιγαδικό επίπεδο, δεξιά το φορτίο $Q(t)$ (μπλε) και το ρεύμα $I(t)$ (πορτοκαλί). Οι τιμές υπολογίζονται από το άθροισμα των ολοκληρωτικών υπολοίπων.
+
+Ξεκινήστε από το παράδειγμα και μεγαλώστε το $R$: οι δύο μιγαδικοί πόλοι πλησιάζουν τον πραγματικό άξονα, συναντώνται στο $R = 2\sqrt{L/C}$ (κρίσιμη απόσβεση) και μετά χωρίζουν πάνω στον άξονα. Για να δείτε ακριβώς την κρίσιμη απόσβεση, βάλτε $L = 1$, $C = 0{,}01$ και $R = 20$. Μικρύνετε το $R$ προς το $0$: οι πόλοι πλησιάζουν τον φανταστικό άξονα και η ταλάντωση σβήνει όλο και πιο αργά.
+
+::: {.ix-panel}
+::: {.ix-title}
+Κύκλωμα RLC: πόλοι, φορτίο και ρεύμα
+:::
+
+```{ojs}
+//| echo: false
+viewof R32 = Inputs.range([0, 60], {step: 0.5, value: 20, label: "R (Ω)"})
+viewof L32 = Inputs.range([0.5, 10], {step: 0.5, value: 4, label: "L (H)"})
+viewof C32 = Inputs.range([0.005, 0.1], {step: 0.005, value: 0.02, label: "C (F)"})
+viewof V32 = Inputs.range([10, 300], {step: 10, value: 200, label: "V (V)"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const R = R32, L = L32, C = C32, V = V32, a = R / (2 * L), D = R * R - 4 * L / C;
+  // Q(t) = Σ Res(V e^{st} / (s (L s² + R s + 1/C))) και I = Q'
+  let Q, I, poles, kind;
+  if (Math.abs(D) < 1e-6 * (R * R + 4 * L / C)) {
+    kind = "κρίσιμη απόσβεση (διπλός πόλος)"; poles = [[0, 0], [-a, 0]];
+    Q = t => C * V * (1 - (1 + a * t) * Math.exp(-a * t)); I = t => C * V * a * a * t * Math.exp(-a * t);
+  } else if (D > 0) {
+    const r = Math.sqrt(D) / (2 * L), s1 = -a + r, s2 = -a - r; kind = "υπερκρίσιμη απόσβεση (δύο πραγματικοί πόλοι)"; poles = [[0, 0], [s1, 0], [s2, 0]];
+    Q = t => C * V * (1 + (s2 * Math.exp(s1 * t) - s1 * Math.exp(s2 * t)) / (s1 - s2));
+    I = t => C * V * s1 * s2 * (Math.exp(s1 * t) - Math.exp(s2 * t)) / (s1 - s2);
+  } else {
+    const w = Math.sqrt(-D) / (2 * L); kind = R === 0 ? `χωρίς απόσβεση (ταλάντωση με ω = ${w.toLocaleString("el-GR", {maximumFractionDigits: 3})})` : `υποκρίσιμη απόσβεση (ταλάντωση με ω<sub>d</sub> = ${w.toLocaleString("el-GR", {maximumFractionDigits: 3})})`; poles = [[0, 0], [-a, w], [-a, -w]];
+    Q = t => C * V * (1 - Math.exp(-a * t) * (Math.cos(w * t) + (a / w) * Math.sin(w * t)));
+    I = t => C * V * (a * a + w * w) / w * Math.exp(-a * t) * Math.sin(w * t);
+  }
+  // επίπεδο του s
+  const S = 200, ext = Math.max(4, 1.15 * d3.max(poles, p => Math.max(Math.abs(p[0]), Math.abs(p[1])))), k = (S - 10) / (2 * ext), X = x => S / 2 + k * x, Y = y => S / 2 - k * y;
+  const s1v = d3.create("svg").attr("viewBox", `0 0 ${S} ${S}`).style("width", "100%").style("max-width", "230px");
+  s1v.append("rect").attr("x", 0.5).attr("y", 0.5).attr("width", S - 1).attr("height", S - 1).attr("fill", "white").attr("stroke", "#ccc");
+  s1v.append("line").attr("x1", 0).attr("x2", S).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#999");
+  s1v.append("line").attr("x1", X(0)).attr("x2", X(0)).attr("y1", 0).attr("y2", S).attr("stroke", "#999");
+  poles.forEach(([x, y], j) => { const u = X(x), v = Y(y), c = j === 0 ? "#59a14f" : "#c62828";
+    s1v.append("path").attr("d", `M${u - 5},${v - 5}L${u + 5},${v + 5}M${u - 5},${v + 5}L${u + 5},${v - 5}`).attr("stroke", c).attr("stroke-width", 2.5); });
+  s1v.append("text").attr("x", S - 4).attr("y", Y(0) - 4).attr("text-anchor", "end").attr("font-size", 10).text("Re s");
+  // Q(t), I(t)
+  const T = Math.min(60, Math.max(2, 6 / Math.max(0.05, Math.min(a, D > 0 ? a - Math.sqrt(D) / (2 * L) : a)))), Wd = 340, H = 200;
+  const ts = d3.range(0, 501).map(j => T * j / 500), qv = ts.map(Q), iv = ts.map(I);
+  const lo = Math.min(0, d3.min(qv), d3.min(iv)), hi = Math.max(d3.max(qv), d3.max(iv)), pad = 0.08 * (hi - lo + 1e-9);
+  const Xt = d3.scaleLinear([0, T], [24, Wd - 8]), Yt = d3.scaleLinear([lo - pad, hi + pad], [H - 18, 6]);
+  const s2v = d3.create("svg").attr("viewBox", `0 0 ${Wd} ${H}`).style("width", "100%").style("max-width", "420px");
+  s2v.append("line").attr("x1", 24).attr("x2", Wd).attr("y1", Yt(0)).attr("y2", Yt(0)).attr("stroke", "#999");
+  s2v.append("line").attr("x1", 24).attr("x2", Wd).attr("y1", Yt(C * V)).attr("y2", Yt(C * V)).attr("stroke", "#59a14f").attr("stroke-dasharray", "4 3");
+  s2v.append("path").attr("d", d3.line()(ts.map((u, j) => [Xt(u), Yt(iv[j])]))).attr("fill", "none").attr("stroke", "#f28e2b").attr("stroke-width", 2);
+  s2v.append("path").attr("d", d3.line()(ts.map((u, j) => [Xt(u), Yt(qv[j])]))).attr("fill", "none").attr("stroke", "#4e79a7").attr("stroke-width", 2.5);
+  [0, T].forEach(v => s2v.append("text").attr("x", Xt(v)).attr("y", H - 4).attr("text-anchor", v ? "end" : "start").attr("font-size", 10).text(`t = ${(+v.toFixed(2)).toLocaleString("el-GR")}`));
+  const fm = (v, d = 4) => (Math.abs(v) < 5e-5 ? 0 : v).toLocaleString("el-GR", {maximumFractionDigits: d}).replace("-", "−");
+  const td = q => { const c = html`<td></td>`; c.innerHTML = q; return c; };
+  const rows = [["είδος", `<b>${kind}</b>`], ["R<sup>2</sup> − 4L/C", fm(D, 2)], ["κρίσιμη αντίσταση 2√(L/C)", fm(2 * Math.sqrt(L / C), 3)],
+    ["πόλοι εκτός του 0", poles.slice(1).map(([x, y]) => y ? `${fm(x, 3)} ${y < 0 ? "−" : "+"} ${fm(Math.abs(y), 3)}i` : fm(x, 3)).join(", ")],
+    ["τελικό φορτίο CV (πράσινη γραμμή)", fm(C * V, 3)], ["μέγιστο ρεύμα", fm(d3.max(iv), 3)]];
+  return html`<div class="ix-row"><div style="flex:0 1 230px">${s1v.node()}</div><div style="flex:1 1 300px">${s2v.node()}</div></div>
+    <table class="ix-tbl">${rows.map(([p, q]) => html`<tr>${td(p)}${td(q)}</tr>`)}</table>`;
+}
+```
+:::
+
+## Αλυσίδα ραδιενεργών διασπάσεων
+
+Όταν ένας πυρήνας διασπάται, ο θυγατρικός πυρήνας μπορεί να είναι κι αυτός ραδιενεργός. Για παράδειγμα, το Ράδιο-226 (χρόνος ημιζωής περίπου $1.600$ έτη) διασπάται σε Ραδόνιο-222 (χρόνος ημιζωής $3{,}82$ ημέρες), που διασπάται με τη σειρά του. Θεωρούμε μια αλυσίδα τριών σταδίων: μητρικό στοιχείο $\to$ θυγατρικό $\to$ σταθερό. Αν $N_1, N_2, N_3$ είναι τα πλήθη των πυρήνων και $\lambda_1, \lambda_2$ οι σταθερές διάσπασης ($\lambda = \ln 2 / T_{1/2}$), τότε
+
+$$
+N_1' = -\lambda_1 N_1, \qquad N_2' = \lambda_1 N_1 - \lambda_2 N_2, \qquad N_3' = \lambda_2 N_2,
+$$
+
+με $N_1(0) = N_0$ και $N_2(0) = N_3(0) = 0$. Κάθε πυρήνας που φεύγει από ένα στάδιο μπαίνει στο επόμενο, άρα το $N_1 + N_2 + N_3 = N_0$ μένει σταθερό.
+
+Με μετασχηματισμό Laplace οι εξισώσεις λύνονται διαδοχικά, σαν αλγεβρικό σύστημα:
+
+$$
+\hat N_1 = \frac{N_0}{s + \lambda_1}, \qquad \hat N_2 = \frac{\lambda_1 N_0}{(s + \lambda_1)(s + \lambda_2)}, \qquad \hat N_3 = \frac{\lambda_1\lambda_2 N_0}{s(s + \lambda_1)(s + \lambda_2)} .
+$$
+
+Όλοι οι πόλοι είναι απλοί (για $\lambda_1 \neq \lambda_2$), και τα υπόλοιπα δίνουν
+
+$$
+\begin{aligned}
+N_1(t) &= N_0e^{-\lambda_1 t}, \\
+N_2(t) &= \frac{\lambda_1 N_0}{\lambda_2 - \lambda_1}\left( e^{-\lambda_1 t} - e^{-\lambda_2 t} \right), \\
+N_3(t) &= N_0\left( 1 - \frac{\lambda_2}{\lambda_2 - \lambda_1}e^{-\lambda_1 t} + \frac{\lambda_1}{\lambda_2 - \lambda_1}e^{-\lambda_2 t} \right).
+\end{aligned}
+$$
+
+Το θυγατρικό στοιχείο $N_2$ πρώτα αυξάνεται, φτάνει σε μέγιστο τη στιγμή $t^* = \frac{\ln(\lambda_2/\lambda_1)}{\lambda_2 - \lambda_1}$, και μετά μειώνεται. Η γενίκευση σε αλυσίδες με περισσότερα στάδια είναι οι [εξισώσεις του Bateman](https://en.wikipedia.org/wiki/Bateman_equation).
+
+::: {.ix-panel}
+::: {.ix-title}
+Αλυσίδα διασπάσεων: μητρικό, θυγατρικό, σταθερό
+:::
+
+```{ojs}
+//| echo: false
+viewof T132 = Inputs.range([0.5, 20], {step: 0.5, value: 5, label: "T½ μητρικού"})
+viewof T232 = Inputs.range([0.5, 20], {step: 0.5, value: 2, label: "T½ θυγατρικού"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const l1 = Math.LN2 / T132, l2 = Math.LN2 / (T232 === T132 ? T232 * 1.0001 : T232), N0 = 1;
+  const N1 = t => N0 * Math.exp(-l1 * t), N2 = t => l1 * N0 / (l2 - l1) * (Math.exp(-l1 * t) - Math.exp(-l2 * t)), N3 = t => N0 - N1(t) - N2(t);
+  const tstar = Math.log(l2 / l1) / (l2 - l1), T = 6 * Math.max(T132, T232);
+  const Wd = 340, H = 190, ts = d3.range(0, 501).map(j => T * j / 500), X = d3.scaleLinear([0, T], [24, Wd - 8]), Y = d3.scaleLinear([0, 1.05], [H - 18, 6]);
+  const sv = d3.create("svg").attr("viewBox", `0 0 ${Wd} ${H}`).style("width", "100%").style("max-width", "560px");
+  sv.append("line").attr("x1", 24).attr("x2", Wd).attr("y1", Y(0)).attr("y2", Y(0)).attr("stroke", "#999");
+  sv.append("line").attr("x1", X(tstar)).attr("x2", X(tstar)).attr("y1", Y(0)).attr("y2", Y(N2(tstar))).attr("stroke", "#f28e2b").attr("stroke-dasharray", "4 3");
+  [[N1, "#4e79a7", "N₁"], [N2, "#f28e2b", "N₂"], [N3, "#59a14f", "N₃"]].forEach(([f, c, lab], j) => {
+    sv.append("path").attr("d", d3.line()(ts.map(u => [X(u), Y(f(u))]))).attr("fill", "none").attr("stroke", c).attr("stroke-width", 2.5);
+    sv.append("text").attr("x", Wd - 40).attr("y", 30 + 15 * j).attr("font-size", 12).attr("font-weight", "bold").attr("fill", c).text(lab); });
+  [0, T].forEach(v => sv.append("text").attr("x", X(v)).attr("y", H - 4).attr("text-anchor", v ? "end" : "start").attr("font-size", 10).text(`t = ${(+v.toFixed(1)).toLocaleString("el-GR")}`));
+  const fm = (v, d = 3) => v.toLocaleString("el-GR", {maximumFractionDigits: d});
+  const td = q => { const c = html`<td></td>`; c.innerHTML = q; return c; };
+  const rows = [["λ<sub>1</sub> = ln 2 / T<sub>½</sub>, λ<sub>2</sub>", `${fm(l1)}, ${fm(l2)}`], ["μέγιστο του N<sub>2</sub> τη στιγμή t*", `${fm(tstar)} (N<sub>2</sub> = ${fm(N2(tstar))} N<sub>0</sub>)`],
+    ["N<sub>1</sub> + N<sub>2</sub> + N<sub>3</sub> στο t*", fm(N1(tstar) + N2(tstar) + N3(tstar))]];
+  return html`<div>${sv.node()}</div><table class="ix-tbl">${rows.map(([p, q]) => html`<tr>${td(p)}${td(q)}</tr>`)}</table>
+    <div class="ix-note">Οι χρόνοι σε αυθαίρετες μονάδες. Όταν το θυγατρικό διασπάται πολύ γρηγορότερα από το μητρικό, το N<sub>2</sub> μένει μικρό και ο λόγος N<sub>2</sub>/N<sub>1</sub> σταθεροποιείται κοντά στο λ<sub>1</sub>/(λ<sub>2</sub> − λ<sub>1</sub>).</div>`;
+}
+```
+:::
+
+## Επαλήθευση σε R
+
+Το φορτίο του παραδείγματος, από τα ολοκληρωτικά υπόλοιπα του $\hat Q(s) = \frac{50}{s^3 + 5s^2 + 12{,}5s}$, δίπλα στον κλειστό τύπο και σε μια αριθμητική λύση της διαφορικής εξίσωσης με τη μέθοδο Runge–Kutta:
+
+```{r}
+#| label: rlc
+peval <- function(cf, z) sum(cf * z^(seq_along(cf) - 1))
+pderiv <- function(cf) cf[-1] * seq_len(length(cf) - 1)
+inv_laplace <- function(P, Q, t) {
+  p <- polyroot(Q)
+  Re(sapply(t, function(u) sum(sapply(p, function(z) peval(P, z) / peval(pderiv(Q), z) * exp(z * u)))))
+}
+# Runge–Kutta 4ης τάξης για το σύστημα y' = f(t, y)
+rk4 <- function(f, y0, T, n = 4000) {
+  h <- T / n; y <- y0; t <- 0
+  for (i in seq_len(n)) {
+    k1 <- f(t, y); k2 <- f(t + h / 2, y + h / 2 * k1)
+    k3 <- f(t + h / 2, y + h / 2 * k2); k4 <- f(t + h, y + h * k3)
+    y <- y + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4); t <- t + h
+  }
+  y
+}
+t <- c(0.5, 1, 2)
+closed <- 4 - 4 * exp(-2.5 * t) * (cos(2.5 * t) + sin(2.5 * t))
+rk <- sapply(t, function(T) rk4(function(t, y) c(y[2], 50 - 5 * y[2] - 12.5 * y[1]), c(0, 0), T)[1])
+rbind(residues = inv_laplace(50, c(0, 12.5, 5, 1), t), closed = closed, runge_kutta = rk)
+```
+
+## Σύνοψη
+
+- Κύκλωμα RLC: $LQ'' + RQ' + \frac QC = V$. Με Laplace, $\hat Q(s) = \frac{V}{s(Ls^2 + Rs + 1/C)}$.
+- Οι πόλοι $\frac{-R \pm \sqrt{R^2 - 4L/C}}{2L}$ καθορίζουν τη συμπεριφορά: πραγματικοί για υπερκρίσιμη απόσβεση, διπλός για κρίσιμη, μιγαδικοί για υποκρίσιμη απόσβεση με ταλάντωση.
+- Αλυσίδα διασπάσεων: το σύστημα διαφορικών εξισώσεων γίνεται αλγεβρικό, και τα υπόλοιπα δίνουν τις εξισώσεις του Bateman.
+- Και στις δύο εφαρμογές, ο πόλος στο $s = 0$ δίνει την τελική κατάσταση και οι πόλοι με $\operatorname{Re} s < 0$ τα μεταβατικά φαινόμενα που σβήνουν.
+
+## Ερωτήσεις εμπέδωσης
+
+**1. Γρήγορο κουίζ.**
+
+::: {.ix-panel}
+```{ojs}
+//| echo: false
+quiz32 = [
+  {q: "Σε κύκλωμα RLC με L = 1, C = 1, για ποιο R έχουμε κρίσιμη απόσβεση;",
+   opts: ["R = 1", "R = 2", "R = 4", "R = 0"], ans: 1,
+   why: "R<sup>2</sup> = 4L/C = 4, άρα R = 2."},
+  {q: "Τι συμβαίνει αν R = 0;",
+   opts: ["Υπερκρίσιμη απόσβεση", "Το φορτίο ταλαντώνεται χωρίς απόσβεση", "Το φορτίο απειρίζεται", "Το ρεύμα είναι σταθερό"], ans: 1,
+   why: "Οι πόλοι γίνονται ±i/√(LC), πάνω στον φανταστικό άξονα: καθαρή ταλάντωση."},
+  {q: "Σε ποια τιμή τείνει το φορτίο Q(t) για σταθερή τάση V;",
+   opts: ["0", "V/R", "CV", "LV"], ans: 2,
+   why: "Είναι το υπόλοιπο του Q̂(s) στον πόλο s = 0: V/(1/C) = CV."},
+  {q: "Στην αλυσίδα διασπάσεων, τι μένει σταθερό;",
+   opts: ["Το N<sub>1</sub>", "Το N<sub>2</sub>", "Το N<sub>1</sub> + N<sub>2</sub> + N<sub>3</sub>", "Ο λόγος N<sub>2</sub>/N<sub>3</sub>"], ans: 2,
+   why: "Αθροίζοντας τις τρεις εξισώσεις, (N<sub>1</sub> + N<sub>2</sub> + N<sub>3</sub>)' = 0."},
+  {q: "Ποιοι είναι οι πόλοι του N̂<sub>2</sub>(s);",
+   opts: ["−λ<sub>1</sub> και −λ<sub>2</sub>", "λ<sub>1</sub> και λ<sub>2</sub>", "0 και −λ<sub>1</sub>", "0, −λ<sub>1</sub> και −λ<sub>2</sub>"], ans: 0,
+   why: "N̂<sub>2</sub> = λ<sub>1</sub>N<sub>0</sub> / ((s + λ<sub>1</sub>)(s + λ<sub>2</sub>)). Ο πόλος στο 0 εμφανίζεται μόνο στο N̂<sub>3</sub>."}
+]
+{
+  const root = html`<div></div>`, score = html`<div class="ix-note"></div>`, done = new Map();
+  // κείμενο με <sup>, <sub> στις ερωτήσεις και στις επιλογές
+  const rich = s => { const d = html`<span></span>`; d.innerHTML = s; return d; };
+  quiz32.forEach((item, k) => {
+    const fb = html`<div class="ix-note"></div>`;
+    const btns = item.opts.map(o => html`<button>${rich(o)}</button>`);
+    const opts = html`<div style="margin:4px 0 0 6px">${btns.map((b, j) => {
+      b.onclick = () => {
+        const ok = j === item.ans; done.set(k, ok);
+        btns.forEach(x => x.className = "");
+        b.className = ok ? "ix-picked-ok" : "ix-picked-no";
+        fb.innerHTML = (ok ? `<span class="ix-ok">✓ Σωστό.</span> ` : `<span class="ix-no">✗ Όχι ακριβώς.</span> `) + item.why;
+        score.innerHTML = `<b>Σωστές: ${[...done.values()].filter(x => x).length} από ${quiz32.length}</b>`;
+      };
+      return b;
+    })}</div>`;
+    root.append(html`<div style="margin:12px 0"><div>${k + 1}. ${rich(item.q)}</div>${opts}${fb}</div>`);
+  });
+  root.append(score);
+  return root;
+}
+```
+:::
+
+Λύστε με μετασχηματισμό Laplace:
+
+**2.** $y' - 2y = 1$, $y(0) = 1$.
+
+**3.** $y'' + y = \sin(2t)$, $y(0) = 1$, $y'(0) = 1$.
+
+**4.** Το σύστημα $y' = 2y + z$, $z' = -y + 2z$, με $y(0) = 1$, $z(0) = -1$.
+
+::: {.callout-tip collapse="true"}
+## Απαντήσεις
+
+2. $sY - 1 - 2Y = \frac1s$, άρα $Y = \frac{s + 1}{s(s - 2)}$. Υπόλοιπα: στο $0$, $\frac{1}{-2}$, και στο $2$, $\frac{3}{2}e^{2t}$. Άρα $y(t) = \frac32e^{2t} - \frac12$.
+3. $s^2Y - s - 1 + Y = \frac{2}{s^2 + 4}$, άρα $Y = \frac{s + 1}{s^2 + 1} + \frac{2}{(s^2 + 1)(s^2 + 4)}$. Επειδή $\frac{2}{(s^2 + 1)(s^2 + 4)} = \frac23\left( \frac{1}{s^2 + 1} - \frac{1}{s^2 + 4} \right)$,
+$$
+y(t) = \cos t + \frac53\sin t - \frac13\sin(2t) .
+$$
+4. Οι εξισώσεις γίνονται $(s - 2)Y - Z = 1$ και $Y + (s - 2)Z = -1$. Λύνοντας: $Y = \frac{s - 3}{(s - 2)^2 + 1}$ και $Z = -\frac{s - 1}{(s - 2)^2 + 1}$. Οι πόλοι είναι $2 \pm i$, και
+$$
+y(t) = e^{2t}(\cos t - \sin t), \qquad z(t) = -e^{2t}(\cos t + \sin t) .
+$$
+:::
+
+---
+
+Με αυτό το άρθρο ολοκληρώνεται η σειρά του Holomorphika, από τη [γέννηση του $i$](../cardano-bombelli/index.qmd) μέχρι τους μετασχηματισμούς Fourier και Laplace.
