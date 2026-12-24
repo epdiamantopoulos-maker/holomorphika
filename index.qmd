@@ -1,5 +1,8 @@
 ---
 title: "Holomorphika"
+# τίτλος και περιγραφή για τις μηχανές αναζήτησης
+pagetitle: "Μιγαδική Ανάλυση · Complex Analysis"
+description-meta: "Μιγαδική Ανάλυση με διαδραστικά παραδείγματα και R. Complex Analysis with interactive examples and R."
 lang: el
 toc: false
 page-layout: article

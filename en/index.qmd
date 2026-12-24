@@ -1,5 +1,8 @@
 ---
 title: "Holomorphika"
+# τίτλος και περιγραφή για τις μηχανές αναζήτησης
+pagetitle: "Complex Analysis, step by step"
+description-meta: "Posts on complex numbers and functions, from the number i to the Fourier and Laplace transforms, with interactive examples and R code."
 subtitle: "Complex Analysis, step by step, with interactive examples and R"
 listing:
   contents: posts
