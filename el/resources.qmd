@@ -23,7 +23,7 @@ toc: false
 
 - [**Κάλλιπος**](https://kallipos.gr/): το αποθετήριο ελεύθερων ελληνικών ακαδημαϊκών συγγραμμάτων. Αναζητήστε «Μιγαδική Ανάλυση» ή «Μιγαδικές Συναρτήσεις».
 
-## Αδελφά blogs
+## Ιστολόγια στην ίδια οικογένεια
 
 - [**Stochastika**](https://www.stochastika.com/el/){target="_blank" rel="noopener"}: Πιθανότητες και Στατιστική με R και διαδραστικά παραδείγματα.
 - [**Apeirostika**](https://www.apeirostika.com/el/){target="_blank" rel="noopener"}: Ολοκληρωτικός Λογισμός, ακολουθίες και σειρές, έως τα αναπτύγματα Taylor.
