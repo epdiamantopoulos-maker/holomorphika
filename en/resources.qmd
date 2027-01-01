@@ -23,9 +23,10 @@ A short, curated list of free resources that complement the Holomorphika posts. 
 
 - [**Kallipos**](https://kallipos.gr/): the repository of free Greek academic textbooks.
 
-## Sister blog
+## Sister blogs
 
 - [**Stochastika**](https://www.stochastika.com/en/){target="_blank" rel="noopener"}: Probability and Statistics with R and interactive examples.
+- [**Apeirostika**](https://www.apeirostika.com/en/){target="_blank" rel="noopener"}: Integral Calculus, sequences and series, up to Taylor expansions.
 
 ---
 
